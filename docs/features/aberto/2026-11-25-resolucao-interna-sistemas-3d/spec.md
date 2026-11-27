@@ -61,7 +61,7 @@ a opção "Resolução interna".
 *conjunto: sistemas que ganham a opção (5)*
 - PS1: teste lemuroid-app/src/test/java/com/swordfish/lemuroid/app/shared/game/GameSystemResolutionSettingTest.kt::psxExpoeResolucao, e2e evidencias/aceitacao.md::psx-opcao-visivel
 - GameCube: teste ...GameSystemResolutionSettingTest.kt::gamecubeExpoeResolucao, e2e evidencias/aceitacao.md::gc-opcao-visivel
-- Nintendo DS (core padrão): teste ...GameSystemResolutionSettingTest.kt::ndsExpoeResolucao, e2e evidencias/aceitacao.md::nds-opcao-visivel
+- Nintendo DS (só no core DeSmuME, escolhido em Ajustes; o padrão melonDS não tem a opção): teste ...GameSystemResolutionSettingTest.kt::ndsExpoeResolucao, e2e evidencias/aceitacao.md::nds-opcao-visivel
 - Saturn: teste ...GameSystemResolutionSettingTest.kt::saturnExpoeResolucao, e2e evidencias/aceitacao.md::saturn-opcao-visivel
 - 3DO: teste ...GameSystemResolutionSettingTest.kt::operaExpoeResolucao, e2e evidencias/aceitacao.md::3do-opcao-visivel
 
@@ -124,7 +124,8 @@ Dreamcast, Naomi e Atomiswave ("Nativa (640x480)", "2x (1280x960)"…).
 ## Fora de escopo
 
 - Jaguar, 32X, PC-FX e DOS (o core não tem a opção) e todo sistema 2D.
-- melonDS (core alternativo do DS): não tem a opção.
+- melonDS (core padrão do DS): o build empacotado não tem a opção. Trocar o padrão para DeSmuME foi descartado pelo
+  dono (TASK-0021, core descontinuado); a opção fica só no DeSmuME (decisão de 2026-11-27).
 - Mudar o padrão de qualquer sistema para acima de nativo.
 - Opção global de resolução em Ajustes: a escolha continua por sistema, no menu do jogo.
 - Teto de resolução e esconder valores ou sistemas por tier de RAM (decisões 1 e 2 do dono).

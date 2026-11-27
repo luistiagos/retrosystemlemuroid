@@ -99,10 +99,30 @@ Reverter os commits. Preferências gravadas ficam órfãs e são ignoradas (port
 
 | sistema | chave | valores (ordem do core) | aplica |
 |---|---|---|---|
-| PS1 | `pcsx_rearmed_neon_enhancement_enable` | -- | -- |
-| GameCube | `dolphin_efb_scale` | -- | -- |
-| DS | `desmume_internal_resolution` | -- | -- |
-| Saturn | `yabasanshiro_resolution_mode` | -- | -- |
-| 3DO | `opera_high_resolution` | -- | -- |
-| N64 4:3 | `mupen64plus-43screensize` | -- | -- |
-| N64 16:9 | `mupen64plus-169screensize` | -- | -- |
+| PS1 | `pcsx_rearmed_neon_enhancement_enable` | `disabled\|enabled` ("(GPU) Enhanced Resolution") | pendente (aparelho bloqueado) |
+| GameCube | `dolphin_efb_scale` | `1\|2\|3\|4\|5\|6` ("Graphics > Settings > Internal Resolution") | pendente |
+| DS (DeSmuME) | `desmume_internal_resolution` | `256x192\|512x384\|768x576\|1024x768\|1280x960\|1536x1152\|1792x1344\|2048x1536\|2304x1728\|2560x1920` — **lido no `.so` arm64**, não em execução (o jogo abriu no melonDS, ver nota abaixo) | pendente |
+| DS (melonDS) | -- | **não declara** opção de resolução (só renderizador por software) | n/a |
+| Saturn | `yabasanshiro_resolution_mode` | `original\|2x\|4x\|720p\|1080p\|4k` ("Resolution Mode (restart)") | o core diz "(restart)"; print pendente |
+| 3DO | `opera_high_resolution` | `disabled\|enabled` ("HiRes CEL Rendering") | pendente |
+| N64 4:3 | `mupen64plus-43screensize` | `640x480\|320x240\|960x720\|1280x960\|1440x1080\|1600x1200\|1920x1440\|2240x1680\|2560x1920\|2880x2160\|3200x2400\|3520x2640\|3840x2880` | pendente |
+| N64 16:9 | `mupen64plus-169screensize` | `960x540\|640x360\|1280x720\|1706x720\|1366x768\|1920x810\|1920x1080\|2560x1080\|2560x1440\|3414x1440\|3840x2160\|4096x2160\|5120x1440\|5120x2160\|7680x3240\|7680x4320\|7680x2160\|10240x4320` | pendente |
+
+Captura: 2026-11-26, moto g86, APK `freeBundleDebug` arm64 do commit `68316e8`, linhas `Libretro variable:` do
+`GameViewModelRetroGameView.printRetroVariables` (só em debug). Dump completo por sistema em `evidencias/variaveis-*.txt`.
+Jogos: Crash Bandicoot - Warped (psx, id 42818), Animal Crossing (gc, 26051), Animal Crossing - Wild World (nds, 34296),
+Quake (saturn, 45006), Flashback (3do, 147), Super Mario 64 (n64, 33998). As 7 chaves dos sistemas com core único aparecem.
+Valor em execução sem preferência gravada: N64 `43screensize=320x240` (`defaultSettings`) e `169screensize=960x540`
+(default do core, o app não define).
+
+**Premissa errada sobre o DS.** O design tomou o DeSmuME como core do DS por ser o 1º da lista em `GameSystem.kt`, mas
+`CoresSelection.getDefaultCoreForSystem` devolve **melonDS** para o NDS, salvo quando
+`desmumeMigrationHandler.hasPendingDesmumeSaves()` (save antigo do DeSmuME). Instalação nova e quase todo usuário rodam
+melonDS, cujo build empacotado não declara resolução (sem `melonds_render_mode`/`opengl_resolution`; dump em
+`evidencias/variaveis-nds.txt`). A opção exposta na TASK-0017 só aparece para quem escolhe DeSmuME à mão em Ajustes. A
+spec ("Fora de escopo": "melonDS (core alternativo do DS)") parte da mesma premissa.
+Trocar o padrão para DeSmuME foi analisado e **descartado** pelo dono (TASK-0021): o DeSmuME é core descontinuado.
+**Decisão do dono (2026-11-27): manter a opção só no DeSmuME**, como a TASK-0017 já deixou. Nenhum código muda; o
+melonDS segue padrão e sem a opção. A TASK-0019 rotula os valores do DeSmuME, e a captura/E2E do DS se faz trocando o
+core para DeSmuME em Ajustes. Spec corrigida (EARS-1 e "Fora de escopo").
+
