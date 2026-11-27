@@ -155,20 +155,53 @@ abrir de novo.
   sistema), medido no g86 o custo de FPS no MKDD.
 - **Continua travando:** hipótese 2 (driver/core) → demanda vai para `bloqueado/` com esse motivo.
 
-## Passagem de bastão (2026-11-26)
+## Correção
 
-**Estado:** análise fechada (seções acima), sem código. Decisão do dono: corrigir **à mão, fora do pipeline**
-(caminho B do modo `bug` do motor). Task criada: `tasks/aberto/TASK-0022-gamecube-expor-dual-core.md`, com os
-arquivos, as strings e os testes.
+T1 feita como planejada, sem desvio de escopo (commit `812345a`, TASK-0022):
+`GameSystem.kt::GAMECUBE/DOLPHIN.exposedSettings` ganhou `ExposedSetting("dolphin_main_cpu_thread",
+R.string.setting_dolphin_dual_core)`, sem `values` e fora de `defaultSettings`. Strings "Dual-core mode" /
+"Modo dual-core". O padrão continua o do core (ligado). Isto **não corrige** a trava: dá à cliente o botão que separa as
+duas hipóteses da Causa-raiz. Baseline do ktlint do `retrograde-app-shared` regenerado (só o passivo antigo deslocado
+pela inserção).
+
+## Validação
+
+- **Unidade:** `GameSystemGamecubeDualCoreTest` (exposta, sem `values`; fora de `defaultSettings`). Controle positivo:
+  falhou no código de antes com `dolphin_main_cpu_thread não exposta: [dolphin_efb_scale]`. Suíte
+  `testFreeBundleDebugUnitTest` 146/0 falhas; `ktlintCheck` completo verde.
+- **E2E no moto g86** (Android 16, Mali, arm64, debug), MKDD (Europe) `.rvz` — detalhes e desvios no `#### Execucao` da
+  TASK-0022, evidência em `evidencias/TASK-0022/`:
+  padrão → `CPU Thread separate = Yes`; menu ▸ Configurações mostra o switch "Modo dual-core" ligado; desligado, sair e
+  reabrir → `CPU Thread separate = No` e o jogo passa do logo Dolby até o "PRESS START"; religado → `Yes`.
+  Isso prova que o modo single-core também abre o MKDD (o teste da cliente não troca uma trava por outra) e que a
+  preferência chega ao core no boot seguinte.
+- **O que só o aparelho da cliente prova** (S20 FE, Adreno 650, Android 13): se o MKDD passa da abertura com o
+  dual-core desligado. É o teste de "O que fazer" ▸ "Depois da publicação"; o g86 não reproduz a trava.
+- Não testado: menu de TV (mesmo `CoreOptionsPreferenceHelper`, mesmo teste de `BOOLEAN_SET`).
+
+## Lição
+
+- Expor uma opção do core como **instrumento de diagnóstico** para o cliente é barato (uma linha + strings) e só
+  funciona se o menu abrir com o core travado. Isso foi provado no código antes de planejar (`getVariables` fora da
+  GLThread, sem lock com o `retro_run`).
+- Automação do pad no aparelho físico: o ≡ só abre o menu segurado ≥ 500 ms (`MENU_LOADING_ANIMATION_MILLIS`). Use
+  `input motionevent DOWN`/`UP` com uma pausa; `input tap`/`swipe` não abrem, e `KEYCODE_BUTTON_MODE` no moto g86 vai
+  para a tela inicial. Voltar no jogo **sai** do jogo (`requestFinish`), não abre o menu.
+- O logcat do g86 gira em segundos durante o boot do Dolphin: gravar `adb logcat | grep` em arquivo **antes** de abrir
+  o jogo; um `logcat -d` depois perde as linhas de `I[BOOT]`.
+
+## Passagem de bastão (2026-11-27)
+
+**Estado:** TASK-0022 implementada e fechada (`812345a` código, `28e9c16` `chore: concluir TASK-0022`), E2E no g86
+passou. Passada 3 escrita (acima). A demanda ainda está em `aberto/`: o `pipeline.py gerar` recusou mover a task
+(`execucao 20261120-2117 aberta (a finalizacao esta rodando)`; o `status` diz que a finalização está **PARADA há ~6
+dias** e precisa do dono). Nada foi escrito pelo gerador.
 
 **Próximo passo exato:**
-1. Ler a seção "O que fazer" acima e a TASK-0022. Abrir o bloco `SystemID.GAMECUBE` de `GameSystem.kt` antes de editar
-   (a feature `2026-11-25-resolucao-interna-sistemas-3d`, TASK-0018, pode ter mexido nele e nas `strings.xml` em
-   paralelo: `git log -3 -- <arquivo>` e `git status`).
-2. Implementar T1 e o teste; build `./gradlew :lemuroid-app:assembleFreeBundleDebug :lemuroid-app:testFreeBundleDebugUnitTest`
-   e `./gradlew ktlintCheck`. Commit com assunto `TASK-0022: feat(cores): ...`.
-3. E2E no g86 (TASK-0022, "Teste que prova"); preencher o `#### Execucao` da task; commit `chore: concluir TASK-0022`;
-   `pipeline.py --projeto <repo> gerar` e `validar`; commit do que o gerar mudou, arquivo por arquivo.
-4. Passada 3 nesta demanda (Correção, Validação). Ela fica em `implementado/`: o que fecha a causa é o teste da
-   **cliente** depois que o dono publicar (roteiro em "O que fazer", "Depois da publicação").
+1. Dono: destravar ou encerrar a execução `20261120-2117` (`claude attach` / `reconcile --fix`, conforme o `status`).
+   Depois, `pipeline.py --projeto . gerar` (move a TASK-0022 para `tasks/implementado/` e reescreve o README da
+   demanda e o `docs/STATUS.md`), `validar`, e commit do que ele mudou, arquivo por arquivo.
+2. Publicação (dono) com a TASK-0022.
+3. Teste da cliente no S20 FE: roteiro em "O que fazer" ▸ "Depois da publicação". O resultado decide entre hipótese 1
+   (seguir com o dual-core desligado só no MKDD/onde trava, medindo o FPS no g86) e hipótese 2 (`bloqueado/`).
 

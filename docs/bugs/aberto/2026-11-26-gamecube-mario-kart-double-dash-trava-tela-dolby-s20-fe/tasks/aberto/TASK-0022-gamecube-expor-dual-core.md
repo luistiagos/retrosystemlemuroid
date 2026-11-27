@@ -45,7 +45,7 @@ Plano e símbolos já abertos: seção "O que fazer" da demanda
   `testFreeBundleDebugUnitTest`: 146 testes, 0 falhas, 1 ignorado (já era).
 - E2E: moto g86 (`ZY32LMNN9B`, Android 16), APK `lemuroid-app-free-bundle-arm64-v8a-debug.apk`, MKDD (Europe) `.rvz`
   (id 76326; ROM de 486.999.460 bytes obtida pelo mesmo `find_by_file` do app e posta por `adb push` na pasta de
-  ROMs do debug). Evidência em `../../evidencias/TASK-0022/` (`logcat-e2e-g86.txt`, `menu-switch-ligado.jpg`,
+  ROMs do debug). Evidência em `../../evidencias/TASK-0022/` (`e2e-g86-logcat.txt`, `menu-switch-ligado.jpg`,
   `dualcore-desligado-tela-titulo.jpg`).
   1. Padrão (sem preferência gravada): `CPU Thread separate = Yes`, `dolphin_main_cpu_thread=enabled`; passa do logo
      Dolby até a tela de título e a demo.

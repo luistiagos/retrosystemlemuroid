@@ -1,0 +1,17 @@
+11-27 10:36:46.177 I/GameViewModelRetroGameView(17579): Updating core variable: dolphin_efb_scale 1
+11-27 10:36:46.245 I/Libretro Core(17579): 36:46:245 Core/Core.cpp:254 I[BOOT]: CPU Thread separate = Yes
+11-27 10:36:47.975 I/GameViewModelRetroGameView$printRetroVariables(17579): Libretro variable: Variable(key=dolphin_main_cpu_thread, value=enabled, description=Core > Dual Core Mode; enabled|disabled)
+11-27 10:39:19.899 I/GameViewModelRetroGameView(17579): Updating core variable: dolphin_efb_scale 1
+11-27 10:39:19.899 I/GameViewModelRetroGameView(17579): Updating core variable: dolphin_main_cpu_thread disabled
+11-27 10:39:24.068 I/ActivityManager( 2081): Process app.retrogamesystem.debug:game (pid 17579) has died: cch  +25 CEM 
+11-27 10:39:40.073 I/GameViewModelRetroGameView(18380): Updating core variable: dolphin_efb_scale 1
+11-27 10:39:40.073 I/GameViewModelRetroGameView(18380): Updating core variable: dolphin_main_cpu_thread disabled
+11-27 10:39:40.159 I/Libretro Core(18380): 39:40:159 Core/Core.cpp:254 I[BOOT]: CPU Thread separate = No
+11-27 10:39:41.883 I/GameViewModelRetroGameView$printRetroVariables(18380): Libretro variable: Variable(key=dolphin_main_cpu_thread, value=disabled, description=Core > Dual Core Mode; enabled|disabled)
+11-27 10:41:32.495 I/GameViewModelRetroGameView(18380): Updating core variable: dolphin_efb_scale 1
+11-27 10:41:32.495 I/GameViewModelRetroGameView(18380): Updating core variable: dolphin_main_cpu_thread enabled
+11-27 10:41:36.567 I/ActivityManager( 2081): Process app.retrogamesystem.debug:game (pid 18380) has died: cch  +25 CEM 
+11-27 10:42:12.269 I/GameViewModelRetroGameView(19289): Updating core variable: dolphin_efb_scale 1
+11-27 10:42:12.269 I/GameViewModelRetroGameView(19289): Updating core variable: dolphin_main_cpu_thread enabled
+11-27 10:42:12.405 I/Libretro Core(19289): 42:12:405 Core/Core.cpp:254 I[BOOT]: CPU Thread separate = Yes
+11-27 10:42:14.018 I/GameViewModelRetroGameView$printRetroVariables(19289): Libretro variable: Variable(key=dolphin_main_cpu_thread, value=enabled, description=Core > Dual Core Mode; enabled|disabled)
