@@ -165,6 +165,7 @@
     <string name="setting_flycast_internal_resolution">Internal Resolution</string>
     <string name="setting_pcsx_rearmed_internal_resolution">Internal resolution</string>
     <string name="setting_dolphin_internal_resolution">Internal resolution</string>
+    <string name="setting_dolphin_dual_core">Dual-core mode</string>
     <string name="setting_desmume_internal_resolution">Internal resolution</string>
     <string name="setting_yabasanshiro_internal_resolution">Internal resolution</string>
     <string name="setting_opera_internal_resolution">Internal resolution</string>

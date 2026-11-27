@@ -2887,6 +2887,13 @@ data class GameSystem(
                                         "dolphin_efb_scale",
                                         R.string.setting_dolphin_internal_resolution,
                                     ),
+                                    // Sem `values` (switch) e fora de defaultSettings: o padrão segue o do
+                                    // core, ligado. Exposto para quem trava no boot desligar (MKDD no S20 FE,
+                                    // docs/bugs/aberto/2026-11-26-gamecube-mario-kart-double-dash-trava-tela-dolby-s20-fe/).
+                                    ExposedSetting(
+                                        "dolphin_main_cpu_thread",
+                                        R.string.setting_dolphin_dual_core,
+                                    ),
                                 ),
                             // `1` = 1x nativa (640x528), valor lido em execução pelo printRetroVariables
                             // (docs/backlog/arquivados/2026-10-25-suporte-nintendo-wii.md).
