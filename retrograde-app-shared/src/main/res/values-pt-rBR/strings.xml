@@ -38,8 +38,8 @@
     <string name="value_mupen64plus_aspect_4_3">4:3 (original)</string>
     <string name="value_mupen64plus_aspect_169_adjusted">16:9 widescreen real</string>
     <string name="value_mupen64plus_aspect_169">16:9 esticado</string>
-    <string name="setting_mupen64plus_43screensize">Tamanho da tela 4:3</string>
-    <string name="setting_mupen64plus_169screensize">Tamanho da tela 16:9</string>
+    <string name="setting_mupen64plus_43screensize">Resolução interna (4:3)</string>
+    <string name="setting_mupen64plus_169screensize">Resolução interna (16:9)</string>
     <string name="setting_reicast_widescreen_hack">Widescreen real (reiniciar)</string>
     <string name="setting_reicast_widescreen_cheats">Cheats de widescreen (reiniciar)</string>
     <string name="setting_mupen64plus_cpucore">Recompilador dinâmico</string>
@@ -142,11 +142,16 @@
     <string name="setting_dolphin_internal_resolution">Resolução interna</string>
     <string name="setting_dolphin_dual_core">Modo dual-core</string>
     <string name="setting_desmume_internal_resolution">Resolução interna</string>
-    <string name="setting_yabasanshiro_internal_resolution">Resolução interna</string>
+    <string name="setting_yabasanshiro_internal_resolution">Resolução interna (reiniciar)</string>
     <string name="setting_opera_internal_resolution">Resolução interna</string>
     <string name="setting_reicast_force_wince">Forçar modo Windows CE (MMU completa)</string>
     <string name="setting_reicast_emulate_framebuffer">Emulação completa do framebuffer</string>
     <string name="controller_sega32x">Padrão (6 botões)</string>
     <string name="setting_opera_cpu_overclock">Velocidade da CPU</string>
     <string name="value_opera_cpu_overclock_1x">1x — Nativa (12,5 MHz)</string>
+    <!-- Resolucao interna: rotulos (docs/features/aberto/2026-11-25-resolucao-interna-sistemas-3d) -->
+    <string name="value_resolution_native">Nativa</string>
+    <string name="value_resolution_native_256x192">Nativa (256x192)</string>
+    <string name="value_resolution_native_320x240">Nativa (320x240)</string>
+    <string name="value_resolution_native_640x528">Nativa (640x528)</string>
 </resources>

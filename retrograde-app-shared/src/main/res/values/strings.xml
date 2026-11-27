@@ -44,8 +44,8 @@
     <string name="value_mupen64plus_aspect_4_3">4:3 (original)</string>
     <string name="value_mupen64plus_aspect_169_adjusted">16:9 widescreen hack</string>
     <string name="value_mupen64plus_aspect_169">16:9 stretched</string>
-    <string name="setting_mupen64plus_43screensize">Screen size 4:3</string>
-    <string name="setting_mupen64plus_169screensize">Screen size 16:9</string>
+    <string name="setting_mupen64plus_43screensize">Internal resolution (4:3)</string>
+    <string name="setting_mupen64plus_169screensize">Internal resolution (16:9)</string>
     <string name="setting_mupen64plus_cpucore">Dynamic recompiler</string>
     <string name="setting_mupen64plus_BilinearMode">Bilinear mode</string>
     <string name="setting_mupen64plus_pak1">Player 1 Pak</string>
@@ -167,7 +167,7 @@
     <string name="setting_dolphin_internal_resolution">Internal resolution</string>
     <string name="setting_dolphin_dual_core">Dual-core mode</string>
     <string name="setting_desmume_internal_resolution">Internal resolution</string>
-    <string name="setting_yabasanshiro_internal_resolution">Internal resolution</string>
+    <string name="setting_yabasanshiro_internal_resolution">Internal resolution (restart)</string>
     <string name="setting_opera_internal_resolution">Internal resolution</string>
     <string name="value_flycast_resolution_native">Native (640x480)</string>
     <string name="value_flycast_resolution_2x">2x (1280x960)</string>
@@ -201,4 +201,58 @@
     <!-- Sega Saturn controller -->
     <string name="controller_saturn">Sega Saturn</string>
 
+    <!-- Resolucao interna: rotulos (docs/features/aberto/2026-11-25-resolucao-interna-sistemas-3d) -->
+    <string name="value_resolution_native">Native</string>
+    <string name="value_resolution_native_256x192">Native (256x192)</string>
+    <string name="value_resolution_native_320x240">Native (320x240)</string>
+    <string name="value_resolution_native_640x528">Native (640x528)</string>
+    <string name="value_resolution_10240x4320" translatable="false">10240x4320</string>
+    <string name="value_resolution_1080p" translatable="false">1080p</string>
+    <string name="value_resolution_1080p_1920x1080" translatable="false">1080p (1920x1080)</string>
+    <string name="value_resolution_10x_2560x1920" translatable="false">10x (2560x1920)</string>
+    <string name="value_resolution_10x_3200x2400" translatable="false">10x (3200x2400)</string>
+    <string name="value_resolution_11x_3520x2640" translatable="false">11x (3520x2640)</string>
+    <string name="value_resolution_12x_3840x2880" translatable="false">12x (3840x2880)</string>
+    <string name="value_resolution_1366x768" translatable="false">1366x768</string>
+    <string name="value_resolution_1440p_2560x1440" translatable="false">1440p (2560x1440)</string>
+    <string name="value_resolution_1440x1080" translatable="false">1440x1080</string>
+    <string name="value_resolution_1706x720" translatable="false">1706x720</string>
+    <string name="value_resolution_1920x810" translatable="false">1920x810</string>
+    <string name="value_resolution_2560x1080" translatable="false">2560x1080</string>
+    <string name="value_resolution_2x" translatable="false">2x</string>
+    <string name="value_resolution_2x_1280x1056" translatable="false">2x (1280x1056)</string>
+    <string name="value_resolution_2x_512x384" translatable="false">2x (512x384)</string>
+    <string name="value_resolution_2x_640x480" translatable="false">2x (640x480)</string>
+    <string name="value_resolution_3414x1440" translatable="false">3414x1440</string>
+    <string name="value_resolution_3x_1920x1584" translatable="false">3x (1920x1584)</string>
+    <string name="value_resolution_3x_768x576" translatable="false">3x (768x576)</string>
+    <string name="value_resolution_3x_960x720" translatable="false">3x (960x720)</string>
+    <string name="value_resolution_4096x2160" translatable="false">4096x2160</string>
+    <string name="value_resolution_4k" translatable="false">4K</string>
+    <string name="value_resolution_4k_3840x2160" translatable="false">4K (3840x2160)</string>
+    <string name="value_resolution_4x" translatable="false">4x</string>
+    <string name="value_resolution_4x_1024x768" translatable="false">4x (1024x768)</string>
+    <string name="value_resolution_4x_1280x960" translatable="false">4x (1280x960)</string>
+    <string name="value_resolution_4x_2560x2112" translatable="false">4x (2560x2112)</string>
+    <string name="value_resolution_5120x1440" translatable="false">5120x1440</string>
+    <string name="value_resolution_5120x2160" translatable="false">5120x2160</string>
+    <string name="value_resolution_5x_1280x960" translatable="false">5x (1280x960)</string>
+    <string name="value_resolution_5x_1600x1200" translatable="false">5x (1600x1200)</string>
+    <string name="value_resolution_5x_3200x2640" translatable="false">5x (3200x2640)</string>
+    <string name="value_resolution_640x360" translatable="false">640x360</string>
+    <string name="value_resolution_6x_1536x1152" translatable="false">6x (1536x1152)</string>
+    <string name="value_resolution_6x_1920x1440" translatable="false">6x (1920x1440)</string>
+    <string name="value_resolution_6x_3840x3168" translatable="false">6x (3840x3168)</string>
+    <string name="value_resolution_720p" translatable="false">720p</string>
+    <string name="value_resolution_720p_1280x720" translatable="false">720p (1280x720)</string>
+    <string name="value_resolution_7680x2160" translatable="false">7680x2160</string>
+    <string name="value_resolution_7680x3240" translatable="false">7680x3240</string>
+    <string name="value_resolution_7x_1792x1344" translatable="false">7x (1792x1344)</string>
+    <string name="value_resolution_7x_2240x1680" translatable="false">7x (2240x1680)</string>
+    <string name="value_resolution_8k_7680x4320" translatable="false">8K (7680x4320)</string>
+    <string name="value_resolution_8x_2048x1536" translatable="false">8x (2048x1536)</string>
+    <string name="value_resolution_8x_2560x1920" translatable="false">8x (2560x1920)</string>
+    <string name="value_resolution_960x540" translatable="false">960x540</string>
+    <string name="value_resolution_9x_2304x1728" translatable="false">9x (2304x1728)</string>
+    <string name="value_resolution_9x_2880x2160" translatable="false">9x (2880x2160)</string>
 </resources>

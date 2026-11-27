@@ -697,10 +697,138 @@ data class GameSystem(
                                     ExposedSetting(
                                         "mupen64plus-43screensize",
                                         R.string.setting_mupen64plus_43screensize,
+                                        arrayListOf(
+                                            ExposedSetting.Value(
+                                                "320x240",
+                                                R.string.value_resolution_native_320x240,
+                                            ),
+                                            ExposedSetting.Value(
+                                                "640x480",
+                                                R.string.value_resolution_2x_640x480,
+                                            ),
+                                            ExposedSetting.Value(
+                                                "960x720",
+                                                R.string.value_resolution_3x_960x720,
+                                            ),
+                                            ExposedSetting.Value(
+                                                "1280x960",
+                                                R.string.value_resolution_4x_1280x960,
+                                            ),
+                                            ExposedSetting.Value(
+                                                "1440x1080",
+                                                R.string.value_resolution_1440x1080,
+                                            ),
+                                            ExposedSetting.Value(
+                                                "1600x1200",
+                                                R.string.value_resolution_5x_1600x1200,
+                                            ),
+                                            ExposedSetting.Value(
+                                                "1920x1440",
+                                                R.string.value_resolution_6x_1920x1440,
+                                            ),
+                                            ExposedSetting.Value(
+                                                "2240x1680",
+                                                R.string.value_resolution_7x_2240x1680,
+                                            ),
+                                            ExposedSetting.Value(
+                                                "2560x1920",
+                                                R.string.value_resolution_8x_2560x1920,
+                                            ),
+                                            ExposedSetting.Value(
+                                                "2880x2160",
+                                                R.string.value_resolution_9x_2880x2160,
+                                            ),
+                                            ExposedSetting.Value(
+                                                "3200x2400",
+                                                R.string.value_resolution_10x_3200x2400,
+                                            ),
+                                            ExposedSetting.Value(
+                                                "3520x2640",
+                                                R.string.value_resolution_11x_3520x2640,
+                                            ),
+                                            ExposedSetting.Value(
+                                                "3840x2880",
+                                                R.string.value_resolution_12x_3840x2880,
+                                            ),
+                                        ),
                                     ),
                                     ExposedSetting(
                                         "mupen64plus-169screensize",
                                         R.string.setting_mupen64plus_169screensize,
+                                        arrayListOf(
+                                            ExposedSetting.Value(
+                                                "640x360",
+                                                R.string.value_resolution_640x360,
+                                            ),
+                                            ExposedSetting.Value(
+                                                "960x540",
+                                                R.string.value_resolution_960x540,
+                                            ),
+                                            ExposedSetting.Value(
+                                                "1280x720",
+                                                R.string.value_resolution_720p_1280x720,
+                                            ),
+                                            ExposedSetting.Value(
+                                                "1366x768",
+                                                R.string.value_resolution_1366x768,
+                                            ),
+                                            ExposedSetting.Value(
+                                                "1706x720",
+                                                R.string.value_resolution_1706x720,
+                                            ),
+                                            ExposedSetting.Value(
+                                                "1920x810",
+                                                R.string.value_resolution_1920x810,
+                                            ),
+                                            ExposedSetting.Value(
+                                                "1920x1080",
+                                                R.string.value_resolution_1080p_1920x1080,
+                                            ),
+                                            ExposedSetting.Value(
+                                                "2560x1080",
+                                                R.string.value_resolution_2560x1080,
+                                            ),
+                                            ExposedSetting.Value(
+                                                "2560x1440",
+                                                R.string.value_resolution_1440p_2560x1440,
+                                            ),
+                                            ExposedSetting.Value(
+                                                "3414x1440",
+                                                R.string.value_resolution_3414x1440,
+                                            ),
+                                            ExposedSetting.Value(
+                                                "5120x1440",
+                                                R.string.value_resolution_5120x1440,
+                                            ),
+                                            ExposedSetting.Value(
+                                                "3840x2160",
+                                                R.string.value_resolution_4k_3840x2160,
+                                            ),
+                                            ExposedSetting.Value(
+                                                "4096x2160",
+                                                R.string.value_resolution_4096x2160,
+                                            ),
+                                            ExposedSetting.Value(
+                                                "5120x2160",
+                                                R.string.value_resolution_5120x2160,
+                                            ),
+                                            ExposedSetting.Value(
+                                                "7680x2160",
+                                                R.string.value_resolution_7680x2160,
+                                            ),
+                                            ExposedSetting.Value(
+                                                "7680x3240",
+                                                R.string.value_resolution_7680x3240,
+                                            ),
+                                            ExposedSetting.Value(
+                                                "7680x4320",
+                                                R.string.value_resolution_8k_7680x4320,
+                                            ),
+                                            ExposedSetting.Value(
+                                                "10240x4320",
+                                                R.string.value_resolution_10240x4320,
+                                            ),
+                                        ),
                                     ),
                                     ExposedSetting(
                                         "mupen64plus-cpucore",
@@ -822,6 +950,16 @@ data class GameSystem(
                                     ExposedSetting(
                                         "pcsx_rearmed_neon_enhancement_enable",
                                         R.string.setting_pcsx_rearmed_internal_resolution,
+                                        arrayListOf(
+                                            ExposedSetting.Value(
+                                                "disabled",
+                                                R.string.value_resolution_native,
+                                            ),
+                                            ExposedSetting.Value(
+                                                "enabled",
+                                                R.string.value_resolution_2x,
+                                            ),
+                                        ),
                                     ),
                                 ),
                             exposedAdvancedSettings =
@@ -1538,6 +1676,48 @@ data class GameSystem(
                                     ExposedSetting(
                                         "desmume_internal_resolution",
                                         R.string.setting_desmume_internal_resolution,
+                                        arrayListOf(
+                                            ExposedSetting.Value(
+                                                "256x192",
+                                                R.string.value_resolution_native_256x192,
+                                            ),
+                                            ExposedSetting.Value(
+                                                "512x384",
+                                                R.string.value_resolution_2x_512x384,
+                                            ),
+                                            ExposedSetting.Value(
+                                                "768x576",
+                                                R.string.value_resolution_3x_768x576,
+                                            ),
+                                            ExposedSetting.Value(
+                                                "1024x768",
+                                                R.string.value_resolution_4x_1024x768,
+                                            ),
+                                            ExposedSetting.Value(
+                                                "1280x960",
+                                                R.string.value_resolution_5x_1280x960,
+                                            ),
+                                            ExposedSetting.Value(
+                                                "1536x1152",
+                                                R.string.value_resolution_6x_1536x1152,
+                                            ),
+                                            ExposedSetting.Value(
+                                                "1792x1344",
+                                                R.string.value_resolution_7x_1792x1344,
+                                            ),
+                                            ExposedSetting.Value(
+                                                "2048x1536",
+                                                R.string.value_resolution_8x_2048x1536,
+                                            ),
+                                            ExposedSetting.Value(
+                                                "2304x1728",
+                                                R.string.value_resolution_9x_2304x1728,
+                                            ),
+                                            ExposedSetting.Value(
+                                                "2560x1920",
+                                                R.string.value_resolution_10x_2560x1920,
+                                            ),
+                                        ),
                                     ),
                                 ),
                             defaultSettings =
@@ -2568,6 +2748,16 @@ data class GameSystem(
                                     ExposedSetting(
                                         "opera_high_resolution",
                                         R.string.setting_opera_internal_resolution,
+                                        arrayListOf(
+                                            ExposedSetting.Value(
+                                                "disabled",
+                                                R.string.value_resolution_native_320x240,
+                                            ),
+                                            ExposedSetting.Value(
+                                                "enabled",
+                                                R.string.value_resolution_2x_640x480,
+                                            ),
+                                        ),
                                     ),
                                 ),
                             defaultSettings =
@@ -2886,6 +3076,32 @@ data class GameSystem(
                                     ExposedSetting(
                                         "dolphin_efb_scale",
                                         R.string.setting_dolphin_internal_resolution,
+                                        arrayListOf(
+                                            ExposedSetting.Value(
+                                                "1",
+                                                R.string.value_resolution_native_640x528,
+                                            ),
+                                            ExposedSetting.Value(
+                                                "2",
+                                                R.string.value_resolution_2x_1280x1056,
+                                            ),
+                                            ExposedSetting.Value(
+                                                "3",
+                                                R.string.value_resolution_3x_1920x1584,
+                                            ),
+                                            ExposedSetting.Value(
+                                                "4",
+                                                R.string.value_resolution_4x_2560x2112,
+                                            ),
+                                            ExposedSetting.Value(
+                                                "5",
+                                                R.string.value_resolution_5x_3200x2640,
+                                            ),
+                                            ExposedSetting.Value(
+                                                "6",
+                                                R.string.value_resolution_6x_3840x3168,
+                                            ),
+                                        ),
                                     ),
                                     // Sem `values` (switch) e fora de defaultSettings: o padrão segue o do
                                     // core, ligado. Exposto para quem trava no boot desligar (MKDD no S20 FE,
@@ -2952,6 +3168,32 @@ data class GameSystem(
                                     ExposedSetting(
                                         "yabasanshiro_resolution_mode",
                                         R.string.setting_yabasanshiro_internal_resolution,
+                                        arrayListOf(
+                                            ExposedSetting.Value(
+                                                "original",
+                                                R.string.value_resolution_native,
+                                            ),
+                                            ExposedSetting.Value(
+                                                "2x",
+                                                R.string.value_resolution_2x,
+                                            ),
+                                            ExposedSetting.Value(
+                                                "4x",
+                                                R.string.value_resolution_4x,
+                                            ),
+                                            ExposedSetting.Value(
+                                                "720p",
+                                                R.string.value_resolution_720p,
+                                            ),
+                                            ExposedSetting.Value(
+                                                "1080p",
+                                                R.string.value_resolution_1080p,
+                                            ),
+                                            ExposedSetting.Value(
+                                                "4k",
+                                                R.string.value_resolution_4k,
+                                            ),
+                                        ),
                                     ),
                                 ),
                             exposedAdvancedSettings =
