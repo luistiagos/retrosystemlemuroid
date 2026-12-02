@@ -40,6 +40,7 @@ import okhttp3.FormBody
 import okhttp3.HttpUrl
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import org.json.JSONObject
 import timber.log.Timber
 import java.io.File
 import java.io.FileOutputStream
@@ -48,7 +49,10 @@ import java.util.concurrent.TimeUnit
 import java.util.zip.ZipFile
 
 /** Thrown for HTTP 4xx errors that should not be retried (permanent client errors). */
-class PermanentHttpException(message: String) : IOException(message)
+open class PermanentHttpException(message: String) : IOException(message)
+
+/** No space left: no other source will help, so the source chain stops here. */
+class InsufficientSpaceException(message: String) : PermanentHttpException(message)
 
 /**
  * Handles on-demand downloading of a single ROM.
@@ -81,6 +85,8 @@ class RomOnDemandManager(
     companion object {
         private const val FIND_BY_FILE_ENDPOINT =
             "https://emuladores.pythonanywhere.com/find_by_file"
+        private const val DOWNLOAD_SOURCES_ENDPOINT =
+            "https://emuladores.pythonanywhere.com/api/roms/download_sources"
     }
 
     private val backgroundScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -182,28 +188,23 @@ class RomOnDemandManager(
                 return@withContext DownloadResult.NotFound(game.fileName)
             }
 
-            val findUrl =
-                "$FIND_BY_FILE_ENDPOINT" +
-                    "?path=${Uri.encode(game.fileName)}&source_id=1&system=${Uri.encode(endpointSystem)}"
-            Timber.d("On-demand lookup: $findUrl")
-
-            val finalUrl =
+            val urls =
                 try {
-                    resolveDownloadUrl(findUrl)
+                    resolveDownloadUrls(game.fileName, endpointSystem)
                 } catch (e: IOException) {
                     Timber.e(e, "Lookup failed for ${game.fileName}: ${e.message}")
                     return@withContext DownloadResult.Failure(e.message ?: "Lookup network error")
                 }
 
-            if (finalUrl.isNullOrBlank()) {
+            if (urls.isEmpty()) {
                 Timber.w("Endpoint returned no URL for ${game.fileName} (system=$endpointSystem)")
                 return@withContext DownloadResult.NotFound(game.fileName)
             }
-            Timber.d("On-demand download URL for ${game.fileName}: $finalUrl")
+            Timber.d("On-demand download URLs for ${game.fileName}: $urls")
 
             val destFile = resolveDestFile(game)
             try {
-                downloadToFile(finalUrl, destFile, onProgress)
+                downloadFromAnySource(urls, destFile, onProgress)
             } catch (e: CancellationException) {
                 // Restore 0-byte placeholder on cancellation so the game remains in the catalog.
                 runCatching { FileOutputStream(destFile, false).close() }
@@ -215,7 +216,7 @@ class RomOnDemandManager(
 
             val downloadedSize = destFile.length()
             if (downloadedSize == 0L) {
-                Timber.w("Download completed but file is empty: ${game.fileName} (url=$finalUrl)")
+                Timber.w("Download completed but file is empty: ${game.fileName}")
                 runCatching { FileOutputStream(destFile, false).close() }
                 return@withContext DownloadResult.Failure(
                     "Arquivo vazio recebido do servidor. O arquivo pode não estar disponível na hospedagem.",
@@ -255,6 +256,75 @@ class RomOnDemandManager(
             Timber.d("ROM downloaded successfully: ${finalGame.fileName} (${finalFile.length()} bytes)")
             DownloadResult.Success(finalGame)
         }
+
+    /**
+     * Lists every download URL for [fileName], across all repository sources (not only source_id=1),
+     * in the order the server returns them (Hugging Face first, then source_id ascending), without
+     * repeated links. Same scheme as RetroBatNew's `ResolveRepositorySources`.
+     *
+     * If `download_sources` is empty or fails, falls back to the legacy `find_by_file` (source_id=1),
+     * which is the pre-fix behavior; that is also where a network error surfaces as [IOException].
+     */
+    private suspend fun resolveDownloadUrls(
+        fileName: String,
+        endpointSystem: String,
+    ): List<String> {
+        val urls = LinkedHashSet<String>()
+        try {
+            val request =
+                Request.Builder()
+                    .url("$DOWNLOAD_SOURCES_ENDPOINT?path=${Uri.encode(fileName)}&system=${Uri.encode(endpointSystem)}")
+                    .header("User-Agent", "Mozilla/5.0 (Android) RetroGameSystem/1.0")
+                    .build()
+            val body =
+                httpClient.newCall(request).execute().use { response ->
+                    if (response.isSuccessful) response.body?.string() else null
+                }
+            if (!body.isNullOrBlank()) {
+                val sources = JSONObject(body).optJSONArray("sources")
+                for (i in 0 until (sources?.length() ?: 0)) {
+                    val link = sources?.optJSONObject(i)?.optString("link").orEmpty().trim()
+                    if (link.isNotEmpty()) urls.add(link)
+                }
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Timber.w("download_sources lookup failed for $fileName: ${e.message}")
+        }
+        if (urls.isEmpty()) {
+            val legacyUrl =
+                "$FIND_BY_FILE_ENDPOINT?path=${Uri.encode(fileName)}&source_id=1&system=${Uri.encode(endpointSystem)}"
+            Timber.d("On-demand lookup (legacy): $legacyUrl")
+            resolveDownloadUrl(legacyUrl)?.takeIf { it.isNotBlank() }?.let { urls.add(it) }
+        }
+        return urls.toList()
+    }
+
+    /**
+     * Tries [urls] in order until one downloads into [destFile]. A permanent HTTP error (4xx) or a
+     * network failure moves on to the next link; no space and cancellation stop the chain.
+     * Throws the last error if none worked.
+     */
+    private suspend fun downloadFromAnySource(
+        urls: List<String>,
+        destFile: File,
+        onProgress: (Float) -> Unit,
+    ) {
+        var lastError: IOException? = null
+        for (url in urls) {
+            try {
+                downloadToFile(url, destFile, onProgress)
+                return
+            } catch (e: InsufficientSpaceException) {
+                throw e
+            } catch (e: IOException) {
+                Timber.w("Source failed ($url): ${e.message}")
+                lastError = e
+            }
+        }
+        throw lastError ?: IOException("No download source available")
+    }
 
     /**
      * Calls the find_by_file endpoint and returns the ROM download URL as plain text,
@@ -650,14 +720,10 @@ class RomOnDemandManager(
                 // 2. Fall back to generic find_by_file catalog endpoint
                 if (!downloaded) {
                     val endpointSystem = RomSystemMapper.toEndpointSystem(context, game.systemId) ?: game.systemId
-                    val findUrl =
-                        "$FIND_BY_FILE_ENDPOINT?path=${Uri.encode(
-                            depFileName,
-                        )}&source_id=1&system=${Uri.encode(endpointSystem)}"
                     try {
-                        val finalUrl = resolveDownloadUrl(findUrl)
-                        if (!finalUrl.isNullOrBlank()) {
-                            downloadToFile(finalUrl, depRomFile) { p ->
+                        val urls = resolveDownloadUrls(depFileName, endpointSystem)
+                        if (urls.isNotEmpty()) {
+                            downloadFromAnySource(urls, depRomFile) { p ->
                                 onProgress(depFileName, p)
                             }
                             if (depRomFile.exists() && depRomFile.length() > 0L) {
@@ -779,7 +845,7 @@ class RomOnDemandManager(
                                 if (available < contentLength) {
                                     val needMb = contentLength / (1024 * 1024)
                                     val freeMb = available / (1024 * 1024)
-                                    throw PermanentHttpException(
+                                    throw InsufficientSpaceException(
                                         "Espaço insuficiente no dispositivo. " +
                                             "Necessário: $needMb MB, disponível: $freeMb MB.",
                                     )
@@ -836,7 +902,7 @@ class RomOnDemandManager(
                 if (call.isCanceled()) throw CancellationException("Download cancelled by user", e)
                 // Disk full (ENOSPC) is a permanent condition — retrying will not help.
                 if (isNoSpaceError(e)) {
-                    throw PermanentHttpException("Espaço insuficiente no dispositivo para salvar a ROM.")
+                    throw InsufficientSpaceException("Espaço insuficiente no dispositivo para salvar a ROM.")
                 }
                 Timber.w("downloadToFile attempt $attempt/$maxAttempts failed: ${e.message}")
                 if (attempt >= maxAttempts) {
