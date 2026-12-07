@@ -1,0 +1,109 @@
+gc-ao-vivo.log:11-28 02:05:51.059 I/GameViewModelRetroGameView(31507): Updating core variable: dolphin_efb_scale 2
+gc-ao-vivo.log:11-28 02:05:52.027 I/libretrodroid(31507): Core changed AV timing to fps=50.000000 sampleRate=32029.000000
+gc-ao-vivo.log:11-28 02:05:52.926 I/GameViewModelRetroGameView$printRetroVariables(31507): Libretro variable: Variable(key=dolphin_efb_scale, value=2, description=Graphics > Settings > Internal Resolution; 1|2|3|4|5|6)
+gc-ao-vivo.log:11-28 02:05:55.771 E/libretrodroid(31507): VIDEOFRAMES 180 data=0xffffffffffffffff size=1280x1056
+gc-ao-vivo.log:11-28 02:05:59.349 E/libretrodroid(31507): VIDEOFRAMES 360 data=0xffffffffffffffff size=1280x1056
+gc-ao-vivo.log:11-28 02:06:02.969 E/libretrodroid(31507): VIDEOFRAMES 540 data=0xffffffffffffffff size=1280x1056
+gc-ao-vivo.log:11-28 02:06:06.569 E/libretrodroid(31507): VIDEOFRAMES 720 data=0xffffffffffffffff size=1280x1056
+gc-ao-vivo.log:11-28 02:06:10.168 E/libretrodroid(31507): VIDEOFRAMES 900 data=0xffffffffffffffff size=1280x1056
+gc-ao-vivo.log:11-28 02:06:13.809 E/libretrodroid(31507): VIDEOFRAMES 1080 data=0xffffffffffffffff size=1280x1056
+gc-ao-vivo.log:11-28 02:06:17.439 E/libretrodroid(31507): VIDEOFRAMES 1260 data=0xffffffffffffffff size=1280x1056
+gc-ao-vivo.log:11-28 02:09:56.303 I/GameViewModelRetroGameView(31507): Updating core variable: dolphin_efb_scale 2
+gc-ao-vivo.log:11-28 02:09:57.021 E/libretrodroid(31507): VIDEOFRAMES 1440 data=0xffffffffffffffff size=1280x1056
+gc-ao-vivo.log:11-28 02:10:00.648 E/libretrodroid(31507): VIDEOFRAMES 1620 data=0xffffffffffffffff size=1280x1056
+gc-ao-vivo.log:11-28 02:10:04.228 E/libretrodroid(31507): VIDEOFRAMES 1800 data=0xffffffffffffffff size=1280x1056
+gc-ao-vivo.log:11-28 02:10:07.827 E/libretrodroid(31507): VIDEOFRAMES 1980 data=0xffffffffffffffff size=1280x1056
+gc-ao-vivo.log:11-28 02:10:11.428 E/libretrodroid(31507): VIDEOFRAMES 2160 data=0xffffffffffffffff size=1280x1056
+gc-ao-vivo.log:11-28 02:10:15.027 E/libretrodroid(31507): VIDEOFRAMES 2340 data=0xffffffffffffffff size=1280x1056
+gc-ao-vivo.log:11-28 02:10:18.628 E/libretrodroid(31507): VIDEOFRAMES 2520 data=0xffffffffffffffff size=1280x1056
+gc-ao-vivo.log:11-28 02:10:22.227 E/libretrodroid(31507): VIDEOFRAMES 2700 data=0xffffffffffffffff size=1280x1056
+gc-ao-vivo.log:11-28 02:10:25.829 E/libretrodroid(31507): VIDEOFRAMES 2880 data=0xffffffffffffffff size=1280x1056
+gc-ao-vivo.log:11-28 02:10:29.429 E/libretrodroid(31507): VIDEOFRAMES 3060 data=0xffffffffffffffff size=1280x1056
+gc-ao-vivo.log:11-28 02:10:33.075 E/libretrodroid(31507): VIDEOFRAMES 3240 data=0xffffffffffffffff size=1280x1056
+gc-ao-vivo.log:11-28 02:10:36.681 E/libretrodroid(31507): VIDEOFRAMES 3420 data=0xffffffffffffffff size=1280x1056
+gc-ao-vivo.log:11-28 02:10:40.274 E/libretrodroid(31507): VIDEOFRAMES 3600 data=0xffffffffffffffff size=1280x1056
+gc-ao-vivo.log:11-28 02:10:43.868 E/libretrodroid(31507): VIDEOFRAMES 3780 data=0xffffffffffffffff size=1280x1056
+gc-ao-vivo.log:11-28 02:10:47.451 E/libretrodroid(31507): VIDEOFRAMES 3960 data=0xffffffffffffffff size=1280x1056
+gc-ao-vivo.log:11-28 02:10:51.081 E/libretrodroid(31507): VIDEOFRAMES 4140 data=0xffffffffffffffff size=1280x1056
+gc-ao-vivo.log:11-28 02:10:54.675 E/libretrodroid(31507): VIDEOFRAMES 4320 data=0xffffffffffffffff size=1280x1056
+gc-ao-vivo.log:11-28 02:10:58.248 E/libretrodroid(31507): VIDEOFRAMES 4500 data=0xffffffffffffffff size=1280x1056
+gc-ao-vivo.log:11-28 02:11:01.854 E/libretrodroid(31507): VIDEOFRAMES 4680 data=0xffffffffffffffff size=1280x1056
+gc-ao-vivo.log:11-28 02:11:05.467 E/libretrodroid(31507): VIDEOFRAMES 4860 data=0xffffffffffffffff size=1280x1056
+gc-ao-vivo.log:11-28 02:11:09.049 E/libretrodroid(31507): VIDEOFRAMES 5040 data=0xffffffffffffffff size=1280x1056
+gc-ao-vivo.log:11-28 02:11:12.649 E/libretrodroid(31507): VIDEOFRAMES 5220 data=0xffffffffffffffff size=1280x1056
+gc-ao-vivo.log:11-28 02:11:16.247 E/libretrodroid(31507): VIDEOFRAMES 5400 data=0xffffffffffffffff size=1280x1056
+gc-ao-vivo.log:11-28 02:11:19.850 E/libretrodroid(31507): VIDEOFRAMES 5580 data=0xffffffffffffffff size=1280x1056
+gc-ao-vivo.log:11-28 02:11:23.450 E/libretrodroid(31507): VIDEOFRAMES 5760 data=0xffffffffffffffff size=1280x1056
+gc-ao-vivo.log:11-28 02:11:27.047 E/libretrodroid(31507): VIDEOFRAMES 5940 data=0xffffffffffffffff size=1280x1056
+gc-ao-vivo.log:11-28 02:11:30.648 E/libretrodroid(31507): VIDEOFRAMES 6120 data=0xffffffffffffffff size=1280x1056
+gc-ao-vivo.log:11-28 02:11:34.247 E/libretrodroid(31507): VIDEOFRAMES 6300 data=0xffffffffffffffff size=1280x1056
+gc-ao-vivo.log:11-28 02:11:37.967 E/libretrodroid(31507): VIDEOFRAMES 6480 data=0xffffffffffffffff size=1280x1056
+gc-ao-vivo.log:11-28 02:11:41.568 E/libretrodroid(31507): VIDEOFRAMES 6660 data=0xffffffffffffffff size=1280x1056
+gc-ao-vivo.log:11-28 02:15:13.332 I/GameViewModelRetroGameView(31507): Updating core variable: dolphin_efb_scale 1
+gc-ao-vivo.log:11-28 02:15:13.351 I/libretrodroid(31507): Core changed AV timing to fps=50.000000 sampleRate=32029.000000
+gc-ao-vivo.log:11-28 02:15:14.536 E/libretrodroid(31507): VIDEOFRAMES 6840 data=0xffffffffffffffff size=1280x1056
+gc-ao-vivo.log:11-28 02:15:18.160 E/libretrodroid(31507): VIDEOFRAMES 7020 data=0xffffffffffffffff size=1280x1056
+gc-ao-vivo.log:11-28 02:15:21.738 E/libretrodroid(31507): VIDEOFRAMES 7200 data=0xffffffffffffffff size=1280x1056
+gc-ao-vivo.log:11-28 02:15:25.337 E/libretrodroid(31507): VIDEOFRAMES 7380 data=0xffffffffffffffff size=1280x1056
+gc-ao-vivo.log:11-28 02:15:28.991 E/libretrodroid(31507): VIDEOFRAMES 7560 data=0xffffffffffffffff size=1280x1056
+gc-ao-vivo.log:11-28 02:15:32.659 E/libretrodroid(31507): VIDEOFRAMES 7740 data=0xffffffffffffffff size=1280x1056
+gc-ao-vivo.log:11-28 02:15:36.296 E/libretrodroid(31507): VIDEOFRAMES 7920 data=0xffffffffffffffff size=1280x1056
+gc-ao-vivo.log:11-28 02:15:39.926 E/libretrodroid(31507): VIDEOFRAMES 8100 data=0xffffffffffffffff size=1280x1056
+gc-ao-vivo.log:11-28 02:15:43.498 E/libretrodroid(31507): VIDEOFRAMES 8280 data=0xffffffffffffffff size=1280x1056
+gc-ao-vivo.log:11-28 02:15:47.097 E/libretrodroid(31507): VIDEOFRAMES 8460 data=0xffffffffffffffff size=1280x1056
+gc-ao-vivo.log:11-28 02:15:50.698 E/libretrodroid(31507): VIDEOFRAMES 8640 data=0xffffffffffffffff size=1280x1056
+gc-ao-vivo.log:11-28 02:15:54.297 E/libretrodroid(31507): VIDEOFRAMES 8820 data=0xffffffffffffffff size=1280x1056
+gc-ao-vivo.log:11-28 02:15:57.896 E/libretrodroid(31507): VIDEOFRAMES 9000 data=0xffffffffffffffff size=1280x1056
+gc-ao-vivo.log:11-28 02:16:01.578 E/libretrodroid(31507): VIDEOFRAMES 9180 data=0xffffffffffffffff size=1280x1056
+gc-ao-vivo.log:11-28 02:16:05.177 E/libretrodroid(31507): VIDEOFRAMES 9360 data=0xffffffffffffffff size=1280x1056
+gc-ao-vivo.log:11-28 02:16:08.758 E/libretrodroid(31507): VIDEOFRAMES 9540 data=0xffffffffffffffff size=1280x1056
+gc-ao-vivo.log:11-28 02:16:12.358 E/libretrodroid(31507): VIDEOFRAMES 9720 data=0xffffffffffffffff size=1280x1056
+gc-ao-vivo.log:11-28 02:16:15.971 E/libretrodroid(31507): VIDEOFRAMES 9900 data=0xffffffffffffffff size=1280x1056
+gc-ao-vivo.log:11-28 02:16:19.556 E/libretrodroid(31507): VIDEOFRAMES 10080 data=0xffffffffffffffff size=1280x1056
+gc-ao-vivo.log:11-28 02:16:23.190 E/libretrodroid(31507): VIDEOFRAMES 10260 data=0xffffffffffffffff size=1280x1056
+gc-ao-vivo.log:11-28 02:16:26.786 E/libretrodroid(31507): VIDEOFRAMES 10440 data=0xffffffffffffffff size=1280x1056
+gc-ao-vivo.log:11-28 02:16:30.366 E/libretrodroid(31507): VIDEOFRAMES 10620 data=0xffffffffffffffff size=1280x1056
+gc-ao-vivo.log:11-28 02:16:33.982 E/libretrodroid(31507): VIDEOFRAMES 10800 data=0xffffffffffffffff size=1280x1056
+gc-ao-vivo.log:11-28 02:16:37.557 E/libretrodroid(31507): VIDEOFRAMES 10980 data=0xffffffffffffffff size=1280x1056
+gc-ao-vivo.log:11-28 02:17:20.463 I/GameViewModelRetroGameView(  767): Updating core variable: dolphin_efb_scale 1
+gc-ao-vivo.log:11-28 02:17:21.349 I/libretrodroid(  767): Core changed AV timing to fps=50.000000 sampleRate=32029.000000
+gc-ao-vivo.log:11-28 02:17:22.160 I/GameViewModelRetroGameView$printRetroVariables(  767): Libretro variable: Variable(key=dolphin_efb_scale, value=1, description=Graphics > Settings > Internal Resolution; 1|2|3|4|5|6)
+gc-ao-vivo.log:11-28 02:17:25.032 E/libretrodroid(  767): VIDEOFRAMES 180 data=0xffffffffffffffff size=640x528
+gc-ao-vivo.log:11-28 02:17:28.662 E/libretrodroid(  767): VIDEOFRAMES 360 data=0xffffffffffffffff size=640x528
+gc-ao-vivo.log:11-28 02:17:32.231 E/libretrodroid(  767): VIDEOFRAMES 540 data=0xffffffffffffffff size=640x528
+gc-ao-vivo.log:11-28 02:17:35.832 E/libretrodroid(  767): VIDEOFRAMES 720 data=0xffffffffffffffff size=640x528
+gc-ao-vivo.log:11-28 02:17:39.462 E/libretrodroid(  767): VIDEOFRAMES 900 data=0xffffffffffffffff size=640x528
+gc-ao-vivo.log:11-28 02:17:43.031 E/libretrodroid(  767): VIDEOFRAMES 1080 data=0xffffffffffffffff size=640x528
+gc-ao-vivo.log:11-28 02:17:46.631 E/libretrodroid(  767): VIDEOFRAMES 1260 data=0xffffffffffffffff size=640x528
+gc-ao-vivo.log:11-28 02:18:45.880 I/GameViewModelRetroGameView(  767): Updating core variable: dolphin_efb_scale 2
+gc-ao-vivo.log:11-28 02:18:45.899 I/libretrodroid(  767): Core changed AV timing to fps=50.000000 sampleRate=32029.000000
+gc-ao-vivo.log:11-28 02:18:49.134 E/libretrodroid(  767): VIDEOFRAMES 1440 data=0xffffffffffffffff size=640x528
+gc-ao-vivo.log:11-28 02:18:52.731 E/libretrodroid(  767): VIDEOFRAMES 1620 data=0xffffffffffffffff size=640x528
+gc-ao-vivo.log:11-28 02:18:56.325 E/libretrodroid(  767): VIDEOFRAMES 1800 data=0xffffffffffffffff size=640x528
+gc-ao-vivo.log:11-28 02:18:59.922 E/libretrodroid(  767): VIDEOFRAMES 1980 data=0xffffffffffffffff size=640x528
+gc-ao-vivo.log:11-28 02:19:03.527 E/libretrodroid(  767): VIDEOFRAMES 2160 data=0xffffffffffffffff size=640x528
+gc-ao-vivo.log:11-28 02:19:07.126 E/libretrodroid(  767): VIDEOFRAMES 2340 data=0xffffffffffffffff size=640x528
+gc-ao-vivo.log:11-28 02:19:10.725 E/libretrodroid(  767): VIDEOFRAMES 2520 data=0xffffffffffffffff size=640x528
+gc-ao-vivo.log:11-28 02:19:14.326 E/libretrodroid(  767): VIDEOFRAMES 2700 data=0xffffffffffffffff size=640x528
+gc-ao-vivo.log:11-28 02:19:17.925 E/libretrodroid(  767): VIDEOFRAMES 2880 data=0xffffffffffffffff size=640x528
+gc-ao-vivo-2.log:11-28 02:17:20.463 I/GameViewModelRetroGameView(  767): Updating core variable: dolphin_efb_scale 1
+gc-ao-vivo-2.log:11-28 02:17:21.349 I/libretrodroid(  767): Core changed AV timing to fps=50.000000 sampleRate=32029.000000
+gc-ao-vivo-2.log:11-28 02:17:22.160 I/GameViewModelRetroGameView$printRetroVariables(  767): Libretro variable: Variable(key=dolphin_efb_scale, value=1, description=Graphics > Settings > Internal Resolution; 1|2|3|4|5|6)
+gc-ao-vivo-2.log:11-28 02:17:25.032 E/libretrodroid(  767): VIDEOFRAMES 180 data=0xffffffffffffffff size=640x528
+gc-ao-vivo-2.log:11-28 02:17:28.662 E/libretrodroid(  767): VIDEOFRAMES 360 data=0xffffffffffffffff size=640x528
+gc-ao-vivo-2.log:11-28 02:17:32.231 E/libretrodroid(  767): VIDEOFRAMES 540 data=0xffffffffffffffff size=640x528
+gc-ao-vivo-2.log:11-28 02:17:35.832 E/libretrodroid(  767): VIDEOFRAMES 720 data=0xffffffffffffffff size=640x528
+gc-ao-vivo-2.log:11-28 02:17:39.462 E/libretrodroid(  767): VIDEOFRAMES 900 data=0xffffffffffffffff size=640x528
+gc-ao-vivo-2.log:11-28 02:17:43.031 E/libretrodroid(  767): VIDEOFRAMES 1080 data=0xffffffffffffffff size=640x528
+gc-ao-vivo-2.log:11-28 02:17:46.631 E/libretrodroid(  767): VIDEOFRAMES 1260 data=0xffffffffffffffff size=640x528
+gc-ao-vivo-2.log:11-28 02:18:45.880 I/GameViewModelRetroGameView(  767): Updating core variable: dolphin_efb_scale 2
+gc-ao-vivo-2.log:11-28 02:18:45.899 I/libretrodroid(  767): Core changed AV timing to fps=50.000000 sampleRate=32029.000000
+gc-ao-vivo-2.log:11-28 02:18:49.134 E/libretrodroid(  767): VIDEOFRAMES 1440 data=0xffffffffffffffff size=640x528
+gc-ao-vivo-2.log:11-28 02:18:52.731 E/libretrodroid(  767): VIDEOFRAMES 1620 data=0xffffffffffffffff size=640x528
+gc-ao-vivo-2.log:11-28 02:18:56.325 E/libretrodroid(  767): VIDEOFRAMES 1800 data=0xffffffffffffffff size=640x528
+gc-ao-vivo-2.log:11-28 02:18:59.922 E/libretrodroid(  767): VIDEOFRAMES 1980 data=0xffffffffffffffff size=640x528
+gc-ao-vivo-2.log:11-28 02:19:03.527 E/libretrodroid(  767): VIDEOFRAMES 2160 data=0xffffffffffffffff size=640x528
+gc-ao-vivo-2.log:11-28 02:19:07.126 E/libretrodroid(  767): VIDEOFRAMES 2340 data=0xffffffffffffffff size=640x528
+gc-ao-vivo-2.log:11-28 02:19:10.725 E/libretrodroid(  767): VIDEOFRAMES 2520 data=0xffffffffffffffff size=640x528
+gc-ao-vivo-2.log:11-28 02:19:14.326 E/libretrodroid(  767): VIDEOFRAMES 2700 data=0xffffffffffffffff size=640x528
+gc-ao-vivo-2.log:11-28 02:19:17.925 E/libretrodroid(  767): VIDEOFRAMES 2880 data=0xffffffffffffffff size=640x528
