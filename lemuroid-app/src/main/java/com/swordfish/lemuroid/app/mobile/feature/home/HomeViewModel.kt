@@ -52,7 +52,9 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlin.random.Random
 
 @OptIn(FlowPreview::class)
 class HomeViewModel(
@@ -65,10 +67,11 @@ class HomeViewModel(
         const val CAROUSEL_MAX_ITEMS = 10
         const val DEBOUNCE_TIME = 100L
 
-        // Pool of top popular games queried from DB; grouped per system so each system
-        // can contribute at most DISCOVER_TOP_PER_SYSTEM candidates to Discover.
-        private const val DISCOVER_POOL_SIZE = 300
-        private const val DISCOVER_TOP_PER_SYSTEM = 10
+        // Discover grows by this many games each time the user gets near the end of the row.
+        private const val DISCOVER_PAGE_SIZE = 20
+
+        // Ids per query: old Android accepts at most 999 SQL variables.
+        private const val DISCOVER_QUERY_CHUNK = 500
     }
 
     class Factory(
@@ -83,6 +86,10 @@ class HomeViewModel(
     }
 
     private val storageAvailabilityMonitor = StorageAvailabilityMonitor(appContext)
+
+    // Both live as long as the screen: the row keeps its order and length when the user comes back.
+    private val discoverSeed = Random.nextLong()
+    private val discoverLimit = MutableStateFlow(DISCOVER_PAGE_SIZE)
 
     /**
      * The "Saved games" row: the [CAROUSEL_MAX_ITEMS] most recent groups of the Saved games tab,
@@ -386,34 +393,45 @@ class HomeViewModel(
     private fun userScanInProgress(appContext: Context) =
         PendingOperationsMonitor(appContext).isUserLibraryScanInProgress()
 
-    /**
-     * Builds the "Descubra" (Discover) game list for the home screen.
-     *
-     * Algorithm:
-     * 1. Queries up to [DISCOVER_POOL_SIZE] games that have a cover image and a non-zero
-     *    popularity index, ordered by popularity DESC. No system is excluded: every system
-     *    is offered on every device (owner decision, 2026-11-24).
-     * 2. Groups the pool by [Game.systemId].
-     * 3. From each system's group, takes the top [DISCOVER_TOP_PER_SYSTEM] most popular games
-     *    and picks one at random — ensuring variety across systems.
-     * 4. Shuffles the selected representatives and caps the result at [CAROUSEL_MAX_ITEMS].
-     *
-     * The result is a diverse, randomised selection of well-known games that always have
-     * artwork.
-     */
-    private fun discoveryGames(retrogradeDb: RetrogradeDatabase): Flow<List<Game>> {
-        val candidatesFlow = retrogradeDb.gameDao().selectTopPopularWithCovers(DISCOVER_POOL_SIZE)
+    /** The user is near the end of Discover, which has [shownCount] games: bring the next page. */
+    fun loadMoreDiscovery(shownCount: Int) {
+        discoverLimit.update { maxOf(it, shownCount + DISCOVER_PAGE_SIZE) }
+    }
 
-        return candidatesFlow.map { games ->
-            // Games arrive sorted by popularityIndex DESC from the query.
-            // Group by system, take the top-DISCOVER_TOP_PER_SYSTEM candidates for each,
-            // randomly pick one representative per system, then shuffle and cap.
-            games
-                .groupBy { it.systemId }
-                .values
-                .mapNotNull { systemGames -> systemGames.take(DISCOVER_TOP_PER_SYSTEM).randomOrNull() }
-                .shuffled()
-                .take(CAROUSEL_MAX_ITEMS)
+    /**
+     * The "Descubra" (Discover) row: popular games with artwork, one system after the other (see
+     * [DiscoverFeed]). No system is excluded: every system is offered on every device (owner
+     * decision, 2026-11-24).
+     *
+     * The order is drawn once, so favoriting or playing a game does not shuffle the row again;
+     * [loadMoreDiscovery] only makes the visible part of it longer.
+     */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private fun discoveryGames(retrogradeDb: RetrogradeDatabase): Flow<List<Game>> {
+        var order = emptyList<Int>()
+        val orderFlow =
+            retrogradeDb.gameDao().selectDiscoverCandidates()
+                .distinctUntilChanged()
+                .map { candidates ->
+                    val next = DiscoverFeed.buildOrder(candidates, discoverSeed)
+                    order = DiscoverFeed.keepShown(order, discoverLimit.value, next)
+                    order
+                }
+
+        return combine(orderFlow, discoverLimit) { ids, limit -> ids.take(limit) }
+            .distinctUntilChanged()
+            .flatMapLatest { ids -> gamesInOrder(retrogradeDb, ids) }
+    }
+
+    private fun gamesInOrder(
+        retrogradeDb: RetrogradeDatabase,
+        ids: List<Int>,
+    ): Flow<List<Game>> {
+        if (ids.isEmpty()) return flowOf(emptyList())
+        val chunks = ids.chunked(DISCOVER_QUERY_CHUNK).map { retrogradeDb.gameDao().observeByIds(it) }
+        return combine(chunks) { results ->
+            val byId = results.flatMap { it }.associateBy { it.id }
+            ids.mapNotNull { byId[it] }
         }
     }
 

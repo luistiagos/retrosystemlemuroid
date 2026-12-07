@@ -147,6 +147,7 @@ fun HomeScreen(
             onSavedGameClick = onSavedGameClick,
             onShowAllSavedGames = onShowAllSavedGames,
             onOpenSaveQueue = onOpenSaveQueue,
+            onDiscoveryEndReached = viewModel::loadMoreDiscovery,
         ),
         onGameClick,
         onGameLongClick,
@@ -292,6 +293,7 @@ private fun HomeScreen(
             onShowAllSavedGames = extras.onShowAllSavedGames,
             onSystemClick = extras.onSystemClick,
             onOpenSaveQueue = extras.onOpenSaveQueue,
+            onDiscoveryEndReached = extras.onDiscoveryEndReached,
         )
 
     // Window wider than tall (phone sideways, TV box): the TV layout. See "Especificação visual ›
@@ -312,6 +314,7 @@ private class HomeExtras(
     val onSavedGameClick: ((InstalledGameGroupUiModel) -> Unit)?,
     val onShowAllSavedGames: (() -> Unit)?,
     val onOpenSaveQueue: () -> Unit,
+    val onDiscoveryEndReached: (Int) -> Unit,
 )
 
 @Composable

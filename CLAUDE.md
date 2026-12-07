@@ -343,27 +343,31 @@ when {
 ## Feature: Seção "Descubra" na Home com Jogos Populares
 
 **Arquivos envolvidos:**
+- [DiscoverFeed.kt](lemuroid-app/src/main/java/com/swordfish/lemuroid/app/mobile/feature/home/DiscoverFeed.kt) (ordem; testes em `DiscoverFeedTest`)
 - [HomeViewModel.kt](lemuroid-app/src/main/java/com/swordfish/lemuroid/app/mobile/feature/home/HomeViewModel.kt)
+- [HomeLayouts.kt](lemuroid-app/src/main/java/com/swordfish/lemuroid/app/mobile/feature/home/HomeLayouts.kt) (`EndReachedEffect`)
 - [GameDao.kt](retrograde-app-shared/src/main/java/com/swordfish/lemuroid/lib/library/db/dao/GameDao.kt)
+
+Só na UI mobile (em pé e deitada); a TV Leanback não tem essa fileira.
 
 ### Comportamento
 
-A seção **Descubra** exibe até 10 jogos populares com cover, um por sistema, escolhidos aleatoriamente a cada carregamento.
+Fileira com **rolagem sem fim**: começa com 20 jogos e ganha mais 20 quando faltam 5 capas para o fim, até esgotar os
+candidatos (~2.800). Nenhum sistema é excluído (ver "Sem filtro de sistemas").
 
-**Algoritmo (`HomeViewModel.discoveryGames`):**
-1. Consulta um pool de até 300 jogos com `coverFrontUrl IS NOT NULL AND popularityIndex > 0`, ordenados por `popularityIndex DESC`. Nenhum sistema é excluído (ver "Sem filtro de sistemas").
-2. Agrupa por `systemId`.
-3. Para cada sistema, pega os top-10 mais populares do pool e sorteia 1 aleatório.
-4. Embaralha os representantes de cada sistema.
-5. Limita a `CAROUSEL_MAX_ITEMS = 10`.
+**Ordem (`DiscoverFeed.buildOrder`)**, sorteada uma vez por `HomeViewModel`:
+1. Candidatos: `coverFrontUrl IS NOT NULL AND popularityIndex > 0 AND isRepresentative = 1` (`selectDiscoverCandidates`,
+   só `id` e `systemId`), por popularidade.
+2. Rodadas de 1 jogo por sistema, sistemas embaralhados a cada rodada. Dentro do sistema, os populares primeiro
+   (blocos de 10 embaralhados).
+3. A 1ª rodada só tem os sistemas presentes nos 300 mais populares.
 
-**Resultado**: sempre mostra jogos conhecidos/populares com imagem, com variedade entre sistemas.
+Favoritar ou jogar **não** sorteia de novo. Mudança no catálogo preserva o que já está na tela (`keepShown`).
 
-### Queries SQL (GameDao)
+> ⚠️ As linhas vêm por `observeByIds` **em blocos de 500**: Android antigo aceita no máximo 999 variáveis num
+> `IN (...)`.
 
-| Método | Quando usar |
-|--------|-------------|
-| `selectTopPopularWithCovers(limit)` | Sempre. As variantes `*Excluding` do `GameDao` ficaram sem chamador desde 2026-11-24. |
+As queries `selectTopPopularWithCovers*` do `GameDao` ficaram sem chamador.
 
 ---
 

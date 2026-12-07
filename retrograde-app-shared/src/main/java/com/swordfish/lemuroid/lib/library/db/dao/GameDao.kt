@@ -570,6 +570,22 @@ interface GameDao {
         romsDirPrefix: String,
         managedMarker: String,
     ): List<Game>
+
+    /** Every game the Home "Discover" row may show, most popular first. Only ids: thousands of rows. */
+    @Query(
+        """
+        SELECT id, systemId FROM games
+        WHERE coverFrontUrl IS NOT NULL AND popularityIndex > 0 AND isRepresentative = 1
+        ORDER BY popularityIndex DESC, id ASC
+    """,
+    )
+    fun selectDiscoverCandidates(): Flow<List<GameIdAndSystem>>
+
+    /** In no particular order. Keep [ids] under 999, the limit of SQL variables of old Android. */
+    @Query("SELECT * FROM games WHERE id IN (:ids)")
+    fun observeByIds(ids: List<Int>): Flow<List<Game>>
 }
 
 data class SystemCount(val systemId: String, val count: Int)
+
+data class GameIdAndSystem(val id: Int, val systemId: String)

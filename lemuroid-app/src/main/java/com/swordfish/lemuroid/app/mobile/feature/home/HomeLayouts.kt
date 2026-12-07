@@ -21,8 +21,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
@@ -30,6 +32,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -105,6 +108,8 @@ internal class HomeLayoutData(
     val onShowAllSavedGames: (() -> Unit)?,
     val onSystemClick: (MetaSystemInfo) -> Unit,
     val onOpenSaveQueue: () -> Unit,
+    /** The user is near the end of Discover; the argument is how many games the row has. */
+    val onDiscoveryEndReached: (Int) -> Unit,
 ) {
     /** The featured game: the last one played or, with no recents, the first of Discover. */
     val heroGame: Game? = recentGames.firstOrNull() ?: discoveryGames.firstOrNull()
@@ -171,7 +176,14 @@ internal fun HomePortrait(
         savedGamesRow(data, showTitles = true)
         gamesRow("recent", R.string.recent, data.recentGames, data, showTitles = true)
         gamesRow("favorites", R.string.favorites, data.favoritesGames, data, showTitles = true)
-        gamesRow("discover", R.string.discover, data.discoveryGames, data, showTitles = true)
+        gamesRow(
+            "discover",
+            R.string.discover,
+            data.discoveryGames,
+            data,
+            showTitles = true,
+            onEndReached = data.onDiscoveryEndReached,
+        )
     }
 }
 
@@ -393,7 +405,15 @@ internal fun HomeLandscape(
             )
             savedGamesRow(data, showTitles = false, onFocusGame)
             gamesRow("favorites", R.string.favorites, data.favoritesGames, data, showTitles = false, onFocusGame)
-            gamesRow("discover", R.string.discover, data.discoveryGames, data, showTitles = false, onFocusGame)
+            gamesRow(
+                "discover",
+                R.string.discover,
+                data.discoveryGames,
+                data,
+                showTitles = false,
+                onFocusGame = onFocusGame,
+                onEndReached = data.onDiscoveryEndReached,
+            )
         }
     }
 }
@@ -552,6 +572,8 @@ private fun LazyListScope.gamesRow(
     data: HomeLayoutData,
     showTitles: Boolean,
     onFocusGame: FocusGame? = null,
+    /** Called with the number of games when the row is scrolled close to its end. */
+    onEndReached: ((Int) -> Unit)? = null,
 ) {
     if (games.isEmpty()) return
     // The recents are games already played: the header says "Continue playing" for them.
@@ -561,7 +583,12 @@ private fun LazyListScope.gamesRow(
     item(key = "header_$sectionKey") { RowHeader(stringResource(titleId)) }
     item(key = "row_$sectionKey") {
         val dimens = LocalDimens.current
+        val listState = rememberLazyListState()
+        if (onEndReached != null) {
+            EndReachedEffect(listState, games.size, onEndReached)
+        }
         LazyRow(
+            state = listState,
             contentPadding = rowContentPadding(dimens.screenMargin),
             horizontalArrangement = Arrangement.spacedBy(dimens.cardSpacing),
         ) {
@@ -576,6 +603,27 @@ private fun LazyListScope.gamesRow(
                 )
             }
         }
+    }
+}
+
+/** Calls [onEndReached] when fewer than [END_REACHED_MARGIN] items are left after the visible ones. */
+@Composable
+private fun EndReachedEffect(
+    listState: LazyListState,
+    itemCount: Int,
+    onEndReached: (Int) -> Unit,
+) {
+    val nearEnd by remember(listState) {
+        derivedStateOf {
+            val layout = listState.layoutInfo
+            val lastVisible = layout.visibleItemsInfo.lastOrNull()?.index
+            // Null before the first measure: not the end of anything.
+            lastVisible != null && lastVisible >= layout.totalItemsCount - 1 - END_REACHED_MARGIN
+        }
+    }
+    // Keyed on the count too: if the new page did not move the row away from its end, ask again.
+    LaunchedEffect(nearEnd, itemCount) {
+        if (nearEnd) onEndReached(itemCount)
     }
 }
 
@@ -848,3 +896,4 @@ private val HERO_COVER_WIDTH = 112.dp
 private val HERO_BUTTON_HEIGHT = 36.dp
 private val HEADER_LABEL_HEIGHT = 24.dp
 private const val BACKDROP_DELAY_MS = 300L
+private const val END_REACHED_MARGIN = 5
