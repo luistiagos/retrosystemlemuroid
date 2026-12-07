@@ -85,3 +85,59 @@ Quem move: `$H gerar` (sem `--finalizacao`), que hoje recusa por causa do grupo 
   `git add` só dos arquivos tocados.
 - O branch `version10` estava 3 commits à frente de `origin/version10` (`812345a`, `28e9c16`, `4ebeda5`, TASK-0022), sem
   push. Push só a pedido do dono.
+
+## Passo 1: resultado da análise (2026-11-27, `HEAD` = `914461e`)
+
+**A finalização não está travada em trabalho: ela terminou tudo menos o portão `final-done`, que recusa por bug do
+motor.** Nada nela anda retomando a sessão.
+
+- Ledger (`C:\projects\lemuroid\.bugfix-pipeline-Lemuroid\state.json`, `final`): `publicar` gravado em
+  2026-11-20T22:19 (docs `f637a0c4d8`, as duas demandas para `testado/`, publicação `sem-publicacao`, telemetria
+  `sem-candidatas`); `sync` em 23:23 sem pendência; briefing em `runs/20261120-2117-briefing.md`; `nudges: 2`.
+- Última mensagem da sessão `ef173999` (transcript
+  `~/.claude/projects/c--projects-lemuroid-Lemuroid/ef173999-bc79-4083-b338-bc3c223cc009.jsonl`): "o portão ainda
+  recusa no C4: ele procura as duas demandas desdobradas em `docs/bugs/aberto/<id>`, mas elas estão em `testado/`.
+  Nenhum comando do helper corrige isso, e o roteiro proíbe editar o `state.json`. Retomar de novo sem corrigir o
+  helper vai dar o mesmo resultado." `claude logs ef173999` não responde (`connect ENOENT \.\pipe\cc-daemon-*`):
+  a sessão nem está viva no gerenciador.
+- `$H final-check` hoje:
+  - `[FALTA] C2`: árvore principal ahead 4, 11 arquivos sem commit (os da feature de resolução interna, de outra
+    sessão, mais este backlog). O remédio que o motor sugere (`final-sync-main`) commita por pathspec o que outras
+    sessões deixaram e faz push: **não rodar** sem o dono e sem a sessão da feature ter commitado.
+  - `[FALTA] C4` ×2: `docs/bugs/aberto/<demanda> nao existe em origin/version10`.
+  - C1, C3, C5, C7 OK.
+- Causa do C4 (ponteiro, não verificado a fundo): `pipeline.py` (motor em `C:\projects\pipeline-global\skill`,
+  `dd0bd6d`), bloco `# C4` de `final-check` (~linha 9783): item desdobrado tem `want = "open"` e só procura no ciclo
+  legado `("open", "retest", "done")`, que não tem `testado/`. Bug já registrado, **sem commit**, em
+  `C:\projects\retrobatnew\source\docs\bugs\aberto\pipeline-c4-segue-caminho-antigo-de-demanda-desdobrada-mascarado-por-readme-orfao_2026-11-20\`.
+- Descartado: `reconcile --fix` (só cutuca a sessão, que vai parar no mesmo C4) e `stop-final` (só para a sessão; a
+  execução continua aberta, e o `gerar` continua recusando). Não há comando que feche a execução sem o `final-done`.
+
+**Decisão do dono pendente:** corrigir o C4 no motor (projeto pipeline-global) e então fechar com `final-sync-main`
++ `final-done`, ou outro caminho.
+
+## Passagem de bastão (2026-11-27)
+
+O dono mandou a correção para a próxima sessão. Passos, em ordem:
+
+1. **Corrigir o C4 no motor** (outro projeto: `C:\projects\pipeline-global`, o `~/.claude/skills/pipeline-global` é
+   symlink para `skill/`). Ler antes o bug doc no retrobatnew (caminho na seção acima) e o fluxo do projeto do motor.
+   Abrir `pipeline.py::cmd_final_check`, bloco `# C4`, e também `docs_do_ledger_na_lane` (~linha 9115), que devia ter
+   regravado o `doc`/`dir` das demandas desdobradas para `testado/` no `final-publicar` e, pelo jeito, não regravou.
+   Teste que prova: `$H final-check` no Lemuroid sem os dois `[FALTA] C4`.
+2. **C2:** só depois que a sessão da feature `2026-11-25-resolucao-interna-sistemas-3d` commitar o trabalho dela
+   (`git status`; se os arquivos continuarem soltos, perguntar ao dono). Com o OK do dono para o push (os 4 commits
+   locais vão junto): `$H final-sync-main`, depois `$H final-check` todo `[OK]` e `$H final-done --note "..."`.
+3. Seguir os passos 2 a 5 de "O que fazer" acima (`gerar`, `validar`, commit arquivo por arquivo, grupo C).
+
+### Passo 1 feito (2026-11-27)
+
+- C4 corrigido no motor: `pipeline-global` `06be62f` no `main` local (**sem push**; 1 commit à frente do origin). A
+  junction `~/.claude/skills/pipeline-global` já usa o motor novo. Análise, implementação e validação no bug doc do
+  retrobatnew (`docs/bugs/bloqueado/pipeline-c4-segue-caminho-antigo-...-orfao_2026-11-20/`, seções "Correcao" e
+  "Validacao"; edição sem commit no retrobatnew).
+- `$H final-check` agora: C1, C3, **C4**, C5, C7 `[OK]`; só `[FALTA] C2` (árvore principal ahead 6, 1 arquivo sem
+  commit). O ledger continua com o `doc` envenenado (`docs/bugs/aberto/<id>`): o C4 novo acha a demanda pelo id e não
+  depende dele.
+- **Próximo:** passo 2 acima (C2: `final-sync-main` só com o OK do dono para o push e depois de a sessão da feature de
+  resolução interna commitar), depois `final-done`.
