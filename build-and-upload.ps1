@@ -47,6 +47,13 @@
          nome fixo antes do anuncio deixava o version.json no ar descrevendo
          bytes que nao eram mais os dele, e todo download in-app falhava.
 
+    LIMPEZA (depois do passo 5, so se ele deu certo)
+       - Apaga do R2 os APKs versionados mais antigos que a versao que estava
+         anunciada: ficam a atual e a anterior. Nunca apaga o que algum
+         version*.json cita; se algum nao puder ser lido, nao apaga nada.
+       - Falha aqui e so aviso, nao muda o exit code.
+       - docs/backlog/2026-12-01-retencao-apks-versionados-r2.md
+
 .PARAMETER SkipBuild
     Pula o build (usa APKs existentes em dist\).
 
@@ -103,7 +110,8 @@ $GRADLE_FILE = Join-Path $PROJECT_ROOT "lemuroid-app\build.gradle.kts"
 . (Join-Path $PROJECT_ROOT "build-env.ps1")
 Initialize-BuildEnv
 
-# Trava de versao (Get-AnnouncedVersion / Assert-PublishVersionGate), usada antes do bump.
+# Trava de versao (Get-AnnouncedVersion / Assert-PublishVersionGate), usada antes do bump, e
+# retencao dos APKs no R2 (Get-ApkRetentionPlan), usada depois do passo 5.
 . (Join-Path $PROJECT_ROOT "publish-guard.ps1")
 
 # Load build.properties
@@ -852,6 +860,59 @@ $publicBase/$R2_FOLDER/* e repita.
         Write-Host "  Para refazer (republica o mesmo binario; a trava de versao aceita):" -ForegroundColor Yellow
         Write-Host "    .\build-and-upload.ps1 -SkipBuild -SkipHF" -ForegroundColor Yellow
         Write-Host "==================================================" -ForegroundColor Red
+    }
+
+    # ─── LIMPEZA: APKs versionados antigos ──────────
+    # Cada publicacao cria dois objetos novos (~364 MB) e nada os apagava. Ficam a
+    # versao atual e a que estava anunciada antes dela (quem esta no meio do download).
+    # Regra e motivos: Get-ApkRetentionPlan (publish-guard.ps1) e
+    # docs/backlog/2026-12-01-retencao-apks-versionados-r2.md.
+    # Le os anuncios pela API S3, nao pela URL publica (cache de borda). Na duvida nao
+    # apaga nada. Falha aqui e so AVISO: a publicacao ja terminou e esta certa.
+    Print-Step "LIMPEZA: APKs versionados antigos no R2"
+    if ($fixedLinksError) {
+        Write-Host "PULADA: o passo 5 falhou. Nada foi apagado." -ForegroundColor Yellow
+    } else {
+        try {
+            $cleanEntries = Invoke-R2Rclone $rclone $cfg lsjson $dest @s3Flags | ConvertFrom-Json
+            if ($LASTEXITCODE -ne 0) { throw "rclone lsjson falhou com exit code $LASTEXITCODE" }
+            $cleanNames = @($cleanEntries | Where-Object { -not $_.IsDir } | ForEach-Object { [string]$_.Name })
+
+            # rclone cat de objeto inexistente sai 0 com saida vazia: o exit code nao basta,
+            # quem recusa o anuncio vazio e o Get-ApkRetentionPlan.
+            $cleanAnnouncements = @{}
+            foreach ($name in @($cleanNames | Where-Object { $_ -like 'version*.json' })) {
+                $text = (Invoke-R2Rclone $rclone $cfg cat "$dest/$name" @s3Flags) -join "`n"
+                if ($LASTEXITCODE -ne 0) { throw "rclone cat falhou em $name com exit code $LASTEXITCODE" }
+                $cleanAnnouncements[$name] = $text
+            }
+
+            $plan = Get-ApkRetentionPlan -RemoteNames $cleanNames -CurrentCode ([int]$VERSION_CODE) `
+                -Previous $announcedVersion -AnnouncementName $VERSION_JSON_NAME -Announcements $cleanAnnouncements
+            if ($plan.Reason) {
+                Write-Host "Nada a apagar: $($plan.Reason)." -ForegroundColor Yellow
+            } elseif ($plan.Delete.Count -eq 0) {
+                Write-Host "Nada a apagar: nenhum APK sobrando abaixo da versao $($announcedVersion.versionCode)." -ForegroundColor Green
+            } else {
+                Write-Host "Mantidas: $VERSION_CODE (atual) e $($announcedVersion.versionCode) (anterior)." -ForegroundColor White
+                foreach ($name in $plan.Delete) {
+                    # deletefile apaga um unico objeto, pelo nome exato.
+                    Invoke-R2Rclone $rclone $cfg deletefile "$dest/$name" @s3Flags
+                    if ($LASTEXITCODE -ne 0) { throw "rclone deletefile falhou em $name com exit code $LASTEXITCODE" }
+                    Write-Host "  apagado: $name" -ForegroundColor Green
+                }
+
+                $afterEntries = Invoke-R2Rclone $rclone $cfg lsjson $dest @s3Flags | ConvertFrom-Json
+                if ($LASTEXITCODE -ne 0) { throw "rclone lsjson (conferencia) falhou com exit code $LASTEXITCODE" }
+                $afterNames = @($afterEntries | Where-Object { -not $_.IsDir } | ForEach-Object { [string]$_.Name })
+                $left = @($plan.Delete | Where-Object { $afterNames -contains $_ })
+                if ($left.Count -gt 0) { throw "continuam no R2 depois de apagados: $($left -join ', ')" }
+                Write-Host "Limpeza conferida: $($plan.Delete.Count) APK(s) apagado(s)." -ForegroundColor Green
+            }
+        } catch {
+            Write-Host "AVISO: limpeza dos APKs antigos nao concluida: $($_.Exception.Message)" -ForegroundColor Yellow
+            Write-Host "  A publicacao esta completa. A proxima publicacao tenta a limpeza de novo." -ForegroundColor Yellow
+        }
     }
 } else {
     Print-Step "PASSO 3/5: Upload para R2 (SKIPPED)"

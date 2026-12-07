@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-Testa a trava de versao da publicacao (publish-guard.ps1).
+Testa a trava de versao e a retencao de APKs da publicacao (publish-guard.ps1).
 .DESCRIPTION
 Demanda 2026-11-20-publicacao-manual-sem-commit-versao-duplicada. Roda em Windows PowerShell 5.1
 (o do dono) e no pwsh. Sai com codigo diferente de 0 na primeira falha.
@@ -144,7 +144,7 @@ $iRead  = $scriptText.IndexOf('$announcedVersion = Get-AnnouncedVersion')
 $iGate  = $scriptText.IndexOf('-Mode Bump')
 $iWrite = $scriptText.IndexOf('[System.IO.File]::WriteAllText($GRADLE_FILE')
 $iSkip  = $scriptText.IndexOf('-Mode $gateMode')
-$iStep1 = $scriptText.IndexOf('PASSO 1/4')
+$iStep1 = $scriptText.IndexOf('PASSO 1/5')
 Assert-True 'anuncio lido antes da trava do bump' ($iRead -ge 0 -and $iRead -lt $iGate) "read=$iRead gate=$iGate"
 Assert-True 'trava do bump antes do WriteAllText' ($iGate -ge 0 -and $iWrite -gt $iGate) "gate=$iGate write=$iWrite"
 Assert-True 'trava NoBump/SkipBuild antes do passo 1' ($iSkip -gt $iWrite -and $iSkip -lt $iStep1) "skip=$iSkip passo1=$iStep1"
@@ -177,6 +177,68 @@ $iRem = $scriptText.IndexOf('Get-PublishCommitReminder -VersionName')
 $iEnd = $scriptText.IndexOf('Todos os passos concluidos com sucesso!')
 $iSum = $scriptText.IndexOf('Print-Step "RESUMO"')
 Assert-True 'lembrete no resumo, antes da mensagem final' ($iRem -gt $iSum -and $iRem -lt $iEnd -and $iSum -ge 0) "sum=$iSum rem=$iRem end=$iEnd"
+
+Write-Host '--- Get-ApkRetentionPlan ---'
+function New-Anuncio([int]$Code) {
+    return "{`"versionCode`": $Code, `"apkUrl`": `"https://x/R/retro-game-system-arm64-$Code.apk?v=$Code`", " +
+        "`"apkUrls`": {`"arm64-v8a`": `"https://x/R/retro-game-system-arm64-$Code.apk?v=$Code`", " +
+        "`"armeabi-v7a`": `"https://x/R/retro-game-system-armv7-$Code.apk?v=$Code`"}}"
+}
+function New-Apks([int[]]$Codes) {
+    return @($Codes | ForEach-Object { "retro-game-system-arm64-$_.apk"; "retro-game-system-armv7-$_.apk" })
+}
+function Get-Plan([string[]]$Names, $PrevCode, [hashtable]$Ann, [int]$Current = 273) {
+    $prev = if ($null -eq $PrevCode) { $null } else { [PSCustomObject]@{ versionCode = $PrevCode } }
+    return Get-ApkRetentionPlan -RemoteNames $Names -CurrentCode $Current -Previous $prev `
+        -AnnouncementName 'version.json' -Announcements $Ann
+}
+function Assert-Delete([string]$Name, $Plan, [string[]]$Expected) {
+    $got = (@($Plan.Delete) | Sort-Object) -join ','
+    $exp = (@($Expected) | Sort-Object) -join ','
+    Assert-True $Name ($got -ceq $exp) "veio '$got', esperado '$exp'"
+}
+$fixos = @('version.json', 'retro-game-system-arm64.apk', 'retro-game-system-armv7.apk',
+           'retro-game-system-arm64.apk.sha256', 'retro-game-system-armv7.apk.sha256')
+$annOk = @{ 'version.json' = (New-Anuncio 273) }
+
+Assert-Delete 'publicar a 273 apaga 270 e 271, mantem 272 e 273' `
+    (Get-Plan ($fixos + (New-Apks 270, 271, 272, 273)) 272 $annOk) (New-Apks 270, 271)
+Assert-Delete 'publicacao interrompida (273) nao toma o lugar da anterior anunciada (272)' `
+    (Get-Plan ($fixos + (New-Apks 271, 272, 273, 274)) 272 @{ 'version.json' = (New-Anuncio 274) } 274) (New-Apks 271)
+Assert-Delete 'numero maior que o atual fica' (Get-Plan ($fixos + (New-Apks 272, 273, 300)) 272 $annOk) @()
+Assert-Delete 'comparacao numerica, nao de texto (99 < 272)' (Get-Plan ($fixos + (New-Apks 99, 273)) 272 $annOk) (New-Apks 99)
+Assert-Delete 'nomes parecidos nunca sao candidatos' (Get-Plan ($fixos + @(
+        'retro-game-system-arm64-100.apk.sha256', 'retro-game-system-x86-100.apk', 'outro-retro-game-system-arm64-100.apk',
+        'retro-game-system-arm64-antiga.apk', 'retro-game-system-arm64-100-beta.apk', 'Retro-game-system-arm64-100.apk',
+        'retro-game-system-arm64-99999999999.apk')) 272 $annOk) @()
+Assert-Delete 'APK citado por outro canal fica' `
+    (Get-Plan ($fixos + 'version-beta.json' + (New-Apks 270, 271, 272, 273)) 272 `
+        @{ 'version.json' = (New-Anuncio 273); 'version-beta.json' = (New-Anuncio 270) }) (New-Apks 271)
+
+$rep = Get-Plan ($fixos + (New-Apks 270, 273)) 273 $annOk
+Assert-Delete 'republicacao (anunciada == atual) nao apaga nada' $rep @()
+Assert-True 'republicacao diz o motivo' ($rep.Reason -like 'republicacao*') $rep.Reason
+$novo = Get-Plan ($fixos + (New-Apks 270, 273)) $null $annOk
+Assert-Delete 'canal sem anuncio anterior nao apaga nada' $novo @()
+Assert-True 'canal novo diz o motivo' ($novo.Reason -like 'canal sem anuncio*') $novo.Reason
+
+$comBeta = $fixos + 'version-beta.json' + (New-Apks 270, 272, 273)
+Assert-Throws 'listagem vazia lanca' { Get-Plan @() 272 $annOk } '*nao aparece na listagem*'
+Assert-Throws 'anuncio do canal fora da listagem lanca' { Get-Plan (New-Apks 270, 273) 272 $annOk } '*nao aparece na listagem*'
+Assert-Throws 'anuncio listado e nao lido lanca' { Get-Plan $comBeta 272 $annOk } '*version-beta.json nao foi lido*'
+Assert-Throws 'anuncio vazio lanca (rclone cat sai 0 sem saida)' {
+    Get-Plan $comBeta 272 @{ 'version.json' = (New-Anuncio 273); 'version-beta.json' = '' } } '*vazio*'
+Assert-Throws 'anuncio invalido lanca' {
+    Get-Plan $comBeta 272 @{ 'version.json' = (New-Anuncio 273); 'version-beta.json' = '<html>' } } '*JSON valido*'
+Assert-Throws 'anuncio sem URL de APK lanca' {
+    Get-Plan $comBeta 272 @{ 'version.json' = (New-Anuncio 273); 'version-beta.json' = '{"versionCode": 270}' } } '*nao tem URL de APK*'
+Assert-Throws 'anuncio do canal com outra versao lanca' {
+    Get-Plan ($fixos + (New-Apks 270, 273)) 272 @{ 'version.json' = (New-Anuncio 274) } } '*anuncia 274, esperado 273*'
+
+$iStep5 = $scriptText.IndexOf('Print-Step "PASSO 5/5: Links fixos (download manual')
+$iClean = $scriptText.IndexOf('Print-Step "LIMPEZA')
+$iSummary = $scriptText.IndexOf('Print-Step "RESUMO"')
+Assert-True 'limpeza depois do passo 5 e antes do resumo' ($iStep5 -ge 0 -and $iClean -gt $iStep5 -and $iClean -lt $iSummary) "p5=$iStep5 limpeza=$iClean resumo=$iSummary"
 
 if ($Offline) {
     Write-Host '--- Get-AnnouncedVersion: PULADO (-Offline) ---' -ForegroundColor Yellow

@@ -34,6 +34,13 @@ Cenarios:
                       script != 0 com "anuncio OK; link manual desatualizado", invariante, anuncio novo.
   skip-r2             -SkipR2; esperado: exit 0, rclone nunca chamado, bucket intacto, dist\version-harness.json
                       com as URLs versionadas.
+  limpeza             bucket com APKs versionados antigos e outro canal (version-beta.json); esperado: so somem os
+                      abaixo da versao anunciada na semente que nenhum anuncio cita, depois da ultima escrita.
+  limpeza-anuncio-invalido, limpeza-falha-ler
+                      o anuncio do outro canal e invalido ou nao pode ser lido; esperado: exit 0 com AVISO e
+                      nenhum deletefile.
+  limpeza-falha-apagar  o rclone falha num deletefile; esperado: exit 0 com AVISO e nada indevido apagado.
+  (no falha-link-fixo tambem ha APKs antigos: a limpeza tem de ser pulada)
 
 Saida: uma linha PASS/FAIL por cenario com o motivo; exit 0 so se todos passarem.
 
@@ -88,6 +95,8 @@ $TimeoutScriptSec = 900
 #   ConfereOrdem  no log do rclone falso: uploads versionados < version-harness.json < escritas nos nomes fixos
 #   BucketIntacto nenhum arquivo do bucket mudou
 #   DistJson      dist\version-harness.json gerado com URLs versionadas e sha/tamanho dos APKs
+#   OutroCanal    poe no bucket APKs versionados antigos e um version-beta.json 'valido' ou 'invalido'
+#   Limpeza       'apaga', 'nada' ou 'parcial' (ver Test-Limpeza); so com OutroCanal
 # A invariante (anuncio do bucket bate com o objeto para o qual aponta) e conferida em todos.
 $Cenarios = [ordered]@{
     'cache-velho' = @{
@@ -111,12 +120,37 @@ $Cenarios = [ordered]@{
         Descricao = 'rclone falha ao gravar o link fixo do armv7, depois do anuncio'
         Servir = 'bucket'; FalharEm = "$R2Folder/retro-game-system-armv7.apk"; Saida = 'falha'; ArgsExtras = @(); UsaR2 = $true
         Anuncio = 'novo'; LinksFixos = $null; Mensagem = 'anuncio OK; link manual desatualizado'; ConfereOrdem = $false
-        BucketIntacto = $false; DistJson = $false
+        BucketIntacto = $false; DistJson = $false; OutroCanal = 'valido'; Limpeza = 'nada'
     }
     'skip-r2' = @{
         Descricao = '-SkipR2: so gera o json local, o bucket nao muda'
         Servir = 'bucket'; FalharEm = $null; Saida = 'sucesso'; ArgsExtras = @('-SkipR2'); UsaR2 = $false
         Anuncio = 'semente'; LinksFixos = 'semente'; Mensagem = $null; ConfereOrdem = $false; BucketIntacto = $true; DistJson = $true
+    }
+    'limpeza' = @{
+        Descricao = 'apaga so os APKs abaixo da versao que estava anunciada e que nenhum canal cita'
+        Servir = 'bucket'; FalharEm = $null; Saida = 'sucesso'; ArgsExtras = @(); UsaR2 = $true
+        Anuncio = 'novo'; LinksFixos = 'novos'; Mensagem = 'Limpeza conferida: 4 APK(s)'; ConfereOrdem = $true
+        BucketIntacto = $false; DistJson = $false; OutroCanal = 'valido'; Limpeza = 'apaga'
+    }
+    'limpeza-anuncio-invalido' = @{
+        Descricao = 'anuncio de outro canal invalido: nada e apagado'
+        Servir = 'bucket'; FalharEm = $null; Saida = 'sucesso'; ArgsExtras = @(); UsaR2 = $true
+        Anuncio = 'novo'; LinksFixos = 'novos'; Mensagem = 'AVISO: limpeza dos APKs antigos nao concluida'; ConfereOrdem = $false
+        BucketIntacto = $false; DistJson = $false; OutroCanal = 'invalido'; Limpeza = 'nada'
+    }
+    'limpeza-falha-ler' = @{
+        Descricao = 'rclone falha ao ler o anuncio de outro canal: nada e apagado'
+        Servir = 'bucket'; FalharEm = 'version-beta.json'; Saida = 'sucesso'; ArgsExtras = @(); UsaR2 = $true
+        Anuncio = 'novo'; LinksFixos = 'novos'; Mensagem = 'AVISO: limpeza dos APKs antigos nao concluida'; ConfereOrdem = $false
+        BucketIntacto = $false; DistJson = $false; OutroCanal = 'valido'; Limpeza = 'nada'
+    }
+    # {code-2} vira o versionCode dos APKs menos 2 (so conhecido depois do aapt2).
+    'limpeza-falha-apagar' = @{
+        Descricao = 'rclone falha ao apagar um APK: so aviso, exit 0'
+        Servir = 'bucket'; FalharEm = 'retro-game-system-armv7-{code-2}.apk'; Saida = 'sucesso'; ArgsExtras = @(); UsaR2 = $true
+        Anuncio = 'novo'; LinksFixos = 'novos'; Mensagem = 'AVISO: limpeza dos APKs antigos nao concluida'; ConfereOrdem = $false
+        BucketIntacto = $false; DistJson = $false; OutroCanal = 'valido'; Limpeza = 'parcial'
     }
 }
 
@@ -160,6 +194,9 @@ if ($ApkInfo['arm64-v8a'].Code -ne $ApkInfo['armeabi-v7a'].Code) {
 }
 $ApkCode = $ApkInfo['arm64-v8a'].Code
 $ApkName = $ApkInfo['arm64-v8a'].Name
+foreach ($c in $Cenarios.Values) {
+    if ($c.FalharEm) { $c.FalharEm = $c.FalharEm.Replace('{code-2}', [string]($ApkCode - 2)) }
+}
 
 $python = Get-Command python -CommandType Application -ErrorAction SilentlyContinue |
     Where-Object { $_.Source -notlike '*\WindowsApps\*' } | Select-Object -First 1 -ExpandProperty Source
@@ -460,15 +497,72 @@ function Get-UltimasLinhas([string]$Path, [int]$N) {
     return @(Get-Content -LiteralPath $Path | Where-Object { $_.Trim() -ne '' } | Select-Object -Last $N)
 }
 
+# APKs versionados que ja estavam no bucket. Devolve os nomes que a limpeza pode apagar (code-3 e code-2).
+# Ficam: code-1 (a anunciada na semente), code-4 (citado pelo version-beta.json), code+1 e nomes parecidos.
+function Add-ApksAntigos($H, [string]$OutroCanal) {
+    $apagaveis = @()
+    $nomes = @("retro-game-system-arm64-$($ApkCode - 2).apk.sha256", "retro-game-system-x86-$($ApkCode - 2).apk",
+               "outro-app-arm64-$($ApkCode - 2).apk", 'retro-game-system-arm64-antiga.apk')
+    foreach ($s in $AbiMap.Values) {
+        foreach ($d in @(-4, -1, 1)) { $nomes += "retro-game-system-$s-$($ApkCode + $d).apk" }
+        foreach ($d in @(-3, -2)) { $apagaveis += "retro-game-system-$s-$($ApkCode + $d).apk" }
+    }
+    foreach ($n in ($nomes + $apagaveis)) { New-RandomFile (Join-Path $H.BucketFolder $n) 512 }
+
+    $beta = '<html>erro</html>'
+    if ($OutroCanal -eq 'valido') {
+        $c = $ApkCode - 4
+        $base = "$($H.PublicBase)/$R2Folder/retro-game-system"
+        $beta = [ordered]@{
+            versionCode = $c; versionName = 'beta'; channel = 'beta'; apkUrl = "$base-arm64-$c.apk?v=$c"
+            apkUrls = [ordered]@{ 'arm64-v8a' = "$base-arm64-$c.apk?v=$c"; 'armeabi-v7a' = "$base-armv7-$c.apk?v=$c" }
+        } | ConvertTo-Json -Depth 5
+    }
+    Write-Utf8NoBom (Join-Path $H.BucketFolder 'version-beta.json') $beta
+    return $apagaveis
+}
+
+# $Modo: 'apaga' = sumiram exatamente os apagaveis; 'nada' = nada sumiu; 'parcial' = so apagaveis sumiram, e nao
+# o da falha injetada. Tambem confere que toda chamada de deletefile veio depois da ultima escrita.
+function Test-Limpeza($H, $Antes, [string[]]$Apagaveis, [string]$Modo, [string]$FalharEm) {
+    $erros = @()
+    $sumiram = @($Antes.Keys | Where-Object { -not (Test-Path -LiteralPath (Join-Path $H.Bucket $_)) } |
+        ForEach-Object { Split-Path -Leaf $_ } | Sort-Object)
+    $indevidos = @($sumiram | Where-Object { $Apagaveis -notcontains $_ })
+    if ($indevidos.Count -gt 0) { $erros += "apagado sem poder: $($indevidos -join ', ')" }
+    if ($Modo -eq 'nada' -and $sumiram.Count -gt 0) { $erros += "esperado nada apagado, sumiram: $($sumiram -join ', ')" }
+    if ($Modo -eq 'apaga') {
+        $ficaram = @($Apagaveis | Where-Object { $sumiram -notcontains $_ })
+        if ($ficaram.Count -gt 0) { $erros += "deviam ter sido apagados: $($ficaram -join ', ')" }
+    }
+    if ($Modo -eq 'parcial' -and $sumiram -contains $FalharEm) { $erros += "$FalharEm sumiu apesar da falha injetada" }
+
+    $ultimaEscrita = -1; $primeiroDelete = -1
+    $linhas = @(Get-UltimasLinhas $H.RcloneLog 100000)
+    for ($i = 0; $i -lt $linhas.Count; $i++) {
+        $campos = $linhas[$i] -split "`t", 3
+        if ($campos.Count -lt 3) { continue }
+        $cmd = ($campos[2] -split ' \| ')[0]
+        if ($cmd -in @('copy', 'copyto')) { $ultimaEscrita = $i }
+        if ($cmd -eq 'deletefile' -and $primeiroDelete -lt 0) { $primeiroDelete = $i }
+    }
+    if ($Modo -eq 'nada' -and $primeiroDelete -ge 0) { $erros += 'deletefile foi chamado, esperado nenhuma vez' }
+    if ($Modo -ne 'nada' -and $primeiroDelete -lt 0) { $erros += 'deletefile nao foi chamado' }
+    if ($primeiroDelete -ge 0 -and $primeiroDelete -lt $ultimaEscrita) { $erros += 'deletefile ANTES da ultima escrita' }
+    return $erros
+}
+
 function Invoke-Cenario([string]$Nome, $Cfg) {
     $H = $null
     $srv = $null
     $motivos = @()
     $exit = $null
     $antes = $null
+    $apagaveis = @()
     try {
         $H = New-HarnessRoot $Nome $Cfg.FalharEm
         Write-Host "[$Nome] raiz: $($H.Raiz)" -ForegroundColor DarkGray
+        if ($Cfg.OutroCanal) { $apagaveis = @(Add-ApksAntigos $H $Cfg.OutroCanal) }
         $antes = Get-DirSnapshot $H.Bucket   # so a semente (alguns KB)
         $servir = if ($Cfg.Servir -eq 'cdn-velho') { Join-Path $H.Raiz 'cdn-velho' } else { $H.Bucket }
         $srv = Start-HttpServer $servir $H.Port $H.Raiz
@@ -536,6 +630,14 @@ function Invoke-Cenario([string]$Nome, $Cfg) {
             if ($ord.Count -gt 0) {
                 $motivos += 'ordem das escritas no bucket errada:'
                 $motivos += @($ord | ForEach-Object { "  $_" })
+            }
+        }
+
+        if ($Cfg.Limpeza) {
+            $lim = @(Test-Limpeza $H $antes $apagaveis $Cfg.Limpeza $Cfg.FalharEm)
+            if ($lim.Count -gt 0) {
+                $motivos += "limpeza diferente do esperado ($($Cfg.Limpeza)):"
+                $motivos += @($lim | ForEach-Object { "  $_" })
             }
         }
 

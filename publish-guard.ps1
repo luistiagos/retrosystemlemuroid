@@ -1,4 +1,4 @@
-# Trava de versao da publicacao. Dot-source no build-and-upload.ps1, como o build-env.ps1:
+# Trava de versao e retencao de APKs da publicacao. Dot-source no build-and-upload.ps1, como o build-env.ps1:
 #     . (Join-Path $PROJECT_ROOT "publish-guard.ps1")
 #
 # Por que existe (demanda 2026-11-20-publicacao-manual-sem-commit-versao-duplicada): o
@@ -247,6 +247,77 @@ function Assert-PublishVersionGate {
     $state = Get-PublishCheckoutState -RepoRoot $RepoRoot
     throw (Format-PublishGateMessage -Reason $reason -Announced $Announced -AnnouncementUrl $AnnouncementUrl `
             -TargetCode $TargetCode -TargetName $TargetName -Mode $Mode -Commit $state.Commit -FileDirty $state.FileDirty)
+}
+
+function Get-ApkRetentionPlan {
+    <#
+    .SYNOPSIS
+    Funcao pura: quais APKs versionados antigos podem sair do R2. Lanca se nao da para ter certeza.
+
+    .DESCRIPTION
+    Regra (docs/backlog/2026-12-01-retencao-apks-versionados-r2.md). So e apagado o objeto que:
+      1. se chama exatamente retro-game-system-(arm64|armv7)-<numero>.apk;
+      2. tem numero MENOR que o versionCode anunciado antes desta publicacao (Previous). "Anterior" e
+         a que estava anunciada, nao o segundo maior numero: uma publicacao interrompida deixa um
+         objeto que ninguem baixou, e ele tomaria o lugar da versao que os clientes usavam;
+      3. nao e citado por nenhum version*.json da pasta (todos os canais usam a mesma pasta).
+    Anuncio ausente, vazio, invalido ou sem URL de APK lanca, e quem chama nao apaga nada. O vazio
+    importa: "rclone cat" de objeto inexistente sai com codigo 0 e saida vazia.
+
+    Announcements: hashtable nome -> texto de cada version*.json.
+    Devolve [PSCustomObject] @{ Delete = [string[]]; Reason = [string] }; Reason explica quando a
+    limpeza nao se aplica (canal novo ou republicacao da mesma versao) e fica vazio nos outros casos.
+    #>
+    param(
+        [Parameter(Mandatory = $true)][AllowEmptyCollection()][string[]]$RemoteNames,
+        [Parameter(Mandatory = $true)][int]$CurrentCode,
+        [AllowNull()]$Previous = $null,
+        [Parameter(Mandatory = $true)][string]$AnnouncementName,
+        [Parameter(Mandatory = $true)][hashtable]$Announcements
+    )
+    if ($null -eq $Previous) {
+        return [PSCustomObject]@{ Delete = [string[]]@(); Reason = 'canal sem anuncio anterior' }
+    }
+    $previousCode = [int]$Previous.versionCode
+    if ($previousCode -ge $CurrentCode) {
+        return [PSCustomObject]@{
+            Delete = [string[]]@()
+            Reason = "republicacao da $CurrentCode (nao da para saber qual era a anterior); a proxima publicacao limpa"
+        }
+    }
+
+    $announcementNames = @($RemoteNames | Where-Object { $_ -like 'version*.json' })
+    if ($announcementNames -notcontains $AnnouncementName) {
+        throw "$AnnouncementName nao aparece na listagem do R2."
+    }
+    $texts = @()
+    foreach ($name in $announcementNames) {
+        if (-not $Announcements.ContainsKey($name)) { throw "o anuncio $name nao foi lido." }
+        $text = [string]$Announcements[$name]
+        $parsed = ConvertFrom-AnnouncementJson -Content $text -Url $name
+        if ($name -eq $AnnouncementName -and $parsed.versionCode -ne $CurrentCode) {
+            throw "$name anuncia $($parsed.versionCode), esperado $CurrentCode (outra publicacao em andamento?)."
+        }
+        $json = $text.TrimStart([char]0xFEFF) | ConvertFrom-Json
+        $urls = @([string]$json.apkUrl)
+        if ($json.apkUrls) { $urls += @($json.apkUrls.PSObject.Properties | ForEach-Object { [string]$_.Value }) }
+        if (@($urls | Where-Object { $_ -like '*.apk*' }).Count -eq 0) {
+            throw "o anuncio $name nao tem URL de APK; nao da para saber o que ele usa."
+        }
+        $texts += $text
+    }
+
+    $delete = New-Object System.Collections.Generic.List[string]
+    foreach ($name in $RemoteNames) {
+        if ($name -cnotmatch '^retro-game-system-(?:arm64|armv7)-([0-9]{1,9})\.apk$') { continue }
+        if ([int]$matches[1] -ge $previousCode) { continue }
+        $cited = $false
+        foreach ($text in $texts) {
+            if ($text.IndexOf($name, [StringComparison]::OrdinalIgnoreCase) -ge 0) { $cited = $true; break }
+        }
+        if (-not $cited) { $delete.Add($name) }
+    }
+    return [PSCustomObject]@{ Delete = [string[]]$delete.ToArray(); Reason = '' }
 }
 
 function Get-PublishCommitReminder {

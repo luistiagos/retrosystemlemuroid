@@ -13,6 +13,7 @@ Emula, sobre uma pasta local, so o que o script usa:
   copyto   <origem> <destino>               origem local ou remota (copia dentro do bucket)
   lsjson   <pasta remota>                   JSON com Path, Name, Size, IsDir, ModTime (nao recursivo)
   deletefile <arquivo remoto>
+  cat      <arquivo remoto>                 texto do arquivo; inexistente = codigo 0 e saida vazia (como o real)
 Remoto = ":s3:<bucket>/<caminho>" -> <FAKE_RCLONE_BUCKET_DIR>\<caminho>. Flags "--..." sao ignoradas.
 
 Ambiente (o harness define):
@@ -122,6 +123,13 @@ switch ($sub) {
             }
         }
         Write-Output (ConvertTo-Json -InputObject @($itens) -Depth 3 -Compress)
+    }
+    'cat' {
+        if ($resto.Count -ne 1) { Exit-FakeRclone 2 'ERRO' 'cat espera <arquivo>' }
+        $alvo = ConvertTo-FakeLocalPath $resto[0]
+        if (-not $alvo) { Exit-FakeRclone 2 'ERRO' "cat: nao e remoto: $($resto[0])" }
+        # rclone v1.75.0 contra o R2 (2026-12-01): objeto inexistente sai 0, sem saida.
+        if (Test-Path -LiteralPath $alvo -PathType Leaf) { Get-Content -LiteralPath $alvo }
     }
     'deletefile' {
         if ($resto.Count -ne 1) { Exit-FakeRclone 2 'ERRO' 'deletefile espera <arquivo>' }
