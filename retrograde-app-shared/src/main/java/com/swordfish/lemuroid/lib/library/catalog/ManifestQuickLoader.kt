@@ -173,7 +173,9 @@ class ManifestQuickLoader(
         //   v48  gc: +24 ROM hacks verificados no Archive.org (RVZ/ISO/GCZ, source_id=1).
         //   v49  fbneo/neogeo: +The King of Fighters 2002 Magic Plus II (kf2k2mp2.zip), que saiu na 1.17.39 e na
         //          1.17.40 sem bump e só chegava a instalação nova.
-        private const val MANIFEST_SCHEMA_VERSION = 49
+        //   v50  arcade: o arcadeitalia trocou o formato das URLs de imagem (o antigo devolve HTML); 15.943
+        //          capas passam a /media/mame/machines/<rom>/title.
+        private const val MANIFEST_SCHEMA_VERSION = 50
 
         // Arcade sub-systems split out of the generic `fbneo` system by the v24 reclassification.
         private val ARCADE_SUBSYSTEMS = setOf(
@@ -489,6 +491,15 @@ class ManifestQuickLoader(
             }
         } catch (t: Throwable) {
             Timber.e(t, "ManifestQuickLoader: failed to delete stale catalog games (continuing)")
+        }
+
+        // Rows the refresh above does not reach (downloads on another volume's ROMs dir, which
+        // survive the fold below) would keep the dead cover URL.
+        try {
+            val rewritten = database.gameDao().rewriteLegacyArcadeItaliaCovers()
+            if (rewritten > 0) Timber.i("ManifestQuickLoader: rewrote $rewritten legacy arcade covers")
+        } catch (t: Throwable) {
+            Timber.e(t, "ManifestQuickLoader: legacy arcade cover rewrite failed (continuing)")
         }
 
         // The pass above inserted a current-root placeholder for every download kept on another

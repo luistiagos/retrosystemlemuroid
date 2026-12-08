@@ -314,6 +314,28 @@ interface GameDao {
         coverUrl: String?,
     )
 
+    /**
+     * arcadeitalia dropped `/?mame=<rom>&type=title&resize=0` (it now answers with an HTML page).
+     * Rewrites it to the current format in any row, including downloads kept on another volume,
+     * which [updateManifestFieldsWithTitle] never reaches. Returns the number of rows changed.
+     */
+    @Query(
+        """
+        UPDATE games SET coverFrontUrl =
+            'https://adb.arcadeitalia.net/media/mame/machines/' ||
+            SUBSTR(
+                coverFrontUrl,
+                LENGTH('https://adb.arcadeitalia.net/?mame=') + 1,
+                LENGTH(coverFrontUrl) -
+                    LENGTH('https://adb.arcadeitalia.net/?mame=') -
+                    LENGTH('&type=title&resize=0')
+            ) ||
+            '/title'
+        WHERE coverFrontUrl LIKE 'https://adb.arcadeitalia.net/?mame=%&type=title&resize=0'
+    """,
+    )
+    suspend fun rewriteLegacyArcadeItaliaCovers(): Int
+
     @Query("SELECT * FROM games WHERE systemId = :systemId AND fileName = :fileName LIMIT 1")
     suspend fun selectByFileNameOnce(
         systemId: String,
