@@ -52,18 +52,93 @@ Conferido localmente em `dist/retro-game-system-armv7.apk` (`1.17.36`, `versionC
   - Stubs de symlink em `lib/armeabi-v7a/`: `libcitra_libretro_android.so` (92 B) e `libcitra_legacy_libretro_android.so` (106 B) estão presentes como texto de symlink dentro do APK `armv7` (3DS é `arm64-v8a` apenas).
 - **Telemetria (`errors`):** últimas entradas em `Amazon AFTKRT` chegaram até `1.17.25` (2026-11-04) e em `TCL Smart TV Pro` (`armeabi-v7a`) até `1.17.28` (2026-11-11); ainda não há registros de `1.17.34`–`1.17.36` nesses dispositivos.
 
+### Evidência anexada em 2026-12-08 — chamado #553 (TV Box MXQ PRO, 8 GB)
+
+Triagem `triagem-chamados` do chamado #553, sessão `162810147401924@lid` (horários UTC). Mesmo aparelho-alvo
+(TV Box Android de 8 GB, APK `armv7` pelo código `2835763` do Downloader, baixado em 2026-12-08). Versão do APK
+não determinada: é a publicada em 2026-12-08, porque não existe print do arquivo.
+
+- `[227168]` 00:40: o agente manda o `retro-game-system-armv7.apk` e o código `2835763`.
+- `[227301]` 02:00 customer: *"O app quando ta perto de instalar a tela escurece e sair"*; `[227303]` *"Não aparece nada só sair"*.
+- `[227306]` 02:06 customer: *"O tv box tem 8g e já usei 7.6"* (≈0,4 GB livres).
+- `[227309]` 02:19: *"Já abriu a tela de instala mais ai a tela fica preta e sair"*; `[227312]` 02:21, depois de liberar espaço: *"De novo liberei mais ainda cai"*.
+- `[227314]` 02:22: *"Dessa vez até a TV box desligou"*.
+- `[227346]` 02:56: print da TV com o modelo **MXQ PRO** visível, tela do Android *"Instalando..."* com barra de progresso; `[227348]` *"Ela fica assim e depois escurece a tela"* (depois de formatar a TV Box, `[227328]`).
+- `[227355]` 03:00: *"não está aparecendo mais a memória da TV ta diminuindo como se estivesse baixado"*.
+
+O que este caso acrescenta às hipóteses: a TV Box tem 8 GB como a TCL da hipótese 1 e o problema seguiu depois de
+liberar espaço e até de formatar. A tela some sem mensagem e uma vez a TV Box desligou, o que não é a tela
+*"O app não foi instalado"* dos casos #344/#397. Não foi medido quanto espaço ficou livre depois da formatação, nem há `logcat`;
+a hipótese 1 continua sem prova.
+
 ---
 
-## Hipóteses — nenhuma verificada
+## Causa-raiz
 
-Sem `adb logcat` / `adb install` em um Fire TV Stick (Fire OS) ou na TCL Android TV afetada, não há confirmação do código `INSTALL_FAILED_*` retornado pelo `PackageManager`:
+**Regressão de footprint no APK (`freeBundle`) introduzida em out/2026**, dobrando o espaço em `/data` e o tempo/I/O de instalação em dispositivos 32-bit de 8 GB ROM / 1 GB RAM (Fire TV Stick, Smart TV TCL Android e TV Box MXQ PRO — que antes funcionavam sem problemas até a `1.17.25`/`1.17.26`):
 
-1. **Armazenamento insuficiente (`INSTALL_FAILED_INSUFFICIENT_STORAGE`):** a soma do APK (`~156 MiB`), staging do `PackageInstaller` (`~156 MiB`), bibliotecas extraídas (`350,62 MiB`) e dex/oat ultrapassa ~670 MB durante a instalação, além do limite mínimo reservado pelo Android/Fire OS (~10% ou ~500 MB de `/data` em TVs de 8 GB). Explica diretamente a TCL Android TV de 8 GB (ver `docs/bugs/no-ar/apk-nao-instala-smarttv-tcl-splits-abi/apk-nao-instala-smarttv-tcl-splits-abi.md`) e o Fire TV Stick Lite (`#344`). Porém, no `#397` o cliente relatou `1,8 GB` livres no Fire Stick (`[186767]`), o que deixa em aberto se a UI do Fire OS inclui partição/cache diferente do `/data` checado pelo `PackageManager` ou se há outra causa no Fire OS.
-2. **Rejeição específica do `PackageInstaller` do Fire OS / TV:** verificar se algum elemento do `AndroidManifest.xml` (`<property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE">`, `REQUEST_INSTALL_PACKAGES`, `MANAGE_EXTERNAL_STORAGE`), a assinatura `debug.keystore` com `enableV3Signing = true`, ou os stubs de 92–106 bytes em `lib/armeabi-v7a/libcitra_*.so` causam falha silenciosa em Fire OS (`CONCLUÍDO` sem `ABRIR`).
+1. **`libmamearcade_libretro_android.so` (MAME 0.289) empacotado por engano no `freeBundle` (`b631880` / `lemuroid-cores@2d21ba7`, 2026-10-16):**
+   - O backlog (`docs/backlog/2026-10-16-inclusao-core-mamearcade-0289-on-demand.md`) definia o MAME 0.289 (`VERY_HEAVY`) como estritamente *on-demand*, mas o binário entrou em `bundled-cores` e passou a ser empacotado em todo APK de release.
+   - Sozinho, ele tem **168,92 MiB (177,1 MB) descomprimidos / 54,87 MiB comprimidos** em `armeabi-v7a` (**48,2%** de todas as 55 `.so` juntas, dobrando `lib/` de `181,7 MiB` → `350,62 MiB`) e **245,04 MiB descomprimidos / 58,28 MiB comprimidos** em `arm64-v8a`.
+2. **4 backups lixo vazados para `assets/` (`2026-10-04` e `2026-10-14`):**
+   - `lemuroid-app/src/main/assets/catalog_manifest.txt.bak_*` somavam **30,22 MiB descomprimidos (`4,78 MiB` comprimidos)** dentro de todo APK. Como `.gitignore` ignora `catalog_manifest*.bak_*`, eles ficavam invisíveis no `git status` enquanto o AGP (`mergeAssets`) empacotava todos.
+3. **Causa secundária que impedia remover o MAME 0.289 do bundle (`CoreDownloader.kt`):**
+   - `CoreDownloader.CORES_BASE_URL` apontava para `https://raw.githubusercontent.com/luistiagos/libretrocores/`, que para arquivos em Git LFS (`*mamearcade_libretro_android.so` em `lemuroid-cores/.gitattributes`) devolve apenas o ponteiro LFS de 134 bytes em vez do binário ELF. Além disso, o download gravava direto em `destFile` (sem `.part` atômico), o que deixaria um ELF truncado passar pelo `isElfCompatible` em caso de interrupção.
+
+### Prova empírica A/B (`lemu_tv_api25`, Android 7.1 TV, API 25, 32-bit, 1 GB RAM, 8 GB `/data`)
+
+Comparação direta do APK `1.17.41` publicado (`dist/retro-game-system-armv7.apk`, repacotado para `x86` mantendo os mesmos 55 `.so`, manifesto, DEX e assinatura v1+v2+v3) contra a versão sem `libmamearcade`, sem os 4 `.bak_*` e sem os 2 stubs `libcitra*.so`:
+
+- **APK atual (`163,6 MB` / `167,7 MB` repacotado):** ocupa **`550,3 MB` (`524,8 MiB`)** em `/data` após instalado + `163,6 MB` do APK no Downloader = **`713,9 MB`** de pico em `/data`; somando o `mMemLowThreshold = 500 MB` do `DeviceStorageMonitor`, exige **`~1,21 GB` livres** para instalação limpa. Levou **60,2 s** no emulador x86.
+- **APK enxuto (`103,3 MB`):** ocupa **`308,9 MB` (`294,6 MiB`)** em `/data` (**-241,4 MB / -44%**) + `103,3 MB` no Downloader = **`412,2 MB`** (**-301,7 MB no pico**). Levou **34,3 s** (**-43%**).
+- **Teste A/B com `~1,05 GB` livres em `/data` (via `pm install -r` com o APK dentro de `/data`, simulando Downloader):**
+  - APK atual: **`Failure [INSTALL_FAILED_INSUFFICIENT_STORAGE]`**.
+  - APK enxuto (mesmo espaço livre): **`Success`** (sobraram `657 MB` livres em `/data`).
 
 ---
 
-## O que fazer
+## Hipóteses descartadas
 
-1. Testar `adb install dist/retro-game-system-armv7.apk` e instalação via UI/Downloader em um Fire TV Stick (ou Fire OS) e em uma Android TV 8 GB capturando `adb logcat` (`PackageManager`, `PackageInstaller`, `NativeLibraryHelper`) para registrar o código exato de falha.
-2. Remover os arquivos `lemuroid-app/src/main/assets/catalog_manifest.txt.bak_*` (`31,7 MB` indevidos no APK) e avaliar tirar `libmamearcade_libretro_android.so` (`168,9 MiB` em `armeabi-v7a`) do bundle padrão (ou ao menos do split `armv7`), baixando-o sob demanda via `CoreDownloader`.
+- **Assinatura (`debug.keystore`) e `enableV3Signing = true`:** ativos desde mai–jun/2026 (`c433e49`, `f7ac9b6`), certificado válido até 2045; já presentes quando MXQ 4K e Fire TV Stick funcionavam. Verificados OK (`apksigner verify v1+v2+v3`) e instalados sem erro no Android 7.1 TV.
+- **`targetSdkVersion = 35` / `minSdkVersion = 21` / DEX:** ativos desde mar–abr/2026 (`1071b08`, `25a4b58`); `classes*.dex` são `dex 035`.
+- **`AndroidManifest.xml` (`PROPERTY_SPECIAL_USE_FGS_SUBTYPE`, `grammaticalGender`, permissões):** `PROPERTY_SPECIAL_USE_FGS_SUBTYPE` entrou em 03/09 (`36aa389`, antes da `1.17.25` funcional no Fire TV); `grammaticalGender` (`325bab6`, 10/11) entrou depois do chamado `#344` (08/11). Manifesto validado sem erro de parse no Android 7.1 TV.
+- **Stubs `libcitra*.so` (92–106 B) em `armeabi-v7a`:** `libcitra_legacy` entrou em 17/11 (depois do `#344`); ambos instalaram sem erro no `NativeLibraryHelper` do Android 7.1 TV (API 25) e do Android 12 (API 31). Ainda assim foram removidos do split `armeabi-v7a` na correção.
+
+---
+
+## Correção
+
+1. **Remoção dos 4 backups em `lemuroid-app/src/main/assets/`** (`catalog_manifest.txt.bak_*`, `-30,22 MiB`) e inclusão de `androidResources { ignoreAssetsPattern = "...:!*bak:!*bak_*" }` em `lemuroid-app/build.gradle.kts` para impedir que backups ignorados no `.gitignore` voltem a entrar no APK.
+2. **Exclusão de `libmamearcade_libretro_android.so` do empacotamento padrão** (ambas ABIs) e dos stubs `armeabi-v7a/libcitra*_libretro_android.so` em `lemuroid-app/build.gradle.kts` (`packagingOptions.jniLibs.excludes`).
+3. **Correção do download sob demanda de cores em Git LFS (`retrograde-app-shared/.../CoreDownloader.kt`):**
+   - `CORES_BASE_URL` alterado de `https://raw.githubusercontent.com/luistiagos/libretrocores/` para `https://github.com/luistiagos/libretrocores/raw/` (redireciona `302` arquivos LFS como `mamearcade` para `media.githubusercontent.com` — confirmado `200 OK` com `177.130.180` B em `armeabi-v7a` e `256.938.184` B com `206 Partial Content` em `arm64-v8a` — e arquivos comuns como `snes9x` para `raw.githubusercontent.com`).
+   - Download via arquivo temporário `.part` com validação de tamanho mínimo + ELF antes do rename atômico para `destFile`, evitando que um download interrompido de 177–257 MB deixe um `.so` truncado passar como válido.
+4. **Teste unitário** em `lemuroid-app/src/test/java/com/swordfish/lemuroid/app/shared/game/CoreDownloaderUrlTest.kt`.
+
+---
+
+## Validação
+
+- **Build de release (`./gradlew :lemuroid-app:assembleFreeBundleRelease`):**
+  - `lemuroid-app-free-bundle-armeabi-v7a-release.apk`: **`103,80 MB` (`98,99 MiB`)** (antes `163,57 MB`, **-59,77 MB**); `lib/` = **`181,69 MiB`** (`52` `.so`, antes `350,62 MiB`); `assets/` sem `.bak_*`; sem `libmamearcade` nem stubs `libcitra*`; `apksigner verify` v1+v2+v3 OK.
+  - `lemuroid-app-free-bundle-arm64-v8a-release.apk`: **`137,03 MB` (`130,68 MiB`)** (antes `200,38 MB`, **-63,35 MB**); `lib/` = **`341,16 MiB`** (`55` `.so`, antes `586,20 MiB`); `apksigner verify` v1+v2+v3 OK.
+- **Testes de unidade (`:lemuroid-app:testFreeBundleDebugUnitTest`):** `162` testes, `0` falhas, `0` erros, `1` pulado (incluindo `CoreDownloaderUrlTest`).
+- **Estilo (`ktlint`):** `:lemuroid-app:ktlintKotlinScriptCheck`, `:lemuroid-app:ktlintTestSourceSetCheck` e `CoreDownloader.kt` sem apontamentos novos.
+- **Teste E2E em emulador de TV Box (`lemu_tv_api25`, Android 7.1 TV, API 25, 32-bit `x86`, 1 GB RAM, 8 GB `/data`):**
+  - Build release real com `-PdevAbi=x86` (`lemuroid-app-free-bundle-x86-release.apk`: `108,90 MB`, `forbidden entries: []`).
+  - Com **`~1,05 GB` livres** em `/data` (mesmo cenário em que o APK `1.17.41` publicado falhou com `INSTALL_FAILED_INSUFFICIENT_STORAGE`), `pm install -r` concluiu com **`Success` em `16,3 s`**, restando `615 MB` livres em `/data`.
+  - Abertura da UI de TV (`MainTVActivity`) em 1 GB RAM: processo vivo (`TOTAL PSS ~143 MB`), permissão aceita via D-Pad, sistemas carregados na tela inicial sem crash/ANR.
+- **Teste E2E em aparelho real (`moto g86 5G`, `ZY32LMNN9B`, Android 17 / SDK 37, `arm64-v8a`, 2026-12-09):**
+  - Instalação da build release `lemuroid-app-free-bundle-arm64-v8a-release.apk` (`137,03 MB`) via `adb install -r -d`: **`Success` em `30,3 s`**.
+  - Pegada em `/data/app`: `472 MB` totais (`342 MB` em `lib/arm64`), confirmado sem `libmamearcade_libretro_android.so` empacotado.
+  - Abertura da `MainActivity` em `+460 ms` sem crashes ou erros; tela inicial e lista de sistemas carregaram normalmente.
+  - **Download sob demanda do MAME 0.289:** ao abrir `'88 Games` em *MAME 0.289*, o app exibiu *"Baixando núcleo…"*, baixou o binário via GitHub LFS (`~49 s` no Wi-Fi) para `/data/data/app.retrogamesystem/files/cores/1.24.0/libmamearcade_libretro_android.so`, carregou o core com sucesso (`avc: granted { execute }` no Android 17) e rodou o jogo a **`60,00 FPS`** estáveis (`1800` frames `320x224` + áudio inicializado, vídeo verificado por captura de tela).
+- **Validação pós-publicação pendente (`verificacao:`):** após publicação do novo APK, confirmar instalação via Downloader (`2835763`) em Fire TV Stick / TCL Android TV 8 GB / MXQ PRO 8 GB.
+
+---
+
+## Lição
+
+1. Core muito grande (`> 100 MiB`, como MAME 0.289) nunca deve entrar no bundle padrão de `freeBundle`, especialmente no split `armeabi-v7a` voltado para TVs/TV Boxes de 8 GB e 1 GB RAM; o `BundledCoresVerifier` não substitui checar o tamanho final do APK.
+2. Padrões em `.gitignore` (como `catalog_manifest*.bak_*`) escondem lixo do `git status`, mas **não** impedem o AGP de empacotá-lo em `assets/` — qualquer arquivo temporário que possa surgir em `src/main/assets/` precisa também de regra em `androidResources.ignoreAssetsPattern`.
+3. `raw.githubusercontent.com` não resolve Git LFS (devolve o ponteiro de 134 bytes); URLs de download direto do GitHub que possam incluir LFS devem usar `https://github.com/<owner>/<repo>/raw/<ref>/...`.

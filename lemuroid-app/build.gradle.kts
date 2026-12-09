@@ -159,11 +159,30 @@ android {
         }
     }
 
+    androidResources {
+        // Impede que copias de backup criadas por scripts (ex.: catalog_manifest.txt.bak_*,
+        // ignoradas no .gitignore) voltem a vazar para dentro do APK. Preserva o padrao AAPT2.
+        ignoreAssetsPattern =
+            "!.svn:!.git:!.ds_store:!*.scc:.*:<dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~:!*bak:!*bak_*"
+    }
+
     packagingOptions {
         jniLibs {
             // Stripping created some issues with some libretro cores such as ppsspp
             keepDebugSymbols += setOf("*/*/*_libretro_android.so")
             useLegacyPackaging = true
+            // MAME 0.289 (libmamearcade_libretro_android.so) tem 169 MiB em armeabi-v7a e 245 MiB
+            // em arm64-v8a; empacota-lo dobra o espaco exigido na instalacao e causa
+            // INSTALL_FAILED_INSUFFICIENT_STORAGE / OOM em TVs e TV Boxes de 8 GB (Fire Stick,
+            // TCL, MXQ PRO). Fica sob demanda via CoreDownloader.
+            // 3DS (Citra/Azahar) e arm64-v8a apenas; os stubs de symlink de ~100 B em armeabi-v7a
+            // nao entram no split 32-bit.
+            excludes +=
+                setOf(
+                    "**/libmamearcade_libretro_android.so",
+                    "**/armeabi-v7a/libcitra_libretro_android.so",
+                    "**/armeabi-v7a/libcitra_legacy_libretro_android.so",
+                )
             // -PexcludeCores=mamearcade[,outro]: build de teste sem esses cores no APK (o app
             // tenta baixa-los sob demanda). Sem a propriedade nada muda.
             readGradleProperty("excludeCores")
