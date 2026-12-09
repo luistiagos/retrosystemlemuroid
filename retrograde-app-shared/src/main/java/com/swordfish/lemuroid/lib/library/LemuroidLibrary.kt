@@ -63,14 +63,15 @@ class LemuroidLibrary(
 
     /**
      * URI prefix of the app-managed ROMs directory (where the catalog placeholders and downloaded
-     * ROMs live). Games under this prefix are never deleted by the scan cleanup. Computed once and
-     * cached; falls back to "" on failure, which makes the cleanup guard protect every row.
+     * ROMs live). Games under this prefix are never deleted by the scan cleanup. Resolved on read
+     * (cheap volatile lookup in SmartStoragePicker) so live volume switches stay consistent;
+     * falls back to "" on failure, which makes the cleanup guard protect every row.
      */
-    private val romsUriPrefix: String by lazy {
-        runCatching {
-            directoriesManager.getInternalRomsDirectory().toUri().toString().trimEnd('/')
-        }.getOrDefault("")
-    }
+    private val romsUriPrefix: String
+        get() =
+            runCatching {
+                directoriesManager.getInternalRomsDirectory().toUri().toString().trimEnd('/')
+            }.getOrDefault("")
 
     suspend fun indexLibrary() {
         val startedAtMs = System.currentTimeMillis()
@@ -88,7 +89,8 @@ class LemuroidLibrary(
                 cleanUp(startedAtMs)
             } else {
                 Timber.w(
-                    "Library indexing had errors or was cancelled; aborting destructive cleanUp to protect offline media/SAF games",
+                    "Library indexing had errors or was cancelled; " +
+                        "aborting destructive cleanUp to protect offline media/SAF games",
                 )
             }
         }

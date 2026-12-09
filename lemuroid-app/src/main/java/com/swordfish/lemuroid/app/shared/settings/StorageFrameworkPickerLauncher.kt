@@ -17,6 +17,7 @@ import com.swordfish.lemuroid.app.utils.android.displayErrorDialog
 import com.swordfish.lemuroid.lib.android.RetrogradeActivity
 import com.swordfish.lemuroid.lib.preferences.SharedPreferencesHelper
 import com.swordfish.lemuroid.lib.storage.DirectoriesManager
+import com.swordfish.lemuroid.lib.storage.SmartStoragePicker
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -80,7 +81,14 @@ class StorageFrameworkPickerLauncher : RetrogradeActivity() {
         val currentValue: String? = sharedPreferences.getString(preferenceKey, null)
         val newValue = resultData?.data
 
-        if (newValue == null || newValue.toString() == currentValue) {
+        if (newValue == null) {
+            startLibraryIndexWork()
+            finish()
+            return
+        }
+
+        if (newValue.toString() == currentValue) {
+            pinDownloadVolumeForSafUri(newValue)
             startLibraryIndexWork()
             finish()
             return
@@ -106,6 +114,7 @@ class StorageFrameworkPickerLauncher : RetrogradeActivity() {
                 .show()
         } else {
             sharedPreferences.edit().putString(preferenceKey, newValue.toString()).apply()
+            pinDownloadVolumeForSafUri(newValue)
             startLibraryIndexWork()
             finish()
         }
@@ -143,8 +152,16 @@ class StorageFrameworkPickerLauncher : RetrogradeActivity() {
             }
             dialog.dismiss()
             prefs.edit().putString(prefKey, destUri.toString()).apply()
+            pinDownloadVolumeForSafUri(destUri)
             startLibraryIndexWork()
             finish()
+        }
+    }
+
+    private fun pinDownloadVolumeForSafUri(treeUri: Uri) {
+        val treeDocId = runCatching { DocumentsContract.getTreeDocumentId(treeUri) }.getOrNull() ?: return
+        if (SmartStoragePicker.selectVolumeForSafTreeId(applicationContext, treeDocId) != null) {
+            LibraryIndexScheduler.triggerCatalogQuickLoadAsync(applicationContext)
         }
     }
 

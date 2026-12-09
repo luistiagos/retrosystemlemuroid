@@ -2,6 +2,8 @@ package com.swordfish.lemuroid.app.tv.folderpicker
 
 import android.os.Bundle
 import android.os.Environment
+import android.os.StatFs
+import android.text.format.Formatter
 import androidx.leanback.app.GuidedStepSupportFragment
 import androidx.leanback.widget.GuidanceStylist
 import androidx.leanback.widget.GuidedAction
@@ -39,11 +41,18 @@ class TVFolderPickerStorageFragment : GuidedStepSupportFragment() {
 
         storageRoots
             .forEachIndexed { index, file ->
-                val storageName =
+                val baseName =
                     if (index == 0) {
                         resources.getString(R.string.tv_folder_storage_primary)
                     } else {
                         resources.getString(R.string.tv_folder_storage_secondary, index.toString())
+                    }
+                val freeBytes = runCatching { StatFs(file.path).availableBytes }.getOrNull()
+                val storageName =
+                    if (freeBytes != null && freeBytes > 0L) {
+                        "$baseName (${Formatter.formatShortFileSize(requireContext(), freeBytes)})"
+                    } else {
+                        baseName
                     }
                 addAction(actions, ACTION_NAVIGATE, storageName, file.absolutePath)
             }

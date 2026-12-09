@@ -31,10 +31,6 @@ class DirectoriesManager(private val appContext: Context) {
         File(externalBase, "saves").apply { mkdirs() }
     }
 
-    private val cachedRoms by lazy {
-        SmartStoragePicker.getBestRomsDirectory(appContext)
-    }
-
     @Deprecated("Use the external states directory")
     fun getInternalStatesDirectory(): File = cachedInternalStates
 
@@ -50,10 +46,11 @@ class DirectoriesManager(private val appContext: Context) {
 
     /**
      * Returns the directory where ROMs should be stored/scanned.
-     * The volume is picked by [SmartStoragePicker] (most free space, so SD cards and USB
-     * drives on Smart TVs beat limited built-in flash) once, and then kept across launches.
+     * Delegates to [SmartStoragePicker.getBestRomsDirectory] (which maintains its own volatile
+     * cache), so live volume switches (USB/SD hot-plug or user folder selection) take effect
+     * immediately without restarting the process.
      */
-    fun getInternalRomsDirectory(): File = cachedRoms
+    fun getInternalRomsDirectory(): File = SmartStoragePicker.getBestRomsDirectory(appContext)
 
     /**
      * Fragment present in the path/URI of anything under the managed ROMs dir of ANY volume

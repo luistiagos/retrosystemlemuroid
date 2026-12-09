@@ -5,9 +5,14 @@ import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import com.swordfish.lemuroid.app.LemuroidApplication
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import timber.log.Timber
 
 object LibraryIndexScheduler {
+    private val backgroundScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     /**
      * Catalog-aware fast path: inserts new games from `catalog_manifest.txt`
@@ -26,6 +31,14 @@ object LibraryIndexScheduler {
             app.manifestQuickLoader.load()
         } catch (e: Throwable) {
             Timber.e(e, "triggerCatalogQuickLoad failed")
+        }
+    }
+
+    /** Fire-and-forget variant safe to call from BroadcastReceivers or finishing Activities. */
+    fun triggerCatalogQuickLoadAsync(applicationContext: Context) {
+        val appContext = applicationContext.applicationContext
+        backgroundScope.launch {
+            triggerCatalogQuickLoad(appContext)
         }
     }
 

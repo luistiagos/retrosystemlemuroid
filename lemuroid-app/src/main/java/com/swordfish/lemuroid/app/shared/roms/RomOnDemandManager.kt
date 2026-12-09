@@ -19,6 +19,7 @@ import com.swordfish.lemuroid.lib.library.db.entity.Game
 import com.swordfish.lemuroid.lib.ssl.ConscryptOkHttpHelper.applyConscryptTls
 import com.swordfish.lemuroid.lib.storage.DirectoriesManager
 import com.swordfish.lemuroid.lib.storage.RomsDirChoice
+import com.swordfish.lemuroid.lib.storage.SmartStoragePicker
 import com.swordfish.lemuroid.lib.storage.local.GameCacheUtils
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -202,7 +203,22 @@ class RomOnDemandManager(
             }
             Timber.d("On-demand download URLs for ${game.fileName}: $urls")
 
-            val destFile = resolveDestFile(game)
+            val activeRomsDir = SmartStoragePicker.refreshBestRomsDirectory(context)
+            val initialDestFile = resolveDestFile(game)
+            val destFile =
+                RomsDirChoice.resolveManagedDownloadTarget(
+                    initialDestFile = initialDestFile,
+                    activeRomsDir = activeRomsDir,
+                    systemId = game.systemId,
+                    fileName = game.fileName,
+                    managedMarker = directoriesManager.getManagedRomsMarker(),
+                    initialFileHasContent = initialDestFile.exists() && initialDestFile.length() > 0L,
+                )
+            if (destFile.absolutePath != initialDestFile.absolutePath) {
+                Timber.i(
+                    "Redirecting download for ${game.fileName} from ${initialDestFile.parent} to ${destFile.parent}",
+                )
+            }
             try {
                 downloadFromAnySource(urls, destFile, onProgress)
             } catch (e: CancellationException) {
@@ -223,10 +239,17 @@ class RomOnDemandManager(
                 )
             }
 
+            val targetGame =
+                if (destFile.absolutePath != initialDestFile.absolutePath) {
+                    repointGameAfterVolumeRedirect(game, destFile)
+                } else {
+                    game
+                }
+
             // For multi-file disc-image zips (Dreamcast CUE+BIN, etc.): extract all
             // entries to a sibling directory, update the game record to point at the
             // .cue/.gdi entry, and delete the zip to reclaim space.
-            val (finalGame, finalFile) = extractMultiDiscZipIfNeeded(game, destFile)
+            val (finalGame, finalFile) = extractMultiDiscZipIfNeeded(targetGame, destFile)
 
             try {
                 downloadedRomDao.insert(
@@ -515,7 +538,11 @@ class RomOnDemandManager(
             val dedicatedSys = ArcadeSubSystemRoms.dedicatedSystemIdForRom(game.fileName)
             val effectiveGame =
                 if (dedicatedSys != null && dedicatedSys != game.systemId &&
-                    (game.systemId == SystemID.MAME289.dbname || game.systemId == SystemID.FBNEO.dbname || game.systemId == SystemID.MAME2003PLUS.dbname)
+                    (
+                        game.systemId == SystemID.MAME289.dbname ||
+                            game.systemId == SystemID.FBNEO.dbname ||
+                            game.systemId == SystemID.MAME2003PLUS.dbname
+                    )
                 ) {
                     Timber.i(
                         "Routing arcade ROM ${game.fileName} from ${game.systemId} to dedicated system $dedicatedSys",
@@ -529,7 +556,10 @@ class RomOnDemandManager(
                 }
 
             // Ensure split arcade dependencies (parents, BIOS, hardware devices) are present before launch.
-            if (ArcadeCloneParents.appliesToSystem(effectiveGame.systemId) || ArcadeCloneParents.appliesToSystem(game.systemId)) {
+            if (
+                ArcadeCloneParents.appliesToSystem(effectiveGame.systemId) ||
+                ArcadeCloneParents.appliesToSystem(game.systemId)
+            ) {
                 ensureArcadeDependencies(effectiveGame)
             }
 
@@ -645,6 +675,28 @@ class RomOnDemandManager(
     }
 
     /**
+     * Updates the DB row's `fileUri` after a placeholder download was redirected to the active
+     * volume (e.g. a newly-mounted or user-selected USB/SD drive). If a row with [newUri] already
+     * exists (because background catalog realignment already ran), reuses that row instead of
+     * violating the `fileUri` unique constraint.
+     */
+    private suspend fun repointGameAfterVolumeRedirect(
+        game: Game,
+        destFile: File,
+    ): Game {
+        val newUri = Uri.fromFile(destFile).toString()
+        val existing = runCatching { gameDao.selectByFileUri(newUri) }.getOrNull()
+        if (existing != null) return existing
+        return runCatching {
+            gameDao.updateFileUri(game.id, newUri)
+            game.copy(fileUri = newUri)
+        }.getOrElse { e ->
+            Timber.w(e, "repointGameAfterVolumeRedirect: updateFileUri collided for ${game.fileName}, re-querying")
+            runCatching { gameDao.selectByFileUri(newUri) }.getOrNull() ?: game.copy(fileUri = newUri)
+        }
+    }
+
+    /**
      * Resolves and downloads any missing split arcade ROM set dependencies (clone parents,
      * BIOS files, hardware device sets) mapped in `arcade-clone-parents.json`.
      *
@@ -714,7 +766,8 @@ class RomOnDemandManager(
                         }
                     } catch (e: Exception) {
                         Timber.d(
-                            "Arcade dependency $depFileName not in dedicated dataset (${e.message}); trying catalog endpoint",
+                            "Arcade dependency $depFileName not in dedicated dataset (${e.message}); " +
+                                "trying catalog endpoint",
                         )
                     }
                 }
@@ -835,7 +888,11 @@ class RomOnDemandManager(
                             val contentLength = body.contentLength()
                             Timber.d("downloadToFile HTTP ${response.code} contentLength=$contentLength url=$url")
 
-                            destFile.parentFile?.mkdirs()
+                            val parentDir = destFile.parentFile
+                            if (parentDir != null && !parentDir.exists() && !parentDir.mkdirs()) {
+                                val volumeLabel = RomsDirChoice.displayVolumeLabel(destFile)
+                                throw IOException("Não foi possível criar pasta de destino em $volumeLabel.")
+                            }
                             if (partialFile.exists() && !partialFile.delete()) {
                                 throw IOException("Cannot clear previous partial download: ${partialFile.name}")
                             }
@@ -843,12 +900,13 @@ class RomOnDemandManager(
                             // Pre-check: if server reports file size, verify available space now
                             // to fail fast with a clear message rather than erroring mid-write.
                             if (contentLength > 0) {
-                                val available = destFile.parentFile?.usableSpace ?: Long.MAX_VALUE
+                                val available = parentDir?.usableSpace ?: Long.MAX_VALUE
                                 if (available < contentLength) {
                                     val needMb = contentLength / (1024 * 1024)
                                     val freeMb = available / (1024 * 1024)
+                                    val volumeLabel = RomsDirChoice.displayVolumeLabel(destFile)
                                     throw InsufficientSpaceException(
-                                        "Espaço insuficiente no dispositivo. " +
+                                        "Espaço insuficiente em $volumeLabel. " +
                                             "Necessário: $needMb MB, disponível: $freeMb MB.",
                                     )
                                 }
@@ -904,7 +962,10 @@ class RomOnDemandManager(
                 if (call.isCanceled()) throw CancellationException("Download cancelled by user", e)
                 // Disk full (ENOSPC) is a permanent condition — retrying will not help.
                 if (isNoSpaceError(e)) {
-                    throw InsufficientSpaceException("Espaço insuficiente no dispositivo para salvar a ROM.")
+                    val volumeLabel = RomsDirChoice.displayVolumeLabel(destFile)
+                    throw InsufficientSpaceException(
+                        "Espaço insuficiente em $volumeLabel para salvar a ROM.",
+                    )
                 }
                 Timber.w("downloadToFile attempt $attempt/$maxAttempts failed: ${e.message}")
                 if (attempt >= maxAttempts) {

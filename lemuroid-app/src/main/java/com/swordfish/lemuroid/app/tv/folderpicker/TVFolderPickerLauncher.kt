@@ -8,6 +8,7 @@ import com.swordfish.lemuroid.R
 import com.swordfish.lemuroid.app.shared.ImmersiveActivity
 import com.swordfish.lemuroid.app.shared.library.LibraryIndexScheduler
 import com.swordfish.lemuroid.lib.preferences.SharedPreferencesHelper
+import com.swordfish.lemuroid.lib.storage.SmartStoragePicker
 
 class TVFolderPickerLauncher : ImmersiveActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -32,10 +33,15 @@ class TVFolderPickerLauncher : ImmersiveActivity() {
             val currentValue: String? = sharedPreferences.getString(preferenceKey, null)
             val newValue = resultData?.extras?.getString(TVFolderPickerActivity.RESULT_DIRECTORY_PATH)
 
-            if (newValue.toString() != currentValue) {
-                sharedPreferences.edit().apply {
-                    this.putString(preferenceKey, newValue.toString())
-                    this.commit()
+            if (newValue != null) {
+                if (newValue != currentValue) {
+                    sharedPreferences.edit().apply {
+                        this.putString(preferenceKey, newValue)
+                        this.commit()
+                    }
+                }
+                if (SmartStoragePicker.selectVolumeForPath(applicationContext, newValue) != null) {
+                    LibraryIndexScheduler.triggerCatalogQuickLoadAsync(applicationContext)
                 }
             }
 

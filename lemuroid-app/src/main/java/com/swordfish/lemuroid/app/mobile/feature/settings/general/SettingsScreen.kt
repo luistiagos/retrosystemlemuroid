@@ -416,6 +416,7 @@ private fun RomsSettings(
             usingRemovable = smartStorageUsingRemovable,
             userOverride = smartStorageUserOverride,
             volumes = smartStorageVolumes,
+            defaultRomsDirPath = state.defaultRomsDirPath,
         )
 
         val streamingPrefs = context.getSharedPreferences(
@@ -489,6 +490,7 @@ private fun SmartStorageInfoItem(
     usingRemovable: Boolean,
     userOverride: Boolean,
     volumes: List<com.swordfish.lemuroid.lib.storage.SmartStoragePicker.VolumeInfo>,
+    defaultRomsDirPath: String,
 ) {
     // Only show the card when there is something noteworthy to display:
     // • a removable volume was auto-selected, OR
@@ -496,17 +498,22 @@ private fun SmartStorageInfoItem(
     val hasMultipleVolumes = volumes.size > 1
     if (!hasMultipleVolumes && !usingRemovable) return
 
+    val activeVolume =
+        volumes.firstOrNull {
+            java.io.File(it.directory, com.swordfish.lemuroid.lib.storage.RomsDirChoice.ROMS_DIR_NAME)
+                .absolutePath == defaultRomsDirPath
+        }
     val subtitle = when {
-        userOverride -> stringResource(R.string.settings_smart_storage_user_override)
+        userOverride && !usingRemovable -> stringResource(R.string.settings_smart_storage_user_override)
         usingRemovable -> {
-            val removableVol = volumes.firstOrNull { it.isRemovable }
+            val removableVol = activeVolume ?: volumes.firstOrNull { it.isRemovable }
             if (removableVol != null)
                 stringResource(R.string.settings_smart_storage_active_removable, removableVol.freeSpaceMB)
             else
                 stringResource(R.string.settings_smart_storage_desc)
         }
         else -> {
-            val primaryVol = volumes.firstOrNull { !it.isRemovable }
+            val primaryVol = activeVolume ?: volumes.firstOrNull { !it.isRemovable }
             if (primaryVol != null)
                 stringResource(R.string.settings_smart_storage_active_internal, primaryVol.freeSpaceMB)
             else

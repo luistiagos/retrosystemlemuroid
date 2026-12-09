@@ -87,31 +87,31 @@
         <error line="379" column="136" source="standard:argument-list-wrapping" />
         <error line="379" column="172" source="standard:argument-list-wrapping" />
         <error line="410" column="14" source="standard:trailing-comma-on-call-site" />
-        <error line="421" column="30" source="standard:multiline-expression-wrapping" />
-        <error line="422" column="37" source="standard:argument-list-wrapping" />
-        <error line="422" column="73" source="standard:trailing-comma-on-call-site" />
-        <error line="425" column="21" source="standard:multiline-expression-wrapping" />
-        <error line="453" column="24" source="standard:multiline-expression-wrapping" />
-        <error line="499" column="20" source="standard:multiline-expression-wrapping" />
-        <error line="504" column="17" source="standard:multiline-if-else" />
-        <error line="506" column="17" source="standard:multiline-if-else" />
+        <error line="422" column="30" source="standard:multiline-expression-wrapping" />
+        <error line="423" column="37" source="standard:argument-list-wrapping" />
+        <error line="423" column="73" source="standard:trailing-comma-on-call-site" />
+        <error line="426" column="21" source="standard:multiline-expression-wrapping" />
+        <error line="454" column="24" source="standard:multiline-expression-wrapping" />
+        <error line="506" column="20" source="standard:multiline-expression-wrapping" />
         <error line="511" column="17" source="standard:multiline-if-else" />
         <error line="513" column="17" source="standard:multiline-if-else" />
-        <error line="518" column="20" source="standard:multiline-expression-wrapping" />
-        <error line="536" column="40" source="standard:function-signature" />
-        <error line="536" column="74" source="standard:function-signature" />
-        <error line="536" column="95" source="standard:function-signature" />
-        <error line="539" column="22" source="standard:multiline-expression-wrapping" />
-        <error line="541" column="57" source="standard:trailing-comma-on-call-site" />
-        <error line="543" column="22" source="standard:multiline-expression-wrapping" />
-        <error line="547" column="66" source="standard:trailing-comma-on-call-site" />
-        <error line="556" column="37" source="standard:function-signature" />
-        <error line="556" column="71" source="standard:function-signature" />
-        <error line="556" column="83" source="standard:function-signature" />
-        <error line="560" column="22" source="standard:multiline-expression-wrapping" />
-        <error line="562" column="32" source="standard:trailing-comma-on-call-site" />
-        <error line="564" column="22" source="standard:multiline-expression-wrapping" />
-        <error line="568" column="66" source="standard:trailing-comma-on-call-site" />
+        <error line="518" column="17" source="standard:multiline-if-else" />
+        <error line="520" column="17" source="standard:multiline-if-else" />
+        <error line="525" column="20" source="standard:multiline-expression-wrapping" />
+        <error line="543" column="40" source="standard:function-signature" />
+        <error line="543" column="74" source="standard:function-signature" />
+        <error line="543" column="95" source="standard:function-signature" />
+        <error line="546" column="22" source="standard:multiline-expression-wrapping" />
+        <error line="548" column="57" source="standard:trailing-comma-on-call-site" />
+        <error line="550" column="22" source="standard:multiline-expression-wrapping" />
+        <error line="554" column="66" source="standard:trailing-comma-on-call-site" />
+        <error line="563" column="37" source="standard:function-signature" />
+        <error line="563" column="71" source="standard:function-signature" />
+        <error line="563" column="83" source="standard:function-signature" />
+        <error line="567" column="22" source="standard:multiline-expression-wrapping" />
+        <error line="569" column="32" source="standard:trailing-comma-on-call-site" />
+        <error line="571" column="22" source="standard:multiline-expression-wrapping" />
+        <error line="575" column="66" source="standard:trailing-comma-on-call-site" />
     </file>
     <file name="src/main/java/com/swordfish/lemuroid/app/mobile/feature/settings/general/SettingsViewModel.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -287,23 +287,12 @@
         <error line="128" column="29" source="standard:multiline-expression-wrapping" />
     </file>
     <file name="src/main/java/com/swordfish/lemuroid/app/shared/library/LibraryIndexScheduler.kt">
-        <error line="11" column="1" source="standard:no-empty-first-line-in-class-body" />
-        <error line="24" column="23" source="standard:multiline-expression-wrapping" />
-        <error line="33" column="5" source="standard:spacing-between-declarations-with-comments" />
-        <error line="36" column="5" source="standard:spacing-between-declarations-with-comments" />
-        <error line="61" column="28" source="standard:function-signature" />
-        <error line="61" column="57" source="standard:function-signature" />
-        <error line="61" column="79" source="standard:function-signature" />
-    </file>
-    <file name="src/main/java/com/swordfish/lemuroid/app/shared/library/MediaMountedReceiver.kt">
-        <error line="8" column="28" source="standard:function-signature" />
-        <error line="8" column="46" source="standard:function-signature" />
-        <error line="8" column="60" source="standard:function-signature" />
-    </file>
-    <file name="src/main/java/com/swordfish/lemuroid/app/shared/roms/RomOnDemandManager.kt">
-        <error line="518" column="1" source="standard:max-line-length" />
-        <error line="532" column="1" source="standard:max-line-length" />
-        <error line="715" column="1" source="standard:max-line-length" />
+        <error line="29" column="23" source="standard:multiline-expression-wrapping" />
+        <error line="46" column="5" source="standard:spacing-between-declarations-with-comments" />
+        <error line="49" column="5" source="standard:spacing-between-declarations-with-comments" />
+        <error line="74" column="28" source="standard:function-signature" />
+        <error line="74" column="57" source="standard:function-signature" />
+        <error line="74" column="79" source="standard:function-signature" />
     </file>
     <file name="src/main/java/com/swordfish/lemuroid/app/shared/roms/RomSystemMapper.kt">
         <error line="19" column="1" source="standard:no-empty-first-line-in-class-body" />
@@ -579,13 +568,13 @@
         <error line="672" column="23" source="standard:multiline-expression-wrapping" />
     </file>
     <file name="src/main/java/com/swordfish/lemuroid/app/shared/settings/StorageFrameworkPickerLauncher.kt">
-        <error line="47" column="43" source="standard:trailing-comma-on-call-site" />
-        <error line="48" column="30" source="standard:trailing-comma-on-call-site" />
-        <error line="121" column="22" source="standard:multiline-expression-wrapping" />
-        <error line="151" column="31" source="standard:function-signature" />
-        <error line="151" column="43" source="standard:function-signature" />
-        <error line="151" column="61" source="standard:function-signature" />
-        <error line="151" column="83" source="standard:function-signature" />
+        <error line="48" column="43" source="standard:trailing-comma-on-call-site" />
+        <error line="49" column="30" source="standard:trailing-comma-on-call-site" />
+        <error line="130" column="22" source="standard:multiline-expression-wrapping" />
+        <error line="168" column="31" source="standard:function-signature" />
+        <error line="168" column="43" source="standard:function-signature" />
+        <error line="168" column="61" source="standard:function-signature" />
+        <error line="168" column="83" source="standard:function-signature" />
     </file>
     <file name="src/main/java/com/swordfish/lemuroid/app/shared/startup/MainProcessInitializer.kt">
         <error line="3" column="1" source="standard:import-ordering" />

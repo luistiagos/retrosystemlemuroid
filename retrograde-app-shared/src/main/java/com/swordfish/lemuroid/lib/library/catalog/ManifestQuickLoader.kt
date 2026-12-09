@@ -14,6 +14,8 @@ import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import timber.log.Timber
 
@@ -44,6 +46,10 @@ class ManifestQuickLoader(
 ) {
 
     data class LoadResult(val inserted: Int)
+
+    // Serializes concurrent boot/folder-change/post-download calls so realignManagedRoots
+    // never races with itself on SQLite updates.
+    private val loadMutex = Mutex()
 
     companion object {
         // Emits true once load() completes (or is skipped) for this process.
@@ -258,6 +264,12 @@ class ManifestQuickLoader(
      * making subsequent launches instant.
      */
     suspend fun load(): LoadResult = withContext(Dispatchers.IO) {
+        loadMutex.withLock {
+            loadInternal()
+        }
+    }
+
+    private suspend fun loadInternal(): LoadResult {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         val appVersion = currentAppVersion()
         val loadedSchema = prefs.getInt(KEY_LOADED_MANIFEST_SCHEMA, -1)
@@ -369,13 +381,13 @@ class ManifestQuickLoader(
             // first-boot URI rewrite from before this maintenance existed.
             _catalogReady.value = true
             maybeOptimizeFtsIndex(prefs)
-            return@withContext LoadResult(0)
+            return LoadResult(0)
         }
 
         val manifest = catalogCoverProvider.getAllEntries()
         if (manifest.isEmpty()) {
             Timber.w("ManifestQuickLoader: empty manifest — nothing to load")
-            return@withContext LoadResult(0)
+            return LoadResult(0)
         }
 
         // Fast path: if the DB is already fully populated (prebuilt asset path, or a prior
@@ -406,7 +418,7 @@ class ManifestQuickLoader(
             )
             _catalogReady.value = true
             maybeOptimizeFtsIndex(prefs)
-            return@withContext LoadResult(0)
+            return LoadResult(0)
         }
 
         val now = System.currentTimeMillis()
@@ -522,7 +534,7 @@ class ManifestQuickLoader(
         // of which fragment the FTS index — defrag unconditionally to keep search fast. After
         // _catalogReady so Home isn't gated on it.
         optimizeFtsIndex(prefs)
-        LoadResult(inserted)
+        return LoadResult(inserted)
     }
 
     /**

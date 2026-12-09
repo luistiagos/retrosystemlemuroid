@@ -1,6 +1,7 @@
 package com.swordfish.lemuroid.lib.storage
 
 import android.content.Context
+import android.os.Environment
 import android.os.StatFs
 import com.swordfish.lemuroid.lib.R
 import com.swordfish.lemuroid.lib.preferences.SharedPreferencesHelper
@@ -18,7 +19,6 @@ import java.io.File
  * storage permissions are required.
  */
 object SmartStoragePicker {
-
     @Volatile
     private var cachedBestRomsDir: File? = null
 
@@ -34,11 +34,86 @@ object SmartStoragePicker {
     }
 
     /**
-     * Clears the in-process cache. The saved choice still wins on the next call; this only
-     * matters when the saved volume was missing and the process fell back to the primary.
+     * Clears the in-process cache. Next call to [getBestRomsDirectory] re-evaluates mounted
+     * volumes (picking up a newly-mounted USB/SD drive or restoring a saved volume that came back).
      */
     fun invalidateCache() {
         cachedBestRomsDir = null
+    }
+
+    /**
+     * Re-evaluates the best ROMs directory against the currently mounted writable volumes,
+     * updating the in-process cache.
+     */
+    fun refreshBestRomsDirectory(context: Context): File {
+        invalidateCache()
+        return getBestRomsDirectory(context)
+    }
+
+    /**
+     * Pins the ROMs download directory to the writable volume that owns [selectedPath]
+     * (chosen by the user in the TV folder picker). Returns the chosen `roms/` dir, or null
+     * if no writable volume matches [selectedPath].
+     */
+    fun selectVolumeForPath(
+        context: Context,
+        selectedPath: String,
+    ): File? {
+        val appContext = context.applicationContext
+        val matched = RomsDirChoice.matchVolumeForPath(selectedPath, writableVolumes(appContext))
+        if (matched == null) {
+            Timber.w("SmartStoragePicker: no writable volume matches path $selectedPath")
+            return null
+        }
+        return pinVolume(appContext, matched, "path=$selectedPath")
+    }
+
+    /**
+     * Pins the ROMs download directory to the writable volume matching [treeDocumentId]
+     * (from `DocumentsContract.getTreeDocumentId` in SAF). Returns the chosen `roms/` dir,
+     * or null if no writable volume matches.
+     */
+    fun selectVolumeForSafTreeId(
+        context: Context,
+        treeDocumentId: String,
+    ): File? {
+        val appContext = context.applicationContext
+        val matched = RomsDirChoice.matchVolumeForSafTreeId(treeDocumentId, writableVolumes(appContext))
+        if (matched == null) {
+            Timber.w("SmartStoragePicker: no writable volume matches SAF tree $treeDocumentId")
+            return null
+        }
+        return pinVolume(appContext, matched, "saf=$treeDocumentId")
+    }
+
+    /**
+     * Clears the user-pinned flag (e.g. on "Reset all settings") so automatic volume selection
+     * can promote to a larger removable volume again.
+     */
+    fun clearUserPin(context: Context) {
+        val appContext = context.applicationContext
+        appContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit()
+            .remove(KEY_USER_PINNED)
+            .commit()
+        invalidateCache()
+    }
+
+    private fun pinVolume(
+        appContext: Context,
+        volumeDir: File,
+        source: String,
+    ): File {
+        val romsDir = File(volumeDir, RomsDirChoice.ROMS_DIR_NAME).apply { mkdirs() }
+        val prefs = appContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        prefs.edit()
+            .putString(KEY_ROMS_DIR, romsDir.absolutePath)
+            .putBoolean(KEY_USER_PINNED, true)
+            .commit()
+        cachedBestRomsDir = romsDir
+        val freeMb = freeBytes(volumeDir) / MB
+        Timber.i("SmartStoragePicker: ROMs dir pinned by user ($source) — $romsDir ($freeMb MB free)")
+        return romsDir
     }
 
     private fun computeBestRomsDirectory(context: Context): File {
@@ -59,6 +134,7 @@ object SmartStoragePicker {
                 userSelectedSaf = !userSelected.isNullOrEmpty(),
                 freeBytes = ::freeBytes,
                 fallback = defaultRomsDir(appContext),
+                userPinned = prefs.getBoolean(KEY_USER_PINNED, false),
             )
 
         if (result.persist) {
@@ -76,7 +152,11 @@ object SmartStoragePicker {
         context
             .getExternalFilesDirs(null)
             .filterNotNull()
-            .filter { it.exists() && it.canWrite() }
+            .filter { dir ->
+                dir.exists() &&
+                    dir.canWrite() &&
+                    Environment.getExternalStorageState(dir) != Environment.MEDIA_MOUNTED_READ_ONLY
+            }
 
     /**
      * Returns a snapshot of all detected external volumes with their free-space info.
@@ -115,6 +195,7 @@ object SmartStoragePicker {
 
     private const val PREFS_NAME = "smart_storage_prefs"
     private const val KEY_ROMS_DIR = "roms_dir"
+    private const val KEY_USER_PINNED = "roms_dir_user_pinned"
 
     // No mkdirs here: this is evaluated before RomsDirChoice.choose, and a `roms` dir created on
     // the primary at that point makes the "volume that already holds the library" rule pick it.

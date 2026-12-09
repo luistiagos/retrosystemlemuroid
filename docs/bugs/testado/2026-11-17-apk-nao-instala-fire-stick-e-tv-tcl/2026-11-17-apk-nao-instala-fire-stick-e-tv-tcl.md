@@ -74,6 +74,24 @@ liberar espaço e até de formatar. A tela some sem mensagem e uma vez a TV Box 
 *"O app não foi instalado"* dos casos #344/#397. Não foi medido quanto espaço ficou livre depois da formatação, nem há `logcat`;
 a hipótese 1 continua sem prova.
 
+### Evidência anexada em 2026-12-09 — chamado #559 (Fire TV, APK anterior ao fix)
+
+Problema: #5
+
+Triagem `triagem-chamados` do chamado #559, sessão `132418455531658@lid` (horários UTC; registro em
+`retrobatnew/source/docs/triagem/registros/2026-12-09_1358_triagem-chamados_chamados-lote-a-547-562.md`).
+
+- `[229024]` 12:38: o agente manda `retro-game-system-armv7.apk`; `[229049]` 12:48 customer: *"Fiz pelo downloader. Tá terminando de baixar o arquivo"*.
+- `[229052]` 12:52 customer, foto de uma TV AOC: *"Quando tá quase finalizando a instalação, aparece essa mensagem"*, *"O aplicativo não foi instalado"*.
+- `[229055]` 12:54: print do armazenamento, *"1,4 GB de 5,35 GB disponíveis"* (interno de 5,35 GB, sem USB).
+
+**Versão do cliente: anterior ao fix.** O APK publicado em `https://versions.digitalstoregames.com/RetroGameSystem/retro-game-system-armv7.apk`
+tem hoje `Content-Length: 103799635` (o build enxuto de `103,80 MB` da Validação) e `Last-Modified: Wed, 09 Dec 2026 16:33:29 GMT`
+(conferido com `curl -sI` às 17:05 UTC). O download do cliente foi às 12:48 UTC, então ele recebeu o APK antigo de ~163 MB.
+Com 1,4 GB livres está perto do limite de `~1,21 GB` medido na prova A/B para o APK antigo (Downloader + `mMemLowThreshold`).
+É evidência de cliente desatualizado e o doc fica em `testado/`. É também o candidato natural à verificação pós-publicação
+pendente: o mesmo cliente (Fire TV, 1,4 GB livres) pode tentar de novo pelo código `2835763` com o APK novo.
+
 ---
 
 ## Causa-raiz
