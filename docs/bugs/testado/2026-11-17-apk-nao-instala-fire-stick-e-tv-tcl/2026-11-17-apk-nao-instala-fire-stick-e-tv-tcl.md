@@ -1,3 +1,6 @@
+---
+movido_por: Luis Tiago - 2026-12-09 - "mova o bug (fix feito fora do motor: 697c9a8, prova E2E no doc; falta publicar)"
+---
 # [BUG] APK (`retro-game-system-armv7.apk`) não instala no Fire TV Stick e na Smart TV TCL Android
 
 **Data:** 2026-11-17
