@@ -574,6 +574,8 @@ class RomOnDemandManager(
         zipFile: File,
     ): Pair<Game, File> {
         if (zipFile.extension.lowercase() != "zip") return game to zipFile
+        // DosBox Pure mounts .zip archives directly (even when they contain .iso/.cue inside).
+        if (game.systemId == SystemID.DOS.dbname) return game to zipFile
 
         return withContext(Dispatchers.IO) {
             try {

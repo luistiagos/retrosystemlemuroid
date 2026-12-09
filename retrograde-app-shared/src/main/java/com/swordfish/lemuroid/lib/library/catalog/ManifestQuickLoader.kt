@@ -175,7 +175,8 @@ class ManifestQuickLoader(
         //          1.17.40 sem bump e só chegava a instalação nova.
         //   v50  arcade: o arcadeitalia trocou o formato das URLs de imagem (o antigo devolve HTML); 15.943
         //          capas passam a /media/mame/machines/<rom>/title.
-        private const val MANIFEST_SCHEMA_VERSION = 50
+        //   v51  pcfx (+74) e dos (+11.966) adicionados ao catalog_manifest.txt a partir do romsrepository.
+        private const val MANIFEST_SCHEMA_VERSION = 51
 
         // Arcade sub-systems split out of the generic `fbneo` system by the v24 reclassification.
         private val ARCADE_SUBSYSTEMS = setOf(

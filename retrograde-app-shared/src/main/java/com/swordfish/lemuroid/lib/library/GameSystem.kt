@@ -2019,6 +2019,7 @@ data class GameSystem(
                     ),
                     fastForwardSupport = false,
                     uniqueExtensions = listOf("dosz"),
+                    supportedExtensions = listOf("dosz", "zip"),
                     scanOptions =
                         ScanOptions(
                             scanByFilename = false,

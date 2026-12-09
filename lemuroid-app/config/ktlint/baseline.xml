@@ -11,14 +11,14 @@
         <error line="56" column="25" source="standard:multiline-expression-wrapping" />
         <error line="59" column="27" source="standard:multiline-expression-wrapping" />
         <error line="62" column="32" source="standard:multiline-expression-wrapping" />
-        <error line="190" column="27" source="standard:multiline-expression-wrapping" />
-        <error line="396" column="35" source="standard:multiline-expression-wrapping" />
-        <error line="414" column="26" source="standard:multiline-expression-wrapping" />
-        <error line="419" column="22" source="standard:multiline-expression-wrapping" />
-        <error line="422" column="24" source="standard:multiline-expression-wrapping" />
-        <error line="427" column="29" source="standard:multiline-expression-wrapping" />
-        <error line="489" column="27" source="standard:multiline-expression-wrapping" />
-        <error line="499" column="25" source="standard:multiline-expression-wrapping" />
+        <error line="209" column="27" source="standard:multiline-expression-wrapping" />
+        <error line="415" column="35" source="standard:multiline-expression-wrapping" />
+        <error line="433" column="26" source="standard:multiline-expression-wrapping" />
+        <error line="438" column="22" source="standard:multiline-expression-wrapping" />
+        <error line="441" column="24" source="standard:multiline-expression-wrapping" />
+        <error line="446" column="29" source="standard:multiline-expression-wrapping" />
+        <error line="508" column="27" source="standard:multiline-expression-wrapping" />
+        <error line="518" column="25" source="standard:multiline-expression-wrapping" />
     </file>
     <file name="src/main/java/com/swordfish/lemuroid/app/LemuroidApplication.kt">
         <error line="119" column="17" source="standard:multiline-expression-wrapping" />
