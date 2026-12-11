@@ -1,6 +1,7 @@
 ---
 fecha_por: dono
 tasks: [TASK-0013, TASK-0014, TASK-0016]
+versao_minima: 1.17.40
 ---
 
 # [BUG] Atualização pelo app falha sempre depois de uma publicação interrompida: o `version.json` anuncia um APK que não está mais no ar
