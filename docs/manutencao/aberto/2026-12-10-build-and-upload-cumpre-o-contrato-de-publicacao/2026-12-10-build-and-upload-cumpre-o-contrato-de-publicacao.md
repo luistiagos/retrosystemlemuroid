@@ -34,10 +34,12 @@ QUANDO o `build-and-upload.ps1` termina uma publicacao com sucesso, ele DEVE, ne
 1. por a tag anotada `publicado/<versionName>` no commit publicado e envia-la ao remoto. Tag que ja existe no
    mesmo commit (inclusive as leves de hoje): segue. Tag que existe noutro commit: aviso, e os passos 2 e 3 nao
    rodam (nunca se move tag publicada);
-2. rodar `python <pipeline-global>/skill/scripts/pipeline.py gerar --finalizacao` na raiz e commitar so os
+2. rodar `python "$HOME\.claude\skills\pipeline-global\scripts\pipeline.py" --projeto <raiz> gerar --finalizacao`
+   (a junction que o `instalar.ps1` do pipeline-global cria; ausente = aviso) e commitar so os
    caminhos que o gerador mudou (`git status --porcelain` antes e depois), nunca `git add -A`;
-3. rodar `python <REPO_DSG>/.claude/skills/problemas-corrigidos/scripts/problemas_corrigidos.py --executar
-   --gatilho lemuroid`. Saida 0 = rodou; outra = aviso.
+3. rodar `python "$HOME\.claude\skills\problemas-corrigidos\scripts\problemas_corrigidos.py" --executar
+   --gatilho lemuroid`. Saida 0 = rodou; outra = aviso. Arquivo ausente: aviso "verificacao nao instalada nesta
+   maquina: rode o `scripts/bootstrap-maquina.ps1` do retrobatnew", e a publicacao segue.
 
 A falha de (2) ou (3) so gera aviso e nunca muda o codigo de saida da publicacao, que ja saiu. Publicacao que
 falhou nao poe tag.
@@ -56,7 +58,24 @@ falhou nao poe tag.
    fixos do suporte) sai 1 com "PUBLICACAO INCOMPLETA: anuncio OK", mas a versao **esta** no ar: o contrato roda
    mesmo assim. Com `-SkipR2` nao ha anuncio, e o contrato nao roda (o lembrete de hoje ja so roda sem `-SkipR2`).
 
-## Conflito com uma decisao anterior (dono decide)
+## Decisoes do dono (2026-12-10)
+
+- **A tag vai no `HEAD`, sem o script commitar o bump.** Nem a saida (a) nem a (b) abaixo: o bump so muda as linhas
+  `versionCode`/`versionName` do `build.gradle.kts`, que nao sao codigo, entao o `HEAD` contem todo commit de codigo
+  que entrou no APK, e a `menor_tag_publicada` do DSG so precisa disso. Arvore suja (`git status --porcelain` com
+  outro arquivo rastreado mudado) nao impede a tag: ela sai no `HEAD` e o aviso lista os arquivos (codigo sem commit
+  entra no APK e nao na tag, o que so atrasa a versao de um fix, nunca a adianta). Fica mantida a decisao de
+  2026-11-20 (nada de commit automatico na arvore compartilhada); o `Get-PublishCommitReminder` continua lembrando o
+  commit do bump e deixa de lembrar o `git tag`. Diferenca para as 5 tags de hoje: elas estao no commit do bump
+  (`a4ff1da`), as novas ficam no commit anterior a ele.
+- **Os dois caminhos externos sao fixos, sem configuracao por maquina** (nem `.env`, nem `build.properties`, nem
+  variavel de ambiente): `$HOME\.claude\skills\pipeline-global` (junction do `instalar.ps1` do pipeline-global) e
+  `$HOME\.claude\skills\problemas-corrigidos` (junction para o DSG que o `scripts/bootstrap-maquina.ps1` do
+  retrobatnew cria; demanda de la:
+  `docs/manutencao/aberto/bootstrap-liga-a-verificacao-de-problemas-do-dsg-no-perfil_2026-12-10/`, `242b4742`). O
+  script so confere se cada arquivo existe.
+
+## Conflito com uma decisao anterior (resolvido pela decisao acima)
 
 A demanda `docs/bugs/testado/2026-11-20-publicacao-manual-sem-commit-versao-duplicada/` descartou o **commit
 automatico** do bump: "o dono publica da arvore principal, compartilhada com outras sessoes; commitar ali pode
@@ -74,26 +93,21 @@ Duas saidas:
 
 ## Perguntas para a sessao de implementacao
 
-- **`REPO_DSG` neste repositorio:** o mapa da maquina vive no `scripts/env_local.py` do retrobatnew; aqui nao ha
-  `env_local` nem nenhuma referencia a `REPO_DSG`. Opcoes: pasta irma por padrao
-  (`..\..\digitalstoregamesproject`, que nesta maquina nao e irma: o Lemuroid esta em `C:\projects\lemuroid\`), uma
-  chave no `build.properties` ja lido pelo script, ou chamar o `env_local.py` do retrobatnew. Sem caminho, o passo
-  3 so avisa.
-- **Branch e push:** a tag leva o commit ao remoto; o commit do bump fica no `version10` local. Hoje o lembrete
-  manda `git push origin <branch> publicado/<v>`; manter os dois.
+- **Branch e push:** a tag no `HEAD` leva esse commit ao remoto; o commit do bump continua com o dono. Hoje o
+  lembrete manda `git push origin <branch> publicado/<v>`; o script envia a tag, e o lembrete fica com o branch.
 - **Tag anotada x leve:** as 5 de hoje sao leves. O passo 1 aceita a leve que ja existe no mesmo commit; as novas
   saem anotadas (`git tag -a`), como as do motor.
 - **`-SkipBuild` / `-NoBump` (republicar):** a versao e a do `build.gradle.kts` atual; se a tag ja existe no
   `HEAD`, segue; se existe noutro commit (republicacao de outra arvore), aviso e pula 2 e 3.
-- O `Get-PublishCommitReminder` passa a cobrir so o que o script nao fez (na saida (b), quase tudo dele fica).
+- O `Get-PublishCommitReminder` passa a cobrir so o que o script nao fez: o commit e o push do bump.
 
 ## Tasks (sugestao para o planning)
 
-- **implementacao:** decisao pura no `publish-guard.ps1` (estado do git -> commitar / taguear / so lembrar /
-  avisar tag noutro commit), coberta no `tests/test-publish-guard.ps1`; chamada no fim do `build-and-upload.ps1`
-  depois do PASSO 4/5, mais os passos 2 e 3 com aviso em erro. Casos negativos: `-SkipR2` nao poe tag; tag noutro
-  commit nao move e pula 2 e 3; `build.gradle.kts` com mudanca alheia nao commita; falha do gerador ou da
-  verificacao nao muda a saida.
+- **implementacao:** decisao pura no `publish-guard.ps1` (estado do git -> taguear o `HEAD` / seguir / avisar tag
+  noutro commit, com a lista de arquivos sujos no aviso), coberta no `tests/test-publish-guard.ps1`; chamada no fim
+  do `build-and-upload.ps1` depois do PASSO 4/5, mais os passos 2 e 3 com aviso em erro. Casos negativos: `-SkipR2`
+  nao poe tag; tag noutro commit nao move e pula 2 e 3; o script nunca commita o `build.gradle.kts`; junction
+  ausente vira aviso; falha do gerador ou da verificacao nao muda a saida.
 - **prova:** a primeira publicacao real do dono: `git ls-remote --tags origin "publicado/<v>"` mostra a tag; o
   terminal mostra o resumo da verificacao do DSG; o problema #5 fica `corrigido` quando a demanda do pipeline-global
   tambem estiver no ar.
