@@ -41,6 +41,15 @@ Cenarios:
                       nenhum deletefile.
   limpeza-falha-apagar  o rclone falha num deletefile; esperado: exit 0 com AVISO e nada indevido apagado.
   (no falha-link-fixo tambem ha APKs antigos: a limpeza tem de ser pulada)
+  contrato            a raiz e um repositorio git (origin --bare descartavel) e o build deixou o registro
+                      dist\retro-game-system-arm64.apk.commit; esperado: exit 0, tag publicado/<versionName> no
+                      commit do registro, enviada ao origin, e gerador e verificacao falsos chamados depois do
+                      version-harness.json e antes dos nomes fixos (demanda
+                      2026-12-10-build-and-upload-cumpre-o-contrato-de-publicacao).
+
+Contrato de publicacao em todos os cenarios: USERPROFILE do filho aponta para <raiz>\home, onde estao o
+pipeline.py e o problemas_corrigidos.py falsos (registram no log do rclone com o resultado GANCHO); as skills
+reais nunca rodam. Sem repositorio git (todos menos o contrato) o gancho so avisa que o commit e desconhecido.
 
 Saida: uma linha PASS/FAIL por cenario com o motivo; exit 0 so se todos passarem.
 
@@ -97,22 +106,24 @@ $TimeoutScriptSec = 900
 #   DistJson      dist\version-harness.json gerado com URLs versionadas e sha/tamanho dos APKs
 #   OutroCanal    poe no bucket APKs versionados antigos e um version-beta.json 'valido' ou 'invalido'
 #   Limpeza       'apaga', 'nada' ou 'parcial' (ver Test-Limpeza); so com OutroCanal
+#   Gancho        contrato de publicacao: 'nao' (nao roda), 'sem-commit' (roda e avisa, sem tag nem scripts) ou
+#                 'tag' (raiz com git: tag no commit do registro, enviada, gerador e verificacao chamados na ordem)
 # A invariante (anuncio do bucket bate com o objeto para o qual aponta) e conferida em todos.
 $Cenarios = [ordered]@{
     'cache-velho' = @{
         Descricao = 'cache de borda servindo os bytes antigos (incidente 2026-11-20)'
         Servir = 'cdn-velho'; FalharEm = $null; Saida = 'falha'; ArgsExtras = @(); UsaR2 = $true
-        Anuncio = 'semente'; LinksFixos = 'semente'; Mensagem = $null; ConfereOrdem = $false; BucketIntacto = $false; DistJson = $false
+        Anuncio = 'semente'; LinksFixos = 'semente'; Mensagem = $null; ConfereOrdem = $false; BucketIntacto = $false; DistJson = $false; Gancho = 'nao'
     }
     'falha-upload-armv7' = @{
         Descricao = 'rclone falha no upload do armv7, depois do arm64'
         Servir = 'bucket'; FalharEm = 'armv7'; Saida = 'falha'; ArgsExtras = @(); UsaR2 = $true
-        Anuncio = 'semente'; LinksFixos = 'semente'; Mensagem = $null; ConfereOrdem = $false; BucketIntacto = $false; DistJson = $false
+        Anuncio = 'semente'; LinksFixos = 'semente'; Mensagem = $null; ConfereOrdem = $false; BucketIntacto = $false; DistJson = $false; Gancho = 'nao'
     }
     'sucesso' = @{
         Descricao = 'publicacao completa, cache coerente'
         Servir = 'bucket'; FalharEm = $null; Saida = 'sucesso'; ArgsExtras = @(); UsaR2 = $true
-        Anuncio = 'novo'; LinksFixos = 'novos'; Mensagem = $null; ConfereOrdem = $true; BucketIntacto = $false; DistJson = $false
+        Anuncio = 'novo'; LinksFixos = 'novos'; Mensagem = $null; ConfereOrdem = $true; BucketIntacto = $false; DistJson = $false; Gancho = 'sem-commit'
     }
     # A injecao tem a barra do caminho remoto de proposito: "retro-game-system-armv7.apk" sozinho casaria tambem a
     # ORIGEM do upload versionado (dist\retro-game-system-armv7.apk) e a falha cairia no passo 3, nao no link fixo.
@@ -120,37 +131,43 @@ $Cenarios = [ordered]@{
         Descricao = 'rclone falha ao gravar o link fixo do armv7, depois do anuncio'
         Servir = 'bucket'; FalharEm = "$R2Folder/retro-game-system-armv7.apk"; Saida = 'falha'; ArgsExtras = @(); UsaR2 = $true
         Anuncio = 'novo'; LinksFixos = $null; Mensagem = 'anuncio OK; link manual desatualizado'; ConfereOrdem = $false
-        BucketIntacto = $false; DistJson = $false; OutroCanal = 'valido'; Limpeza = 'nada'
+        BucketIntacto = $false; DistJson = $false; OutroCanal = 'valido'; Limpeza = 'nada'; Gancho = 'sem-commit'
     }
     'skip-r2' = @{
         Descricao = '-SkipR2: so gera o json local, o bucket nao muda'
         Servir = 'bucket'; FalharEm = $null; Saida = 'sucesso'; ArgsExtras = @('-SkipR2'); UsaR2 = $false
-        Anuncio = 'semente'; LinksFixos = 'semente'; Mensagem = $null; ConfereOrdem = $false; BucketIntacto = $true; DistJson = $true
+        Anuncio = 'semente'; LinksFixos = 'semente'; Mensagem = $null; ConfereOrdem = $false; BucketIntacto = $true; DistJson = $true; Gancho = 'nao'
     }
     'limpeza' = @{
         Descricao = 'apaga so os APKs abaixo da versao que estava anunciada e que nenhum canal cita'
         Servir = 'bucket'; FalharEm = $null; Saida = 'sucesso'; ArgsExtras = @(); UsaR2 = $true
         Anuncio = 'novo'; LinksFixos = 'novos'; Mensagem = 'Limpeza conferida: 4 APK(s)'; ConfereOrdem = $true
-        BucketIntacto = $false; DistJson = $false; OutroCanal = 'valido'; Limpeza = 'apaga'
+        BucketIntacto = $false; DistJson = $false; OutroCanal = 'valido'; Limpeza = 'apaga'; Gancho = 'sem-commit'
     }
     'limpeza-anuncio-invalido' = @{
         Descricao = 'anuncio de outro canal invalido: nada e apagado'
         Servir = 'bucket'; FalharEm = $null; Saida = 'sucesso'; ArgsExtras = @(); UsaR2 = $true
         Anuncio = 'novo'; LinksFixos = 'novos'; Mensagem = 'AVISO: limpeza dos APKs antigos nao concluida'; ConfereOrdem = $false
-        BucketIntacto = $false; DistJson = $false; OutroCanal = 'invalido'; Limpeza = 'nada'
+        BucketIntacto = $false; DistJson = $false; OutroCanal = 'invalido'; Limpeza = 'nada'; Gancho = 'sem-commit'
     }
     'limpeza-falha-ler' = @{
         Descricao = 'rclone falha ao ler o anuncio de outro canal: nada e apagado'
         Servir = 'bucket'; FalharEm = 'version-beta.json'; Saida = 'sucesso'; ArgsExtras = @(); UsaR2 = $true
         Anuncio = 'novo'; LinksFixos = 'novos'; Mensagem = 'AVISO: limpeza dos APKs antigos nao concluida'; ConfereOrdem = $false
-        BucketIntacto = $false; DistJson = $false; OutroCanal = 'valido'; Limpeza = 'nada'
+        BucketIntacto = $false; DistJson = $false; OutroCanal = 'valido'; Limpeza = 'nada'; Gancho = 'sem-commit'
     }
     # {code-2} vira o versionCode dos APKs menos 2 (so conhecido depois do aapt2).
     'limpeza-falha-apagar' = @{
         Descricao = 'rclone falha ao apagar um APK: so aviso, exit 0'
         Servir = 'bucket'; FalharEm = 'retro-game-system-armv7-{code-2}.apk'; Saida = 'sucesso'; ArgsExtras = @(); UsaR2 = $true
         Anuncio = 'novo'; LinksFixos = 'novos'; Mensagem = 'AVISO: limpeza dos APKs antigos nao concluida'; ConfereOrdem = $false
-        BucketIntacto = $false; DistJson = $false; OutroCanal = 'valido'; Limpeza = 'parcial'
+        BucketIntacto = $false; DistJson = $false; OutroCanal = 'valido'; Limpeza = 'parcial'; Gancho = 'sem-commit'
+    }
+    'contrato' = @{
+        Descricao = 'raiz com git e registro do build: tag, gerador e verificacao depois do anuncio'
+        Servir = 'bucket'; FalharEm = $null; Saida = 'sucesso'; ArgsExtras = @(); UsaR2 = $true
+        Anuncio = 'novo'; LinksFixos = 'novos'; Mensagem = $null; ConfereOrdem = $true; BucketIntacto = $false; DistJson = $false
+        Git = $true; Gancho = 'tag'
     }
 }
 
@@ -223,7 +240,7 @@ function New-RandomFile([string]$Path, [int]$Size) {
 }
 
 # Monta a raiz temporaria do cenario e devolve um objeto com os caminhos e a URL publica.
-function New-HarnessRoot([string]$Nome, [string]$FalharEm) {
+function New-HarnessRoot([string]$Nome, [string]$FalharEm, [bool]$Git = $false) {
     # O nome do cenario NAO entra no caminho: FAKE_RCLONE_FALHAR_EM casa com qualquer argumento, e
     # "falha-upload-armv7" no caminho da raiz faria a falha cair ja no upload do arm64.
     $raiz = Join-Path $env:TEMP ("lemuroid-harness-publicacao-" + [guid]::NewGuid().ToString('N').Substring(0, 8))
@@ -292,7 +309,45 @@ function New-HarnessRoot([string]$Nome, [string]$FalharEm) {
     # "Cache de borda" velho: copia do bucket ANTES de o script rodar.
     Copy-Item -LiteralPath (Join-Path $raiz 'bucket') -Destination (Join-Path $raiz 'cdn-velho') -Recurse
 
+    # Contrato de publicacao: $HOME do filho = <raiz>\home, com o gerador e a verificacao falsos. Cada um so
+    # registra a chamada no log do rclone (resultado GANCHO) e sai 0: as skills reais nunca rodam aqui.
+    $falso = @'
+import os, sys
+with open(os.environ["FAKE_RCLONE_LOG"], "a", encoding="utf-8") as f:
+    f.write("00:00:00.000\tGANCHO\t" + " | ".join([os.path.basename(sys.argv[0])] + sys.argv[1:]) + "\n")
+'@
+    foreach ($rel in @('pipeline-global\scripts\pipeline.py', 'problemas-corrigidos\scripts\problemas_corrigidos.py')) {
+        $arq = Join-Path $raiz "home\.claude\skills\$rel"
+        New-Item -ItemType Directory -Force -Path (Split-Path -Parent $arq) | Out-Null
+        Write-Utf8NoBom $arq $falso
+    }
+
+    $commit = $null
+    if ($Git) {
+        # Raiz como repositorio, com origin --bare descartavel: a tag nunca sai da pasta temporaria.
+        Write-Utf8NoBom (Join-Path $raiz '.gitignore') ((@('/bucket/', '/cdn-velho/', '/dist/', '/tmp/', '/bin/', '/home/',
+            '/origin.git/', '*.log', 'build.properties') -join "`n") + "`n")
+        $runGit = {
+            $saved = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
+            try { $o = & git -C $raiz @args 2>&1 } finally { $ErrorActionPreference = $saved }
+            if ($LASTEXITCODE -ne 0) { throw "git $($args -join ' '): $o" }
+            return $o
+        }
+        & $runGit init -q | Out-Null
+        & $runGit init -q --bare (Join-Path $raiz 'origin.git') | Out-Null
+        & $runGit config user.name harness | Out-Null
+        & $runGit config user.email harness@example.invalid | Out-Null
+        & $runGit remote add origin (Join-Path $raiz 'origin.git') | Out-Null
+        & $runGit add -A | Out-Null
+        & $runGit commit -q -m harness | Out-Null
+        $commit = ([string](& $runGit rev-parse HEAD)).Trim()
+        # O que o build grava ao lado do APK (Save-PublishBuildRecord): commit e sha256 do arm64.
+        $arm64 = Join-Path $raiz 'dist\retro-game-system-arm64.apk'
+        Write-Utf8NoBom "$arm64.commit" "$commit $(Get-Sha256 $arm64)`n"
+    }
+
     return [PSCustomObject]@{
+        Commit = $commit
         Raiz = $raiz; Port = $port; PublicBase = $publicBase
         Bucket = Join-Path $raiz 'bucket'; BucketFolder = $bucketFolder
         RcloneLog = Join-Path $raiz 'rclone.log'; FakeRclone = Join-Path $raiz 'bin\rclone.ps1'
@@ -333,6 +388,11 @@ function Invoke-PublishScript($H, $Cfg) {
         TEMP                   = Join-Path $H.Raiz 'tmp'
         TMP                    = Join-Path $H.Raiz 'tmp'
         HF_TOKEN               = $null
+        # $HOME do filho: skills falsas do contrato de publicacao. GIT_* de um hook apontariam para o repo real.
+        USERPROFILE            = Join-Path $H.Raiz 'home'
+        GIT_DIR                = $null
+        GIT_WORK_TREE          = $null
+        GIT_INDEX_FILE         = $null
     }
     $salvas = @{}
     foreach ($k in $envVars.Keys) { $salvas[$k] = [Environment]::GetEnvironmentVariable($k, 'Process') }
@@ -560,7 +620,7 @@ function Invoke-Cenario([string]$Nome, $Cfg) {
     $antes = $null
     $apagaveis = @()
     try {
-        $H = New-HarnessRoot $Nome $Cfg.FalharEm
+        $H = New-HarnessRoot $Nome $Cfg.FalharEm ([bool]$Cfg.Git)
         Write-Host "[$Nome] raiz: $($H.Raiz)" -ForegroundColor DarkGray
         if ($Cfg.OutroCanal) { $apagaveis = @(Add-ApksAntigos $H $Cfg.OutroCanal) }
         $antes = Get-DirSnapshot $H.Bucket   # so a semente (alguns KB)
@@ -646,6 +706,38 @@ function Invoke-Cenario([string]$Nome, $Cfg) {
             if ($dif.Count -gt 0) {
                 $motivos += 'o bucket mudou:'
                 $motivos += @($dif | ForEach-Object { "  $_" })
+            }
+        }
+
+        $gancho = @($log | Where-Object { ($_ -split "`t", 3)[1] -eq 'GANCHO' })
+        if ($Cfg.Gancho -eq 'nao') {
+            if ($out.Contains('CONTRATO DE PUBLICACAO')) { $motivos += 'o contrato de publicacao rodou sem anuncio' }
+            if ($gancho.Count -gt 0) { $motivos += "gerador/verificacao chamados sem anuncio: $($gancho -join ' || ')" }
+        } elseif ($Cfg.Gancho -eq 'sem-commit') {
+            if (-not $out.Contains('nao se sabe de que commit saiu este APK')) { $motivos += 'o contrato nao rodou ou nao avisou do commit desconhecido' }
+            if ($gancho.Count -gt 0) { $motivos += "gerador/verificacao chamados sem tag: $($gancho -join ' || ')" }
+        } elseif ($Cfg.Gancho -eq 'tag') {
+            $tag = "publicado/$ApkName"
+            $saved = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
+            try {
+                $tagCommit = ([string](& git -C $H.Raiz rev-parse -q --verify "refs/tags/$tag^{commit}" 2>$null)).Trim()
+                $remota = [string](& git -C $H.Raiz ls-remote --tags origin $tag 2>$null)
+            } finally { $ErrorActionPreference = $saved }
+            if ($tagCommit -ne $H.Commit) { $motivos += "tag $tag em '$tagCommit', esperado o commit do registro $($H.Commit)" }
+            if ($remota -notlike "*refs/tags/$tag*") { $motivos += "tag $tag nao chegou ao origin descartavel" }
+            $linhas = @(Get-UltimasLinhas $H.RcloneLog 100000)
+            $iGen = -1; $iProb = -1; $iJson = -1; $iFixo = -1
+            for ($i = 0; $i -lt $linhas.Count; $i++) {
+                $c = $linhas[$i] -split "`t", 3
+                if ($c.Count -lt 3) { continue }
+                if ($c[1] -eq 'GANCHO' -and $c[2] -like 'pipeline.py | gerar | --finalizacao | --projeto | *') { $iGen = $i }
+                if ($c[1] -eq 'GANCHO' -and $c[2] -eq 'problemas_corrigidos.py | --executar | --gatilho | lemuroid') { $iProb = $i }
+                if ($c[1] -eq 'OK' -and $c[2] -like "copyto | *$JsonName | *" -and $iJson -lt 0) { $iJson = $i }
+                if ($c[1] -eq 'OK' -and $c[2] -like "copyto | *retro-game-system-arm64.apk | *" -and $iFixo -lt 0 -and $c[2] -like '*:s3:*:s3:*') { $iFixo = $i }
+            }
+            if ($iGen -lt 0 -or $iProb -lt 0) { $motivos += "gerador ($iGen) ou verificacao ($iProb) nao chamados com os argumentos do contrato: $($gancho -join ' || ')" }
+            elseif (-not ($iJson -ge 0 -and $iJson -lt $iGen -and $iGen -lt $iProb -and ($iFixo -lt 0 -or $iProb -lt $iFixo))) {
+                $motivos += "ordem errada: json=$iJson gerador=$iGen verificacao=$iProb link fixo=$iFixo"
             }
         }
 

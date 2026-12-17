@@ -157,21 +157,19 @@ function Assert-Lines([string]$Name, $Reminder, [bool]$Pending, [string[]]$Expec
     Assert-True $Name $ok "pending=$($Reminder.Pending) linhas:`n$($Reminder.Lines -join "`n")"
 }
 $v = '1.17.39'
-Assert-Lines 'dirty + sem tag: os 4 comandos em ordem' (Get-PublishCommitReminder -VersionName $v -Branch 'version10' -GradleDirty $true -TagExists $false) $true @(
-    'git add lemuroid-app/build.gradle.kts', 'git commit -m "chore(versao): publicado/1.17.39"', 'git tag publicado/1.17.39', 'git push origin version10 publicado/1.17.39')
-Assert-Lines 'limpo + sem tag: tag e push' (Get-PublishCommitReminder -VersionName $v -Branch 'version10' -GradleDirty $false -TagExists $false) $true @(
-    'git tag publicado/1.17.39', 'git push origin version10 publicado/1.17.39')
-Assert-Lines 'dirty + com tag: add, commit e push' (Get-PublishCommitReminder -VersionName $v -Branch 'version10' -GradleDirty $true -TagExists $true) $true @(
-    'git add lemuroid-app/build.gradle.kts', 'git commit -m "chore(versao): publicado/1.17.39"', 'git push origin version10 publicado/1.17.39')
-$done = Get-PublishCommitReminder -VersionName $v -Branch 'version10' -GradleDirty $false -TagExists $true
-Assert-Lines 'nada pendente: nenhum comando' $done $false @()
-Assert-True 'nada pendente: linha ja commitada e com tag' (($done.Lines -join ' ') -like '*1.17.39 ja commitada e com tag*') ($done.Lines -join ' ')
-$dirtyText = (Get-PublishCommitReminder -VersionName $v -Branch 'x' -GradleDirty $true -TagExists $false).Lines -join "`n"
+# A tag e do Complete-PublishContract: o lembrete so cobre o commit e o envio do bump.
+Assert-Lines 'bump sem commit: add, commit e push do ramo' (Get-PublishCommitReminder -VersionName $v -Branch 'version10' -GradleDirty $true) $true @(
+    'git add lemuroid-app/build.gradle.kts', 'git commit -m "chore(versao): publicado/1.17.39"', 'git push origin version10')
+$done = Get-PublishCommitReminder -VersionName $v -Branch 'version10' -GradleDirty $false
+Assert-Lines 'bump commitado: nenhum comando' $done $false @()
+Assert-True 'bump commitado: linha ja commitada' (($done.Lines -join ' ') -like '*1.17.39 ja commitada*') ($done.Lines -join ' ')
+$dirtyText = (Get-PublishCommitReminder -VersionName $v -Branch 'x' -GradleDirty $true).Lines -join "`n"
 Assert-True 'aviso de nunca git add -A' ($dirtyText -like '*nunca git add -A*') $dirtyText
+Assert-True 'lembrete nao pede mais git tag' ($dirtyText -notlike '*git tag*') $dirtyText
 foreach ($br in @('HEAD', '', $null)) {
-    $r = Get-PublishCommitReminder -VersionName $v -Branch $br -GradleDirty $false -TagExists $false
+    $r = Get-PublishCommitReminder -VersionName $v -Branch $br -GradleDirty $true
     $t = $r.Lines -join "`n"
-    Assert-True "branch '$br': <branch> literal e aviso" (($t -like '*git push origin <branch> publicado/1.17.39*') -and ($t -like '*AVISO*nao esta num branch*')) $t
+    Assert-True "branch '$br': <branch> literal e aviso" (($t -like '*git push origin <branch>*') -and ($t -like '*AVISO*nao esta num branch*')) $t
 }
 $iRem = $scriptText.IndexOf('Get-PublishCommitReminder -VersionName')
 $iEnd = $scriptText.IndexOf('Todos os passos concluidos com sucesso!')
@@ -239,6 +237,50 @@ $iStep5 = $scriptText.IndexOf('Print-Step "PASSO 5/5: Links fixos (download manu
 $iClean = $scriptText.IndexOf('Print-Step "LIMPEZA')
 $iSummary = $scriptText.IndexOf('Print-Step "RESUMO"')
 Assert-True 'limpeza depois do passo 5 e antes do resumo' ($iStep5 -ge 0 -and $iClean -gt $iStep5 -and $iClean -lt $iSummary) "p5=$iStep5 limpeza=$iClean resumo=$iSummary"
+
+Write-Host '--- build-and-upload.ps1: posicao do contrato de publicacao ---'
+$iCommit   = $scriptText.IndexOf('$buildCommit = Get-PublishBuildCommit')
+$iRelease  = $scriptText.IndexOf('& (Join-Path $PROJECT_ROOT "release.ps1")')
+$iSave     = $scriptText.IndexOf('Save-PublishBuildRecord -ApkPath')
+$iReadRec  = $scriptText.IndexOf('Read-PublishBuildRecord -ApkPath')
+$iSkipR2   = $scriptText.IndexOf('if (-not $SkipR2) {')
+$iJsonOk   = $scriptText.IndexOf('OK: $VERSION_JSON_NAME publicado')
+$iHook     = $scriptText.IndexOf('Complete-PublishContract -RepoRoot')
+$iPurgeJs  = $scriptText.IndexOf('Purge-EdgeCache @($versionJsonUrl)')
+$iPubCheck = $scriptText.IndexOf('Verificando o anuncio pela URL publica')
+Assert-True 'commit do build lido antes do release.ps1' ($iCommit -ge 0 -and $iCommit -lt $iRelease) "commit=$iCommit release=$iRelease"
+Assert-True 'registro do commit gravado depois do build e lido no -SkipBuild' ($iSave -gt $iRelease -and $iReadRec -gt $iRelease) "save=$iSave read=$iReadRec"
+Assert-True 'gancho dentro do bloco do R2 (-SkipR2 nao roda)' ($iSkipR2 -ge 0 -and $iHook -gt $iSkipR2) "skipR2=$iSkipR2 hook=$iHook"
+Assert-True 'gancho depois do version.json no bucket' ($iJsonOk -ge 0 -and $iHook -gt $iJsonOk) "json=$iJsonOk hook=$iHook"
+Assert-True 'gancho antes da purga e da conferencia publica (que lancam)' ($iHook -lt $iPurgeJs -and $iHook -lt $iPubCheck) "hook=$iHook purga=$iPurgeJs conferencia=$iPubCheck"
+Assert-True 'gancho antes do passo 5' ($iHook -lt $iStep5) "hook=$iHook p5=$iStep5"
+Assert-True 'LASTEXITCODE zerado depois do gancho' ($scriptText.IndexOf('$global:LASTEXITCODE = 0', $iHook) -gt $iHook) ''
+Assert-True 'script nao consulta mais git tag no lembrete' ($scriptText.IndexOf('tag -l "publicado/') -lt 0) ''
+
+Write-Host '--- Get-GeneratorChanges (porte de mudancas_do_gerador) ---'
+$b = 'docs/bugs'
+$antes = @{ "$b/aberto/outra/outra.md" = ' M'; 'lemuroid-app/x.kt' = ' M' }
+$depois = @{
+    "$b/aberto/outra/outra.md" = ' M'
+    "$b/testado/d1/d1.md" = ' D'; "$b/testado/d1/README.md" = ' D'
+    "$b/no-ar/d1/d1.md" = '??'; "$b/no-ar/d1/README.md" = '??'
+    "$b/aberto/d2/README.md" = ' M'
+    "$b/aberto/d2/d2.md" = ' M'
+    'docs/STATUS.md' = ' M'
+}
+$ch = Get-GeneratorChanges -Before $antes -After $depois
+$take = (@($ch.Take) | Sort-Object) -join ','
+$esperado = (@("$b/testado/d1/d1.md", "$b/testado/d1/README.md", "$b/no-ar/d1/d1.md", "$b/no-ar/d1/README.md", "$b/aberto/d2/README.md", 'docs/STATUS.md') | Sort-Object) -join ','
+Assert-True 'leva a demanda movida, o README e o STATUS; nao o .md editado sem mover' ($take -ceq $esperado) "veio $take"
+Assert-True 'demanda movida: testado -> no-ar' ($ch.Moved['d1'] -eq 'testado -> no-ar') ($ch.Moved | ConvertTo-Json -Compress)
+$sujo = Get-GeneratorChanges -Before @{ "$b/testado/d1/d1.md" = ' M'; 'docs/STATUS.md' = ' M' } -After @{
+    "$b/testado/d1/d1.md" = ' D'; "$b/no-ar/d1/d1.md" = '??'; 'docs/STATUS.md' = ' M' }
+Assert-True 'demanda ja suja fica fora inteira e e listada' ((@($sujo.Take).Count -eq 0) -and (@($sujo.Skipped) -join ',') -eq 'd1') "take=$($sujo.Take -join ',') skipped=$($sujo.Skipped -join ',')"
+Assert-True 'STATUS.md ja sujo nao entra' (@($sujo.Take) -notcontains 'docs/STATUS.md') ''
+$nada = Get-GeneratorChanges -Before @{} -After @{}
+Assert-True 'sem mudanca: nada a levar' ((@($nada.Take).Count -eq 0) -and $nada.Moved.Count -eq 0) ''
+$z = ConvertFrom-PorcelainZ @(" M docs/a.md`0?? docs/b c.md`0 D docs/x/y.md`0")
+Assert-True 'porcelain -z vira mapa caminho -> XY' (($z['docs/a.md'] -eq ' M') -and ($z['docs/b c.md'] -eq '??') -and ($z['docs/x/y.md'] -eq ' D') -and $z.Count -eq 3) ($z | ConvertTo-Json -Compress)
 
 if ($Offline) {
     Write-Host '--- Get-AnnouncedVersion: PULADO (-Offline) ---' -ForegroundColor Yellow

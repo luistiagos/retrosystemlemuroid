@@ -32,6 +32,9 @@
          anuncia uma versao que nao esta no ar.
        - So vai ao ar depois que os APKs versionados passaram na verificacao
          pela URL publica.
+       - Logo depois do version.json no bucket: contrato de publicacao (Complete-PublishContract,
+         publish-guard.ps1): tag publicado/<versionName> no commit de antes do build, gerador do
+         pipeline-global e problemas_corrigidos.py do DSG. Falha ali so avisa.
        - Ate 2026-08-13 o app consultava https://emuladores.pythonanywhere.com/app_version,
          que responde 404 - por isso ninguem nunca recebeu aviso de versao nova.
          Aquele JSON era so impresso no fim deste script para ser colado a mao
@@ -379,6 +382,22 @@ if (-not ($SkipHF -and $SkipR2)) {
     }
 }
 
+# --- COMMIT DO BUILD (contrato de publicacao) ---
+# Lido ANTES do build: a tag publicado/<versao> vai neste commit, sem commitar o bump (decisao do dono,
+# demanda 2026-12-10-build-and-upload-cumpre-o-contrato-de-publicacao). Commit de outra sessao feito
+# durante o build nao esta no APK. Com -SkipBuild o commit vem do registro que o build gravou ao lado do APK.
+$publishCommit = $null
+if (-not $SkipBuild) {
+    $buildCommit = Get-PublishBuildCommit -RepoRoot $PROJECT_ROOT
+    $publishCommit = $buildCommit.Commit
+    if (-not $publishCommit) {
+        Write-Host "AVISO: commit do build desconhecido ($($buildCommit.Reason)): a publicacao nao vai por a tag publicado/$VERSION_NAME." -ForegroundColor Yellow
+    } elseif ($buildCommit.Dirty.Count -gt 0) {
+        Write-Host "AVISO: mudancas sem commit entram no APK, mas nao na tag publicado/$VERSION_NAME ($($publishCommit.Substring(0, 10))):" -ForegroundColor Yellow
+        $buildCommit.Dirty | Select-Object -First 10 | ForEach-Object { Write-Host "  $_" -ForegroundColor Yellow }
+    }
+}
+
 # ─── STEP 1: BUILD ──────────────────────────────────
 if (-not $SkipBuild) {
     Print-Step "PASSO 1/5: Build release v$VERSION_NAME (celular + smart TV)"
@@ -397,6 +416,14 @@ foreach ($abi in $AbiMap.Keys) {
         throw "APK nao encontrado: $path`nExecute sem -SkipBuild, ou rode .\release.ps1 primeiro."
     }
     $DistApks[$abi] = $path
+}
+
+# Registro <apk>.commit (ignorado pelo git, como todo o dist\): o -SkipBuild de depois sabe de que commit o
+# APK saiu. APK sem registro, ou com outro sha, fica sem tag (aviso no contrato de publicacao).
+if (-not $SkipBuild) {
+    if ($publishCommit) { Save-PublishBuildRecord -ApkPath $DistApks["arm64-v8a"] -Commit $publishCommit }
+} else {
+    $publishCommit = Read-PublishBuildRecord -ApkPath $DistApks["arm64-v8a"]
 }
 
 # ─── GATE: o APK em dist\ e mesmo a versao que vamos anunciar? ──
@@ -732,6 +759,15 @@ $publicBase/$R2_FOLDER/* e repita.
     }
     Write-Host "  OK: $VERSION_JSON_NAME publicado ($($liveJson.Size) bytes)" -ForegroundColor Green
 
+    # --- CONTRATO DE PUBLICACAO ---
+    # Daqui em diante a versao esta no ar. O gancho roda AQUI, e nao no fim: a purga e a conferencia
+    # publica logo abaixo ainda podem lancar, e a tag e os problemas conhecidos nao podem depender delas.
+    # Tag publicado/<versao>, gerador do pipeline-global, problemas_corrigidos.py do DSG. Nunca lanca.
+    # Demanda 2026-12-10-build-and-upload-cumpre-o-contrato-de-publicacao.
+    Print-Step "CONTRATO DE PUBLICACAO: tag publicado/$VERSION_NAME e problemas conhecidos"
+    $null = Complete-PublishContract -RepoRoot $PROJECT_ROOT -VersionName $VERSION_NAME -Commit $publishCommit
+    $global:LASTEXITCODE = 0
+
     Write-Host ""
     if (Purge-EdgeCache @($versionJsonUrl)) { Start-Sleep -Seconds 5 }
 
@@ -959,11 +995,12 @@ if (-not $SkipR2) {
     Write-Host "  NAO publicado (-SkipR2): ninguem sera avisado desta versao." -ForegroundColor Yellow
 }
 
-# Lembrete de commit/tag/push do bump (demanda 2026-11-20-publicacao-manual-sem-commit-versao-duplicada):
+# Lembrete de commit/push do bump (demanda 2026-11-20-publicacao-manual-sem-commit-versao-duplicada):
 # bump publicado sem commit se perde para outra arvore, que repete o versionCode. So depois do
-# anuncio (sem -SkipR2); sem git cada consulta vira $null, nunca throw.
+# anuncio (sem -SkipR2); sem git cada consulta vira $null, nunca throw. A tag ja foi posta pelo
+# contrato de publicacao, logo depois do anuncio.
 if (-not $SkipR2) {
-    $gitBranch = $null; $gitDirty = $true; $gitTag = $null
+    $gitBranch = $null; $gitDirty = $true
     if (Get-Command git -ErrorAction SilentlyContinue) {
         $savedEap = $ErrorActionPreference
         $ErrorActionPreference = 'Continue'
@@ -972,16 +1009,13 @@ if (-not $SkipR2) {
             if ($LASTEXITCODE -eq 0 -and $out) { $gitBranch = ([string]$out).Trim() }
             $out = & git -C $PROJECT_ROOT status --porcelain -- lemuroid-app/build.gradle.kts 2>$null
             if ($LASTEXITCODE -eq 0) { $gitDirty = [bool]$out }
-            $out = & git -C $PROJECT_ROOT tag -l "publicado/$VERSION_NAME" 2>$null
-            if ($LASTEXITCODE -eq 0 -and $out) { $gitTag = ([string]$out).Trim() }
         } catch {
             # sem git utilizavel: o lembrete mostra todos os comandos
         } finally {
             $ErrorActionPreference = $savedEap
         }
     }
-    $reminder = Get-PublishCommitReminder -VersionName $VERSION_NAME -Branch $gitBranch `
-        -GradleDirty $gitDirty -TagExists ([bool]$gitTag)
+    $reminder = Get-PublishCommitReminder -VersionName $VERSION_NAME -Branch $gitBranch -GradleDirty $gitDirty
     Write-Host ""
     if ($reminder.Pending) {
         Write-Host "==================================================" -ForegroundColor Red

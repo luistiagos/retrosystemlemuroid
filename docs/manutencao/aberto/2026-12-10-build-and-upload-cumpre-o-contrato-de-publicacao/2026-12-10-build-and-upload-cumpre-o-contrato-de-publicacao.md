@@ -111,3 +111,65 @@ Duas saidas:
 - **prova:** a primeira publicacao real do dono: `git ls-remote --tags origin "publicado/<v>"` mostra a tag; o
   terminal mostra o resumo da verificacao do DSG; o problema #5 fica `corrigido` quando a demanda do pipeline-global
   tambem estiver no ar.
+
+## Analise da implementacao (2026-12-16, sessao do bastao do DSG)
+
+Leitura completa de `build-and-upload.ps1` (1005 linhas), `publish-guard.ps1`, `tests/test-publish-guard.ps1` e
+`tests/test-publicacao-anuncio.ps1`, no `HEAD` `34b3272`. Referencias: `contrato_publicacao.py` do retrobatnew
+(`mudancas_do_gerador`) e o `Complete-Release` do rgsswitch (`11dc7eb847`).
+
+- **Ponto em que a versao esta no ar:** logo depois do `lsjson` que confirma o `version.json` no bucket (PASSO 4).
+  Depois dele ainda ha tres `throw` (purga do cache, leitura publica do anuncio) e o passo 5. Se o gancho ficasse no
+  fim, um desses `throw` deixaria a versao no ar sem tag. O gancho entra ali, antes da purga; falha nele so avisa.
+- **Commit da tag:** o `HEAD` lido **antes do build** (decisao do dono: sem commitar o bump; commit de outra sessao
+  durante o build nao esta no APK). O build grava `dist\retro-game-system-arm64.apk.commit` (`<commit> <sha256 do
+  APK>`); com `-SkipBuild` o commit sai dali, e so se o sha bater. Sem registro (APK de antes desta mudanca ou
+  trocado): aviso, sem tag e sem os passos 2 e 3. Arvore suja: a tag sai igual e o aviso lista os arquivos.
+- **Copia fora do git** (o harness copia o script para `%TEMP%`): `rev-parse --show-toplevel` diferente da raiz =
+  commit desconhecido, como o `Get-PublishCheckoutState` ja faz.
+- **Passo 2:** porte de `mudancas_do_gerador` para PowerShell (funcao pura, testavel); commit so dos caminhos que o
+  gerador mudou, demanda ja suja fica de fora. O commit de docs nao e enviado: o dono envia o ramo junto do bump.
+  Sem workflow em `.github/`, push nenhum publica sozinho aqui.
+- **Lembrete do fim:** deixa de pedir `git tag`; pede o commit do bump e `git push origin <ramo>`.
+- **Hipotese descartada:** chamar o gancho no fim do script, junto do lembrete. Os `throw` da conferencia publica o
+  pulariam com a versao ja anunciada.
+- **Testes:** `tests/test-contrato-publicacao.ps1` (novo: repositorio git temporario com origin descartavel, gerador e
+  verificacao falsos, variaveis `GIT_*` limpas); `tests/test-publish-guard.ps1` (lembrete, funcao pura do gerador,
+  posicao do gancho no script); `tests/test-publicacao-anuncio.ps1` (o script real: `USERPROFILE` falso para os
+  caminhos das skills, cenario com git que prova tag no commit do registro, ordem json < verificacao < links fixos e
+  codigo de saida; `-SkipR2` nao roda o gancho).
+
+## Implementacao (2026-12-16/17)
+
+- `publish-guard.ps1`: `Get-PublishBuildCommit`, `Save-PublishBuildRecord`/`Read-PublishBuildRecord`,
+  `Get-GeneratorChanges` (porte puro de `mudancas_do_gerador`), `Complete-PublishContract` (os tres passos, nunca
+  lanca; devolve o resultado de cada passo para os testes). `Get-PublishCommitReminder` perdeu `-TagExists`: lembra
+  so o commit do bump e `git push origin <ramo>`.
+- `build-and-upload.ps1`: commit lido antes do `release.ps1`, com aviso dos arquivos sujos fora de `docs/`; registro
+  `dist\retro-game-system-arm64.apk.commit` depois do build (lido no `-SkipBuild`); gancho logo depois do
+  `version.json` confirmado no bucket, antes da purga e da conferencia publica; `$global:LASTEXITCODE = 0` depois.
+- Sem desvio das decisoes do dono. Unica escolha desta sessao: o gancho fica antes do passo 5, e nao no fim (ver a
+  hipotese descartada acima).
+
+### Testes executados
+
+- `powershell -NoProfile -File tests/test-publish-guard.ps1 -Offline` -> 79 casos ok (lembrete novo, funcao do
+  gerador, posicao do gancho no script).
+- `powershell -NoProfile -File tests/test-contrato-publicacao.ps1` -> 32 casos ok: tag anotada no commit de antes do
+  build (nao no `HEAD`) e enviada ao origin descartavel; commit so da demanda movida e do `STATUS.md`; `src/` sujo,
+  arquivo no indice e demanda suja de outra sessao intocados; tag leve no mesmo commit segue; tag noutro commit nao
+  move e pula 2 e 3; commit desconhecido nao faz nada; skills ausentes, gerador e verificacao que falham e push que
+  falha so avisam.
+- Mutacao (copia fora da arvore, tag no `HEAD` em vez do commit do build) -> o caso "tag no commit de antes do build"
+  falha, como devia.
+- `powershell -NoProfile -File tests/test-publicacao-anuncio.ps1 -Cenario contrato` -> PASS: o script real, numa raiz
+  git com origin descartavel e `USERPROFILE` falso, saiu 0, criou `publicado/<versionName>` no commit do registro,
+  enviou ao origin, e o log mostra json < gerador < verificacao < link fixo.
+- `powershell -NoProfile -File tests/test-publicacao-anuncio.ps1` (os 10 cenarios) -> 10/10 PASS (2026-12-17). Sem
+  anuncio (`cache-velho`, `falha-upload-armv7`, `skip-r2`) o gancho nao roda; sem git ele so avisa do commit
+  desconhecido e o codigo de saida nao muda (0 no `sucesso`, 1 no `falha-link-fixo`).
+
+### Prova em producao (pendente)
+
+A proxima publicacao do dono: `git ls-remote --tags origin "publicado/<v>"` mostra a tag; o terminal mostra o bloco
+CONTRATO DE PUBLICACAO com o resumo do `problemas_corrigidos.py`.
