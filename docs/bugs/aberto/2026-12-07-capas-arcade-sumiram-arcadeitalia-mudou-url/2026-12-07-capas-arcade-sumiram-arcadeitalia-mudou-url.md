@@ -80,6 +80,25 @@ primeiras em ordem alfabética) e achou 146 com o aviso e 0 pretas. Parada em 20
 conexões deste PC (`curl` estoura em 21 s), provavelmente pelo volume das varreduras (não confirmado). Retomar com
 poucas conexões, ou pela API `service_scraper.php` se ela informar a ausência (não testado).
 
+## Aviso do romsrepository (2026-12-16): capas de arcade corrigidas na fonte
+
+O banco central (`emuladores$Roms`, tabela `INFO`) foi corrigido em 2026-12-16 (T1c). Registro completo em
+`D:\projects\romsrepository\docs\backlog\2026-12-12-estrategia-metadados-e-capas.md`, §14.26 a §14.28. **O app não
+muda sozinho:** o `catalog_manifest.txt` continua com as URLs `title` do arcadeitalia.
+
+- **`INFO.cover2d_url` agora:** 5.708 capas novas (3.835 do libretro, 1.873 flyers do LaunchBox); 5.956 telas de título
+  aprovadas, espelhadas no dataset do Hugging Face (sem hotlink do arcadeitalia); null onde a imagem era aviso, vazia,
+  404 ou fora de proporção. Thumbnail, marquee, `cover3d_url` e parte da `image_url` seguem no arcadeitalia, no formato
+  novo.
+- **Responde à pendência das imagens de aviso (seção Correcao).** Cruzando as 13.471 URLs `title` distintas do manifest
+  (15.943 linhas) com as leituras da T1c: 4.569 boas, **3.147 com o aviso "no Title Snapshot"**, 1.188 com menos de
+  2.000 bytes (na amostra de 12, telas vazias ou só texto), 386 fora de proporção, 24 pequenas demais e 4.157 não
+  lidas aqui.
+- **Sugestão (a decidir neste projeto):** regenerar a capa das linhas de arcade a partir de `INFO.cover2d_url`, em vez
+  de varrer o site de novo. Onde ela for null, deixar sem capa para o app mostrar a capa gerada. Conferir antes como
+  `GameDao::updateManifestFieldsWithTitle` trata a capa vazia: pelo registro acima, ela só apaga URL do arcadeitalia,
+  que é o caso destas linhas.
+
 ## Validacao
 
 - `ktlintCheck` completo e `:lemuroid-app:assembleFreeBundleDebug -PdevAbi=x86_64` passaram (baseline do
