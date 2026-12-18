@@ -80,8 +80,8 @@ val contaApiUrl = (readGradleProperty("contaApiUrl") ?: "https://digitalstoregam
 
 android {
     defaultConfig {
-        versionCode = 281
-        versionName = "1.17.50" // Always remember to update Cores Tag!
+        versionCode = 282
+        versionName = "1.17.51" // Always remember to update Cores Tag!
         applicationId = "app.retrogamesystem$catalogApplicationIdSuffix"
 
         buildConfigField("String", "CATALOG_CHANNEL", "\"${escapeBuildConfigValue(catalogChannel)}\"")
