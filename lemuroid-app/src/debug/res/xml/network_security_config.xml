@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- So no debug: sobrepoe o de src/main. Mantem o dominio do libretro e abre cleartext para o host
+     do emulador (10.0.2.2), onde roda a loja falsa usada com -PcontaApiUrl=http://10.0.2.2:<porta>.
+     O release continua com o arquivo de src/main. -->
+<network-security-config>
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="true">thumbnails.libretro.com</domain>
+        <domain includeSubdomains="false">10.0.2.2</domain>
+    </domain-config>
+</network-security-config>

@@ -32,7 +32,8 @@ class CoreDownloaderUrlTest {
     @Test
     fun standardCoreUsesSameRawRedirectBase() {
         val snesUrl = CoreDownloader.buildCoreDownloadUrl(CoreID.SNES9X, "armeabi-v7a")
-        assertTrue(snesUrl.startsWith("https://github.com/luistiagos/libretrocores/raw/${CoreDownloader.CORES_VERSION}/"))
+        val rawBase = "https://github.com/luistiagos/libretrocores/raw/${CoreDownloader.CORES_VERSION}/"
+        assertTrue(snesUrl.startsWith(rawBase))
         assertTrue(snesUrl.endsWith("/lemuroid_core_snes9x/src/main/jniLibs/armeabi-v7a/libsnes9x_libretro_android.so"))
     }
 }

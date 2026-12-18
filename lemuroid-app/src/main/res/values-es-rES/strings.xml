@@ -419,4 +419,47 @@
     <string name="settings_no_file_picker">Este dispositivo no tiene una aplicación para elegir archivos. Copia el archivo ZIP a la raíz de una tarjeta SD o unidad USB y toca Actualizar.</string>
     <string name="settings_no_folder_picker">Este dispositivo no tiene una aplicación para elegir una carpeta, así que esta operación no está disponible aquí.</string>
     <string name="settings_no_all_files_screen">Este dispositivo no tiene la pantalla que se usa para conceder acceso a todos los archivos.</string>
+
+    <!-- Login com a conta da Área de Membros (ContaActivity) -->
+    <string name="conta_titulo">Inicia sesión con tu cuenta</string>
+    <string name="conta_subtitulo">Usa la misma cuenta del Área de Miembros. Solo necesitas entrar una vez en este dispositivo.</string>
+    <string name="conta_email">Correo</string>
+    <string name="conta_senha">Contraseña</string>
+    <string name="conta_entrar">Entrar</string>
+    <string name="conta_entrando">Entrando…</string>
+    <string name="conta_esqueci">Olvidé mi contraseña</string>
+    <string name="conta_usar_qr">Entrar con el celular, sin escribir</string>
+    <string name="conta_voltar">Volver a correo y contraseña</string>
+    <string name="conta_recuperar_titulo">Recuperar la contraseña</string>
+    <string name="conta_recuperar_texto">Escribe el correo de tu cuenta. Te enviaremos un enlace para crear una nueva contraseña.</string>
+    <string name="conta_recuperar_enviar">Enviar enlace</string>
+    <string name="conta_recuperar_enviando">Enviando…</string>
+    <string name="conta_qr_titulo">Entrar con el celular</string>
+    <string name="conta_qr_passo_1">1. Apunta la cámara del celular al código.</string>
+    <string name="conta_qr_passo_2">2. O entra en %1$s y escribe el código:</string>
+    <string name="conta_qr_passo_3">3. Confirma en el celular. Esta pantalla entra sola.</string>
+    <string name="conta_qr_descricao">Código QR para entrar con el celular</string>
+    <string name="conta_qr_carregando">Generando código…</string>
+    <string name="conta_qr_esperando">Esperando la confirmación en el celular…</string>
+    <string name="conta_qr_expirado">El código expiró.</string>
+    <string name="conta_qr_erro">No se pudo generar el código. Revisa la conexión a internet.</string>
+    <string name="conta_qr_novo">Generar nuevo código</string>
+    <string name="conta_erro_preencher">Completa el correo y la contraseña.</string>
+    <string name="conta_erro_preencher_email">Escribe tu correo.</string>
+    <string name="conta_erro_senha">Correo o contraseña no válidos.</string>
+    <string name="conta_erro_inativa">Cuenta inactiva. Contacta con el soporte.</string>
+    <string name="conta_erro_limite">Demasiados intentos. Espera unos minutos.</string>
+    <string name="conta_erro_rede">Sin conexión a internet.</string>
+    <string name="conta_erro_indisponivel">Servidor no disponible. Inténtalo de nuevo en unos instantes.</string>
+    <string name="conta_revogado">Este dispositivo salió de tu cuenta. Entra de nuevo para continuar.</string>
+    <string name="conta_primeiro_acesso">Es tu primer acceso. Crea tu contraseña en la página que abrimos en el navegador y luego vuelve para entrar.</string>
+    <string name="conta_primeiro_acesso_sem_navegador">Es tu primer acceso. Crea tu contraseña en la dirección de abajo o usa \"Entrar con el celular\".</string>
+    <string name="conta_primeiro_acesso_so_endereco">Es tu primer acceso. Crea tu contraseña en la dirección de abajo.</string>
+    <string name="conta_esqueci_ok">Si existe una cuenta, enviamos un correo.</string>
+    <string name="conta_ajustes_categoria">Cuenta</string>
+    <string name="conta_ajustes_email">Cuenta: %1$s</string>
+    <string name="conta_ajustes_conectado">Conectado con la cuenta del Área de Miembros</string>
+    <string name="conta_ajustes_sair">Cerrar sesión</string>
+    <string name="conta_ajustes_sair_confirmar">¿Cerrar la sesión de tu cuenta en este dispositivo? Para volver a jugar tendrás que iniciar sesión.</string>
+    <string name="conta_ajustes_sair_sim">Cerrar sesión</string>
 </resources>

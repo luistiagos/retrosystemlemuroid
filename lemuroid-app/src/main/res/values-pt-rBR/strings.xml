@@ -475,4 +475,47 @@
     <string name="notification_rom_queue_downloading">Salvando… %1$d%%</string>
     <string name="notification_rom_queue_more">+ %1$d na fila</string>
     <string name="notification_rom_queue_waiting">Aguardando para começar…</string>
+
+    <!-- Login com a conta da Área de Membros (ContaActivity) -->
+    <string name="conta_titulo">Entre com sua conta</string>
+    <string name="conta_subtitulo">Use a mesma conta da Área de Membros. Você só precisa entrar uma vez neste aparelho.</string>
+    <string name="conta_email">E-mail</string>
+    <string name="conta_senha">Senha</string>
+    <string name="conta_entrar">Entrar</string>
+    <string name="conta_entrando">Entrando…</string>
+    <string name="conta_esqueci">Esqueci minha senha</string>
+    <string name="conta_usar_qr">Entrar com o celular, sem digitar</string>
+    <string name="conta_voltar">Voltar para e-mail e senha</string>
+    <string name="conta_recuperar_titulo">Recuperar a senha</string>
+    <string name="conta_recuperar_texto">Digite o e-mail da sua conta. Vamos enviar um link para você criar uma nova senha.</string>
+    <string name="conta_recuperar_enviar">Enviar link</string>
+    <string name="conta_recuperar_enviando">Enviando…</string>
+    <string name="conta_qr_titulo">Entrar com o celular</string>
+    <string name="conta_qr_passo_1">1. Aponte a câmera do celular para o código.</string>
+    <string name="conta_qr_passo_2">2. Ou acesse %1$s e digite o código:</string>
+    <string name="conta_qr_passo_3">3. Confirme no celular. Esta tela entra sozinha.</string>
+    <string name="conta_qr_descricao">QR code para entrar com o celular</string>
+    <string name="conta_qr_carregando">Gerando código…</string>
+    <string name="conta_qr_esperando">Aguardando a confirmação no celular…</string>
+    <string name="conta_qr_expirado">O código expirou.</string>
+    <string name="conta_qr_erro">Não foi possível gerar o código. Confira a internet.</string>
+    <string name="conta_qr_novo">Gerar novo código</string>
+    <string name="conta_erro_preencher">Preencha o e-mail e a senha.</string>
+    <string name="conta_erro_preencher_email">Digite o seu e-mail.</string>
+    <string name="conta_erro_senha">E-mail ou senha inválidos.</string>
+    <string name="conta_erro_inativa">Conta inativa. Fale com o suporte.</string>
+    <string name="conta_erro_limite">Muitas tentativas. Aguarde alguns minutos.</string>
+    <string name="conta_erro_rede">Sem conexão com a internet.</string>
+    <string name="conta_erro_indisponivel">Servidor indisponível. Tente de novo em instantes.</string>
+    <string name="conta_revogado">Este aparelho saiu da sua conta. Entre de novo para continuar.</string>
+    <string name="conta_primeiro_acesso">É o seu primeiro acesso. Crie sua senha na página que abrimos no navegador e depois volte para entrar.</string>
+    <string name="conta_primeiro_acesso_sem_navegador">É o seu primeiro acesso. Crie sua senha no endereço abaixo ou use \"Entrar com o celular\".</string>
+    <string name="conta_primeiro_acesso_so_endereco">É o seu primeiro acesso. Crie sua senha no endereço abaixo.</string>
+    <string name="conta_esqueci_ok">Se houver uma conta, enviamos um e-mail.</string>
+    <string name="conta_ajustes_categoria">Conta</string>
+    <string name="conta_ajustes_email">Conta: %1$s</string>
+    <string name="conta_ajustes_conectado">Conectado com a conta da Área de Membros</string>
+    <string name="conta_ajustes_sair">Sair da conta</string>
+    <string name="conta_ajustes_sair_confirmar">Sair da sua conta neste aparelho? Para jogar de novo, será preciso entrar.</string>
+    <string name="conta_ajustes_sair_sim">Sair</string>
 </resources>

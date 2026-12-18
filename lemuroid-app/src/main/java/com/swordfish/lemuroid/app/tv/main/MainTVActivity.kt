@@ -17,6 +17,8 @@ import androidx.lifecycle.ViewModelProvider
 import com.swordfish.lemuroid.R
 import com.swordfish.lemuroid.app.mobile.feature.shortcuts.ShortcutsGenerator
 import com.swordfish.lemuroid.app.shared.GameInteractor
+import com.swordfish.lemuroid.app.shared.conta.ContaPortao
+import com.swordfish.lemuroid.app.shared.conta.ContaValidacao
 import com.swordfish.lemuroid.app.shared.game.BaseGameActivity
 import com.swordfish.lemuroid.app.shared.game.CoreCrashFallback
 import com.swordfish.lemuroid.app.shared.game.GameLauncher
@@ -42,11 +44,15 @@ import com.swordfish.lemuroid.lib.injection.PerFragment
 import com.swordfish.lemuroid.lib.library.db.RetrogradeDatabase
 import dagger.Provides
 import dagger.android.ContributesAndroidInjector
+import okhttp3.OkHttpClient
 import javax.inject.Inject
 
 class MainTVActivity : BaseTVActivity(), BusyActivity {
     @Inject
     lateinit var gameLaunchTaskHandler: GameLaunchTaskHandler
+
+    @Inject
+    lateinit var okHttpClient: OkHttpClient
 
     var mainViewModel: MainTVViewModel? = null
 
@@ -57,6 +63,13 @@ class MainTVActivity : BaseTVActivity(), BusyActivity {
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
         super.onCreate(savedInstanceState)
+
+        if (ContaPortao.precisaEntrar(this)) {
+            ContaPortao.abrirEntrada(this, ContaPortao.Destino.TV)
+            return
+        }
+        ContaValidacao.acompanhar(this, ContaPortao.Destino.TV, okHttpClient)
+
         setContentView(R.layout.activity_tv_main)
 
         val factory = MainTVViewModel.Factory(applicationContext)

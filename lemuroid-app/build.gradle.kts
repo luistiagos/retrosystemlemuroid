@@ -66,6 +66,18 @@ val catalogManifestAssetName = if (catalogManifestOverride == null) {
 }
 val catalogApplicationIdSuffix = normalizeApplicationIdSuffix(readGradleProperty("catalogApplicationIdSuffix"))
 
+// Login com a conta da Area de Membros (docs/features/aberto/2026-12-17-login-conta-area-de-membros).
+// Desligado por padrao: so o canal publicado com -PcontaObrigatoria=true pede a conta (decisao D1).
+// Valor diferente de true/false derruba o build, para um erro de digitacao nao publicar canal sem portao.
+val contaObrigatoria =
+    when (val valor = readGradleProperty("contaObrigatoria")?.lowercase()) {
+        null, "false" -> false
+        "true" -> true
+        else -> throw GradleException("-PcontaObrigatoria deve ser true ou false, veio \"$valor\"")
+    }
+// -PcontaApiUrl=http://10.0.2.2:<porta> aponta o build de teste para uma loja falsa local.
+val contaApiUrl = (readGradleProperty("contaApiUrl") ?: "https://digitalstoregames.pythonanywhere.com").trimEnd('/')
+
 android {
     defaultConfig {
         versionCode = 279
@@ -76,6 +88,10 @@ android {
         buildConfigField("String", "CATALOG_MANIFEST_ASSET", "\"${escapeBuildConfigValue(catalogManifestAssetName)}\"")
         buildConfigField("String", "APP_UPDATE_CHANNEL", "\"${escapeBuildConfigValue(appUpdateChannel)}\"")
         buildConfigField("String", "APP_UPDATE_ENDPOINT", "\"${escapeBuildConfigValue(appUpdateEndpoint)}\"")
+
+        buildConfigField("boolean", "CONTA_OBRIGATORIA", contaObrigatoria.toString())
+        buildConfigField("String", "CONTA_API_URL", "\"${escapeBuildConfigValue(contaApiUrl)}\"")
+        buildConfigField("String", "CONTA_APP_ID", "\"rgs-android\"")
 
         val archiveEmail = readLocalProperty("archive.email")
         val archivePassword = readLocalProperty("archive.password")
@@ -333,6 +349,7 @@ dependencies {
     implementation(deps.libs.conscrypt)
     implementation("org.apache.commons:commons-compress:1.26.1")
     implementation("org.tukaani:xz:1.9")
+    implementation(deps.libs.qrcodegen)
     implementation(deps.libs.okio)
     implementation(deps.libs.retrofit)
     implementation(deps.libs.flowPreferences)
@@ -370,6 +387,10 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:${deps.versions.lifecycle}")
 
     testImplementation("junit:junit:4.13.2")
+    // Só teste: o org.json do android.jar é stub no JVM, e a ContaApi é provada contra um MockWebServer.
+    testImplementation("org.json:json:20231013")
+    testImplementation("com.squareup.okhttp3:mockwebserver:${deps.versions.okHttp}")
+    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.6.4")
 
     kapt(deps.libs.dagger.android.processor)
     kapt(deps.libs.dagger.compiler)

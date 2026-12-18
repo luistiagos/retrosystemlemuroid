@@ -95,6 +95,9 @@ import com.swordfish.lemuroid.app.mobile.feature.systems.MetaSystemsViewModel
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.AppTheme
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.LocalDimens
 import com.swordfish.lemuroid.app.shared.GameInteractor
+import com.swordfish.lemuroid.app.shared.conta.ContaPortao
+import com.swordfish.lemuroid.app.shared.conta.ContaSaida
+import com.swordfish.lemuroid.app.shared.conta.ContaValidacao
 import com.swordfish.lemuroid.app.shared.game.BaseGameActivity
 import com.swordfish.lemuroid.app.shared.game.CoreCrashFallback
 import com.swordfish.lemuroid.app.shared.game.GameLauncher
@@ -133,6 +136,7 @@ import de.charlex.compose.material3.HtmlText
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import okhttp3.OkHttpClient
 import timber.log.Timber
 import java.io.File
 import javax.inject.Inject
@@ -183,6 +187,9 @@ class MainActivity : RetrogradeComponentActivity(), BusyActivity {
     @Inject
     lateinit var directoriesManager: DirectoriesManager
 
+    @Inject
+    lateinit var okHttpClient: OkHttpClient
+
     private val reviewManager = ReviewManager()
 
     private val mainViewModel: MainViewModel by viewModels {
@@ -204,6 +211,12 @@ class MainActivity : RetrogradeComponentActivity(), BusyActivity {
             SystemBarStyle.dark(Color.TRANSPARENT),
         )
         super.onCreate(savedInstanceState)
+
+        if (ContaPortao.precisaEntrar(this)) {
+            ContaPortao.abrirEntrada(this, ContaPortao.Destino.MOBILE)
+            return
+        }
+        ContaValidacao.acompanhar(this, ContaPortao.Destino.MOBILE, okHttpClient)
 
         setContent {
             val navController = rememberNavController()
@@ -681,6 +694,10 @@ class MainActivity : RetrogradeComponentActivity(), BusyActivity {
                                     ),
                                 navController = navController,
                                 onCheckUpdate = { updateViewModel.checkManually() },
+                                contaEmail = remember { ContaPortao.emailNosAjustes(this@MainActivity) },
+                                onSairDaConta = {
+                                    ContaSaida.executar(this@MainActivity, ContaPortao.Destino.MOBILE, okHttpClient)
+                                },
                             )
                         }
                         composable(MainRoute.SETTINGS_ADVANCED) {

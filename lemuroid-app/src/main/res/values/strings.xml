@@ -524,4 +524,46 @@
     <string name="settings_no_folder_picker">This device has no app to pick a folder, so this operation is not available here.</string>
     <string name="settings_no_all_files_screen">This device does not have the screen used to grant access to all files.</string>
 
+    <!-- Login com a conta da Área de Membros (ContaActivity) -->
+    <string name="conta_titulo">Sign in with your account</string>
+    <string name="conta_subtitulo">Use the same account as the Members Area. You only need to sign in once on this device.</string>
+    <string name="conta_email">Email</string>
+    <string name="conta_senha">Password</string>
+    <string name="conta_entrar">Sign in</string>
+    <string name="conta_entrando">Signing in…</string>
+    <string name="conta_esqueci">Forgot my password</string>
+    <string name="conta_usar_qr">Sign in with your phone, no typing</string>
+    <string name="conta_voltar">Back to email and password</string>
+    <string name="conta_recuperar_titulo">Recover password</string>
+    <string name="conta_recuperar_texto">Enter the email of your account. We will send you a link to create a new password.</string>
+    <string name="conta_recuperar_enviar">Send link</string>
+    <string name="conta_recuperar_enviando">Sending…</string>
+    <string name="conta_qr_titulo">Sign in with your phone</string>
+    <string name="conta_qr_passo_1">1. Point your phone camera at the code.</string>
+    <string name="conta_qr_passo_2">2. Or go to %1$s and enter the code:</string>
+    <string name="conta_qr_passo_3">3. Confirm on your phone. This screen signs in by itself.</string>
+    <string name="conta_qr_descricao">QR code to sign in with your phone</string>
+    <string name="conta_qr_carregando">Generating code…</string>
+    <string name="conta_qr_esperando">Waiting for confirmation on your phone…</string>
+    <string name="conta_qr_expirado">The code has expired.</string>
+    <string name="conta_qr_erro">Could not generate the code. Check the internet connection.</string>
+    <string name="conta_qr_novo">Generate new code</string>
+    <string name="conta_erro_preencher">Enter your email and password.</string>
+    <string name="conta_erro_preencher_email">Enter your email.</string>
+    <string name="conta_erro_senha">Invalid email or password.</string>
+    <string name="conta_erro_inativa">Inactive account. Please contact support.</string>
+    <string name="conta_erro_limite">Too many attempts. Wait a few minutes.</string>
+    <string name="conta_erro_rede">No internet connection.</string>
+    <string name="conta_erro_indisponivel">Server unavailable. Try again shortly.</string>
+    <string name="conta_revogado">This device was signed out of your account. Sign in again to continue.</string>
+    <string name="conta_primeiro_acesso">This is your first access. Create your password on the page we opened in the browser, then come back and sign in.</string>
+    <string name="conta_primeiro_acesso_sem_navegador">This is your first access. Create your password at the address below, or use \"Sign in with your phone\".</string>
+    <string name="conta_primeiro_acesso_so_endereco">This is your first access. Create your password at the address below.</string>
+    <string name="conta_esqueci_ok">If there is an account, we sent an email.</string>
+    <string name="conta_ajustes_categoria">Account</string>
+    <string name="conta_ajustes_email">Account: %1$s</string>
+    <string name="conta_ajustes_conectado">Signed in with your Members Area account</string>
+    <string name="conta_ajustes_sair">Sign out of account</string>
+    <string name="conta_ajustes_sair_confirmar">Sign out of your account on this device? To play again you will need to sign in.</string>
+    <string name="conta_ajustes_sair_sim">Sign out</string>
 </resources>

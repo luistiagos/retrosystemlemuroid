@@ -161,4 +161,17 @@
 
     </PreferenceCategory>
 
+    <PreferenceCategory
+        android:key="@string/pref_key_conta_categoria"
+        android:title="@string/conta_ajustes_categoria"
+        app:isPreferenceVisible="false"
+        app:iconSpaceReserved="false">
+
+        <Preference
+            android:key="@string/pref_key_conta_sair"
+            android:title="@string/conta_ajustes_sair"
+            app:iconSpaceReserved="false"/>
+
+    </PreferenceCategory>
+
 </PreferenceScreen>

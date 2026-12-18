@@ -59,6 +59,8 @@ fun SettingsScreen(
     viewModel: SettingsViewModel,
     navController: NavController,
     onCheckUpdate: () -> Unit = {},
+    contaEmail: String? = null,
+    onSairDaConta: () -> Unit = {},
 ) {
     val state =
         viewModel.uiState
@@ -105,6 +107,58 @@ fun SettingsScreen(
             isSaveSyncSupported = state.isSaveSyncSupported,
             navController = navController,
             onCheckUpdate = onCheckUpdate,
+        )
+        if (contaEmail != null) {
+            ContaSettings(email = contaEmail, onSair = onSairDaConta)
+        }
+    }
+}
+
+/** Conta da Área de Membros (EA-12/13); só no canal com `contaObrigatoria`. */
+@Composable
+private fun ContaSettings(
+    email: String,
+    onSair: () -> Unit,
+) {
+    var confirmVisible by remember { mutableStateOf(false) }
+
+    LemuroidCardSettingsGroup(
+        title = { Text(text = stringResource(id = R.string.conta_ajustes_categoria)) },
+    ) {
+        LemuroidSettingsMenuLink(
+            title = { Text(text = stringResource(id = R.string.conta_ajustes_sair)) },
+            subtitle = {
+                Text(
+                    text =
+                        if (email.isNotEmpty()) {
+                            stringResource(id = R.string.conta_ajustes_email, email)
+                        } else {
+                            stringResource(id = R.string.conta_ajustes_conectado)
+                        },
+                )
+            },
+            onClick = { confirmVisible = true },
+        )
+    }
+
+    if (confirmVisible) {
+        AlertDialog(
+            onDismissRequest = { confirmVisible = false },
+            title = { Text(stringResource(R.string.conta_ajustes_sair)) },
+            text = { Text(stringResource(R.string.conta_ajustes_sair_confirmar)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmVisible = false
+                    onSair()
+                }) {
+                    Text(stringResource(R.string.conta_ajustes_sair_sim))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmVisible = false }) {
+                    Text(stringResource(R.string.cancel))
+                }
+            },
         )
     }
 }

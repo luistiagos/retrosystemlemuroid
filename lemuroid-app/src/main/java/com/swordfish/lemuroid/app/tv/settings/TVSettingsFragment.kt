@@ -11,6 +11,8 @@ import androidx.lifecycle.lifecycleScope
 import androidx.preference.Preference
 import androidx.preference.PreferenceScreen
 import com.swordfish.lemuroid.R
+import com.swordfish.lemuroid.app.shared.conta.ContaPortao
+import com.swordfish.lemuroid.app.shared.conta.ContaSaida
 import com.swordfish.lemuroid.app.shared.input.InputDeviceManager
 import com.swordfish.lemuroid.app.shared.library.LibraryIndexScheduler
 import com.swordfish.lemuroid.app.shared.library.PendingOperationsMonitor
@@ -32,6 +34,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import okhttp3.OkHttpClient
 import javax.inject.Inject
 
 class TVSettingsFragment : LeanbackPreferenceFragmentCompat() {
@@ -52,6 +55,9 @@ class TVSettingsFragment : LeanbackPreferenceFragmentCompat() {
 
     @Inject
     lateinit var saveSyncManager: SaveSyncManager
+
+    @Inject
+    lateinit var okHttpClient: OkHttpClient
 
     lateinit var saveSyncPreferences: SaveSyncPreferences
 
@@ -131,6 +137,7 @@ class TVSettingsFragment : LeanbackPreferenceFragmentCompat() {
         super.onResume()
         refreshSaveSyncScreen()
         refreshResetCatalogSummary()
+        refreshContaPreference()
     }
 
     private fun getGamePadPreferenceScreen(): PreferenceScreen? {
@@ -200,6 +207,7 @@ class TVSettingsFragment : LeanbackPreferenceFragmentCompat() {
                 }
             getString(R.string.pref_key_reset_settings) -> handleResetSettings()
             getString(R.string.pref_key_reset_catalog) -> handleResetCatalog()
+            getString(R.string.pref_key_conta_sair) -> handleSairDaConta()
             getString(R.string.pref_key_check_update) -> TVAppUpdateDialog(requireActivity()).checkManually()
         }
         return super.onPreferenceTreeClick(preference)
@@ -214,6 +222,34 @@ class TVSettingsFragment : LeanbackPreferenceFragmentCompat() {
         } else {
             getString(R.string.settings_description_reset_catalog)
         }
+    }
+
+    /** "Conta: fu***@exemplo.com" + "Sair da conta" (EA-12); some no canal sem conta. */
+    private fun refreshContaPreference() {
+        val email = ContaPortao.emailNosAjustes(requireContext())
+        findPreference<Preference>(getString(R.string.pref_key_conta_categoria))?.isVisible = email != null
+        val preference = findPreference<Preference>(getString(R.string.pref_key_conta_sair)) ?: return
+        preference.summary =
+            when {
+                email == null -> null
+                email.isNotEmpty() -> getString(R.string.conta_ajustes_email, email)
+                else -> getString(R.string.conta_ajustes_conectado)
+            }
+    }
+
+    private fun handleSairDaConta() {
+        val hostActivity = activity ?: return
+        if (hostActivity.isFinishing || hostActivity.isDestroyed) return
+        AlertDialog.Builder(hostActivity, R.style.LemuroidTVDialog)
+            .setTitle(R.string.conta_ajustes_sair)
+            .setMessage(R.string.conta_ajustes_sair_confirmar)
+            .setPositiveButton(R.string.conta_ajustes_sair_sim) { _, _ ->
+                if (!hostActivity.isFinishing) {
+                    ContaSaida.executar(hostActivity, ContaPortao.Destino.TV, okHttpClient)
+                }
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
     }
 
     private fun handleResetCatalog() {

@@ -67,6 +67,13 @@
             </intent-filter>
         </activity>
 
+        <!-- Login com a conta da Area de Membros: so o ContaPortao abre. -->
+        <activity
+            android:name="com.swordfish.lemuroid.app.shared.conta.ContaActivity"
+            android:exported="false"
+            android:theme="@style/LemuroidMaterialTheme"
+            android:windowSoftInputMode="adjustResize" />
+
         <activity
             android:name="com.swordfish.lemuroid.app.shared.game.ExternalGameLauncherActivity"
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|mnc|colorMode|density|fontScale|fontWeightAdjustment|keyboard|layoutDirection|locale|mcc|navigation|smallestScreenSize|touchscreen|uiMode|grammaticalGender"
