@@ -182,7 +182,10 @@ class ManifestQuickLoader(
         //   v50  arcade: o arcadeitalia trocou o formato das URLs de imagem (o antigo devolve HTML); 15.943
         //          capas passam a /media/mame/machines/<rom>/title.
         //   v51  pcfx (+74) e dos (+11.966) adicionados ao catalog_manifest.txt a partir do romsrepository.
-        private const val MANIFEST_SCHEMA_VERSION = 51
+        //   v52  capas (3º campo) geradas do banco do romsrepository (D1: cover2d, senão image, senão thumbnail),
+        //          só nas linhas com ROM e INFO no banco: 18.973 ganham capa, 36.389 trocam, 833 esvaziam
+        //          (romsrepository docs/backlog/2026-12-12-estrategia-metadados-e-capas.md §14.58-§14.61).
+        private const val MANIFEST_SCHEMA_VERSION = 52
 
         // Arcade sub-systems split out of the generic `fbneo` system by the v24 reclassification.
         private val ARCADE_SUBSYSTEMS = setOf(

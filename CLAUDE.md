@@ -196,6 +196,8 @@ Constante em `ManifestQuickLoader` para controle de versão do **esquema/conteú
 | 48 | GameCube: +24 ROM hacks do Archive.org |
 | 49 | FBNeo/Neo Geo: The King of Fighters 2002 Magic Plus II, publicado na 1.17.39/1.17.40 sem bump |
 | 50 | Arcade: o arcadeitalia trocou o formato das URLs de imagem e o antigo passou a devolver HTML com 200 (15.943 jogos sem capa). Formato atual: `https://adb.arcadeitalia.net/media/mame/machines/<rom>/title` |
+| 51 | PC-FX (+74) e DOS (+11.966) adicionados a partir do romsrepository |
+| 52 | Capas (3º campo) geradas do banco do romsrepository (`tools/metadados/gerar_manifesto.py`, D1 = `cover2d_url`, senão `image_url`, senão `thumbnail_url`), só nas linhas com ROM e INFO no banco: 18.973 ganham capa, 36.389 trocam, 833 esvaziam. Esvaziar só chega a instalação nova (fora o arcadeitalia; ver `GameDao.updateManifestFieldsWithTitle`) |
 
 ### Backfill de capas (`super_scrapper`)
 
