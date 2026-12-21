@@ -175,9 +175,6 @@
     <file name="src/main/java/com/swordfish/lemuroid/app/mobile/feature/shortcuts/ShortcutsGenerator.kt">
         <error line="77" column="31" source="standard:multiline-expression-wrapping" />
     </file>
-    <file name="src/main/java/com/swordfish/lemuroid/app/mobile/shared/compose/ui/LemuroidSmallGameImage.kt">
-        <error line="33" column="24" source="standard:multiline-expression-wrapping" />
-    </file>
     <file name="src/main/java/com/swordfish/lemuroid/app/mobile/shared/compose/ui/effects/BounceClickModifier.kt">
         <error line="42" column="29" source="standard:multiline-expression-wrapping" />
         <error line="44" column="33" source="standard:trailing-comma-on-call-site" />

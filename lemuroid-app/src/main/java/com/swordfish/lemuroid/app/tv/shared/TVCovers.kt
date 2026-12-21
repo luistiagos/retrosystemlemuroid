@@ -20,6 +20,7 @@ import androidx.compose.ui.graphics.toArgb
 import coil.dispose
 import coil.imageLoader
 import coil.load
+import com.swordfish.lemuroid.app.mobile.shared.compose.ui.CoverAspect
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.SystemArtCache
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.SystemPalette
 import com.swordfish.lemuroid.lib.library.GameSystem
@@ -36,7 +37,9 @@ import kotlin.math.min
 object TVCovers {
     /**
      * Loads the cover of [game] into [imageView]. Without a URL, or when the download fails, shows the
-     * generated cover (dark tone of the system colour + console art); while loading, the dark tone.
+     * generated cover (dark tone of the system colour + console art); while loading, the dark tone. A cover wider
+     * than tall is drawn whole over the dark tone instead of cropped ([CoverAspect]); the callers' cards and the
+     * download dialog are all `CENTER_CROP`, which is restored here on every bind (recycled views).
      */
     fun loadCover(
         game: Game,
@@ -46,6 +49,9 @@ object TVCovers {
         // created without a drawable; Coil sets the drawable straight on the ImageView.
         imageView.visibility = View.VISIBLE
         imageView.alpha = 1f
+        // Before load(): Coil takes the decode scale from the ImageView, so a recycled FIT_CENTER would decode smaller.
+        imageView.scaleType = ImageView.ScaleType.CENTER_CROP
+        imageView.background = null
 
         val context = imageView.context
         if (game.coverFrontUrl.isNullOrBlank()) {
@@ -56,7 +62,16 @@ object TVCovers {
 
         imageView.load(game.coverFrontUrl, context.imageLoader) {
             placeholder(ColorDrawable(darkTone(game)))
-            listener(onError = { _, _ -> imageView.setImageDrawable(generatedCover(context, game)) })
+            listener(
+                onError = { _, _ -> imageView.setImageDrawable(generatedCover(context, game)) },
+                onSuccess = { _, result ->
+                    val drawable = result.drawable
+                    if (CoverAspect.isWide(drawable.intrinsicWidth.toFloat(), drawable.intrinsicHeight.toFloat())) {
+                        imageView.scaleType = ImageView.ScaleType.FIT_CENTER
+                        imageView.setBackgroundColor(darkTone(game))
+                    }
+                },
+            )
         }
     }
 
