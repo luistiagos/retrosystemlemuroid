@@ -75,3 +75,28 @@ ficam no fim da classe, para o teste também rodar contra o `.so` antigo (contro
 git -C ../LibretroDroid-patched apply "$PWD/libs/libretrodroid-patches/fpssync-vsync-real.patch"
 ./tests/native/test-fpssync-vsync.ps1 -Serial <aparelho arm64>      # ou -Abi x86_64 no AVD
 ```
+
+# Troca de ritmo no meio do jogo (`fpssync-troca-de-ritmo.patch`)
+
+Correção de 2026-12-29 para `2026-12-29-dos-congela-quando-o-jogo-troca-o-modo-de-video` (em `docs/bugs/`; a pasta muda
+com o estado). Aplicar depois de `fpssync-vsync-real.patch`. Quando o núcleo muda o ritmo
+(`RETRO_ENVIRONMENT_SET_SYSTEM_AV_INFO`), `LibretroDroid::step` troca o `FPSSync` entre `advanceFrames()` e `wait()`. O
+novo nasce sem quadro agendado (`lastFrame == MIN_TIME`), e esperar até essa hora estourava a conta e virava uma espera
+de 292 anos. Agora `wait()` volta na hora; o quadro seguinte já sai no ritmo novo.
+
+Só os quatro `jni/*/liblibretrodroid.so` do AAR foram trocados. Não precisa do Gradle: com o checkout já configurado, o
+`ninja` recompila só `fpssync.cpp`, e o `llvm-strip` dá o mesmo arquivo que o Gradle empacota (conferido com o `.so`
+anterior, byte a byte):
+
+```powershell
+$ld = '../LibretroDroid-patched/libretrodroid'; $sdk = 'D:/DevCaches/Android/Sdk'
+git -C ../LibretroDroid-patched apply "$PWD/libs/libretrodroid-patches/fpssync-troca-de-ritmo.patch"
+foreach ($abi in 'arm64-v8a','armeabi-v7a','x86','x86_64') {
+  & "$sdk/cmake/3.22.1/bin/ninja.exe" -C "$ld/.cxx/RelWithDebInfo/2o3g5l56/$abi"
+  & "$sdk/ndk/29.0.14206865/toolchains/llvm/prebuilt/windows-x86_64/bin/llvm-strip.exe" --strip-unneeded -o "<saida>/$abi.so" `
+    "$ld/build/intermediates/cxx/RelWithDebInfo/2o3g5l56/obj/$abi/liblibretrodroid.so"
+}
+```
+
+O mesmo `tests/native/test-fpssync-vsync.ps1` cobre a troca. Contra o AAR anterior, quatro casos falham com
+`wait() did not return`. Ele mede cadência: rodar com a máquina folgada, senão até os casos antigos falham.

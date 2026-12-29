@@ -4,11 +4,17 @@
 // measures how many emulated frames per second it asks for. The game is created on a 60 Hz panel
 // (vsync mode); the panel then refreshes at 60, 90 or 120 Hz. Emulation must stay at the content
 // rate in all of them.
+//
+// Also covers 2026-12-29-dos-congela-quando-o-jogo-troca-o-modo-de-video: when the core changes its
+// AV timing, step() replaces the FPSSync between advanceFrames() and wait(). That wait() must return
+// and the game must keep running at the new rate.
 
 #include <algorithm>
 #include <chrono>
 #include <cmath>
 #include <cstdio>
+#include <future>
+#include <memory>
 #include <thread>
 
 #include "fpssync.h"
@@ -25,8 +31,7 @@ struct Result {
 
 // stallEvery > 0 inserts a 100 ms stall every stallEvery vsyncs, followed by 3 back-to-back calls:
 // what BufferQueue does after a slow frame. That must not be mistaken for a faster panel.
-static Result simulate(double panelHz, double seconds, int stallEvery = 0) {
-    libretrodroid::FPSSync sync(CONTENT_FPS, SCREEN_FPS_AT_CREATE);
+static Result run(libretrodroid::FPSSync& sync, double panelHz, double seconds, int stallEvery = 0) {
     auto period = std::chrono::duration_cast<Clock::duration>(std::chrono::duration<double>(1.0 / panelHz));
 
     auto begin = Clock::now();
@@ -69,6 +74,11 @@ static Result simulate(double panelHz, double seconds, int stallEvery = 0) {
     return { frames / measuredSeconds, sync.getTimeStretchFactor() };
 }
 
+static Result simulate(double panelHz, double seconds, int stallEvery = 0) {
+    libretrodroid::FPSSync sync(CONTENT_FPS, SCREEN_FPS_AT_CREATE);
+    return run(sync, panelHz, seconds, stallEvery);
+}
+
 static int failures = 0;
 
 static void check(const char* name, bool ok, const Result& r) {
@@ -78,6 +88,32 @@ static void check(const char* name, bool ok, const Result& r) {
 
 static bool nearContent(double fps, double tolerance) {
     return std::abs(fps - CONTENT_FPS) / CONTENT_FPS <= tolerance;
+}
+
+// The step() in which the core changes its AV timing, then two seconds of game at the new rate.
+static void checkTimingChange(const char* name, double fromFps, double toFps, double panelHz) {
+    auto sync = std::make_shared<libretrodroid::FPSSync>(fromFps, panelHz);
+    for (int i = 0; i < 10; i++) {
+        sync->advanceFrames();
+        sync->wait();
+    }
+
+    sync->advanceFrames();
+    sync = std::make_shared<libretrodroid::FPSSync>(toFps, panelHz); // updateSystemAVTiming()
+    sync->reset();
+
+    // In its own thread: without the fix this wait() sleeps for 292 years.
+    auto done = std::make_shared<std::promise<void>>();
+    auto returned = done->get_future();
+    std::thread([sync, done] { sync->wait(); done->set_value(); }).detach();
+    if (returned.wait_for(std::chrono::seconds(1)) != std::future_status::ready) {
+        std::printf("FAIL %-40s wait() did not return\n", name);
+        failures++;
+        return;
+    }
+
+    Result r = run(*sync, panelHz, 3.0);
+    check(name, std::abs(r.emulatedFps - toFps) / toFps <= 0.03, r);
 }
 
 int main() {
@@ -96,6 +132,15 @@ int main() {
 
     Result r120 = simulate(120.0, 4.0);
     check("120 Hz panel runs at content rate", nearContent(r120.emulatedFps, 0.03), r120);
+
+    // DOS changing video mode (values logged by DOSBox Pure), always paced by the clock.
+    checkTimingChange("DOS mode change on 60 Hz panel", 70.086594, 70.086304, 60.0);
+    checkTimingChange("DOS mode change on 90 Hz panel", 70.086594, 70.086304, 90.0);
+    checkTimingChange("DOS mode change on 120 Hz panel", 70.086594, 70.086304, 120.0);
+
+    // PAL/NTSC switch: leaves the vsync mode, and the way back.
+    checkTimingChange("NTSC to PAL on 60 Hz panel", 59.94, 50.0, 60.0);
+    checkTimingChange("PAL to NTSC on 60 Hz panel", 50.0, 59.94, 60.0);
 
     std::printf("%s\n", failures == 0 ? "ALL PASSED" : "FAILED");
     return failures == 0 ? 0 : 1;

@@ -1,0 +1,15 @@
+diff --git a/libretrodroid/src/main/cpp/fpssync.cpp b/libretrodroid/src/main/cpp/fpssync.cpp
+--- a/libretrodroid/src/main/cpp/fpssync.cpp
++++ b/libretrodroid/src/main/cpp/fpssync.cpp
+@@ -85,6 +85,11 @@
+ 
+ void FPSSync::wait() {
+     if (useVSync) return;
++
++    // No frame scheduled yet. It happens when the core changes its AV timing: step() replaces this
++    // object between advanceFrames() and wait(). Sleeping until MIN_TIME overflows and never returns.
++    if (lastFrame == MIN_TIME) return;
++
+     std::this_thread::sleep_until(lastFrame);
+ }
+ 
