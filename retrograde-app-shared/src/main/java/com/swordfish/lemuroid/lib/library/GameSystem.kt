@@ -3560,6 +3560,13 @@ data class GameSystem(
                                     0 to arrayListOf(ControllerConfigs.ATARI_ST),
                                     1 to arrayListOf(ControllerConfigs.ATARI_ST),
                                 ),
+                            // The core's fast floppy (on by default) makes some disks fail to boot depending on
+                            // the random drive position: Rick Dangerous dropped to the ST desktop in 10 of 60
+                            // boots with it and in 0 of 60 without it. The price is a longer loading time.
+                            defaultSettings =
+                                listOf(
+                                    CoreVariable("hatari_fastfdc", "false"),
+                                ),
                             statesSupported = true,
                             skipDuplicateFrames = false,
                         ),

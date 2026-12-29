@@ -32,6 +32,14 @@ class AtariStBiosTest {
         assertEquals("tos.img", tos.externalName)
     }
 
+    /** With the core's fast floppy some disks fail to boot at random (Rick Dangerous: 10 of 60 boots). */
+    @Test
+    fun fastFloppyIsOff() {
+        val defaults = GameSystem.findById(SystemID.ATARI_ST.dbname).systemCoreConfigs.single().defaultSettings
+
+        assertEquals(listOf("false"), defaults.filter { it.key == "hatari_fastfdc" }.map { it.value })
+    }
+
     /** Without the entry, the download is not verified and a truncated file would stay in place. */
     @Test
     fun everyRequiredBiosHasAnEntryToVerifyTheDownload() {
