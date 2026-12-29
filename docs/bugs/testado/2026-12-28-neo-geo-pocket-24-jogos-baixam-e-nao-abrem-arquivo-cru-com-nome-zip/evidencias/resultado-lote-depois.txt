@@ -1,0 +1,34 @@
+Lote de 30 aberturas, AVD lemu_api25_2gb, 1.17.55-DEBUG com a correcao, 2026-12-29. Resultado pelo log; a imagem esta em 05-depois-lote-de-30.png.
+Channel F: o log registrou erro na 1a tentativa (faltava a BIOS); o app baixou a BIOS e o jogo abriu (quadro 00).
+Pocket Tennis (ngp): o quadro do lote saiu preto; o da folha e da reabertura, que mostra o jogo.
+
+channelf/Alien Invasion (USA).zip | ERRO 12-29 03:17:49.683 E/GameLoader$load( 5979): Error while preparing game
+cps1/1941.zip | ABRIU
+dos/'Nam 1965-1975 (En)(De)(Fr)(It) (1991)(Domark Software Ltd.) [Strategy].zip | ERRO ( 6451): java.util.zip.ZipException: invalid CEN header (bad compression method)
+ngc/Bakumatsu Rouman Tokubetsu Hen - Gekka no Kenshi - Tsuki ni Saku Hana, Chiri Yuku Hana (JP).ngc | ABRIU
+ngc/Bust-A-Move Pocket (USA).zip | ABRIU
+ngc/Crush Roller (World) (En,Ja).zip | ABRIU
+ngc/King of Fighters R-2 - Pocket Fighting Series (World) (En,Ja).zip | ABRIU
+ngc/Last Blade, The - Beyond the Destiny (Europe).zip | ABRIU
+ngc/Magical Drop Pocket (USA, Europe).zip | ABRIU
+ngc/Metal Slug - 1st Mission (World) (En,Ja).zip | ABRIU
+ngc/Neo Turf Masters (World) (En,Ja).zip | ABRIU
+ngc/Pocket Tennis Color - Pocket Sports Series (World) (En,Ja).zip | ABRIU
+ngc/Rockman - Battle & Fighters (Japan).zip | ABRIU
+ngc/SNK Gals' Fighters (USA, Europe).zip | ABRIU
+ngc/SNK vs. Capcom - Card Fighters' Clash - Capcom Version (USA, Europe).zip | ABRIU
+ngc/Sonic The Hedgehog - Pocket Adventure (World).zip | ABRIU
+ngp/Baseball Stars - Pocket Sports Series (Japan, Europe) (En,Ja).ngp | ABRIU
+ngp/Bust-A-Move Pocket (USA).zip | ABRIU
+ngp/Crush Roller (World) (En,Ja).zip | ABRIU
+ngp/King of Fighters R-2 - Pocket Fighting Series (World) (En,Ja).zip | ABRIU
+ngp/Last Blade, The - Beyond the Destiny (Europe).zip | ABRIU
+ngp/Magical Drop Pocket (USA, Europe).zip | ABRIU
+ngp/Metal Slug - 1st Mission (World) (En,Ja).zip | ABRIU
+ngp/Neo Turf Masters (World) (En,Ja).zip | ABRIU
+ngp/Pocket Tennis Color - Pocket Sports Series (World) (En,Ja).zip | ABRIU
+ngp/Rockman - Battle & Fighters (Japan).zip | ABRIU
+ngp/SNK Gals' Fighters (USA, Europe).zip | ABRIU
+ngp/SNK vs. Capcom - Card Fighters' Clash - Capcom Version (USA, Europe).zip | ABRIU
+ngp/Sonic The Hedgehog - Pocket Adventure (World).zip | ABRIU
+snes/7th Saga.zip | ABRIU

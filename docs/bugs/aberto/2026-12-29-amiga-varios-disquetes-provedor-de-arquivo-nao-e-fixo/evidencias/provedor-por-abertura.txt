@@ -1,0 +1,33 @@
+rodada | rom | resultado | arquivo gravado no cache (a pasta diz qual provedor atendeu)
+
+== emulator-5580
+1 | ngp cru | carregou | all-files-storage-games/ngp/Magical Drop Pocket (USA, Europe).ngp
+1 | snes zip | carregou | local-storage-games/snes/7th Saga.smc
+2 | ngp cru | carregou | all-files-storage-games/ngp/Magical Drop Pocket (USA, Europe).ngp
+2 | snes zip | carregou | local-storage-games/snes/7th Saga.smc
+3 | ngp cru | carregou | all-files-storage-games/ngp/Magical Drop Pocket (USA, Europe).ngp
+3 | snes zip | carregou | local-storage-games/snes/7th Saga.smc
+4 | ngp cru | carregou | all-files-storage-games/ngp/Magical Drop Pocket (USA, Europe).ngp
+4 | snes zip | sem log | 
+5 | ngp cru | carregou | all-files-storage-games/ngp/Magical Drop Pocket (USA, Europe).ngp
+5 | snes zip | carregou | local-storage-games/snes/7th Saga.smc
+6 | ngp cru | carregou | all-files-storage-games/ngp/Magical Drop Pocket (USA, Europe).ngp
+6 | snes zip | carregou | local-storage-games/snes/7th Saga.smc
+7 | ngp cru | carregou | all-files-storage-games/ngp/Magical Drop Pocket (USA, Europe).ngp
+7 | snes zip | carregou | local-storage-games/snes/7th Saga.smc
+8 | ngp cru | carregou | all-files-storage-games/ngp/Magical Drop Pocket (USA, Europe).ngp
+8 | snes zip | carregou | local-storage-games/snes/7th Saga.smc
+
+== emulator-5582
+1 | ngp cru | carregou | local-storage-games/ngp/Magical Drop Pocket (USA, Europe).ngp
+2 | ngp cru | carregou | local-storage-games/ngp/Magical Drop Pocket (USA, Europe).ngp
+3 | ngp cru | carregou | local-storage-games/ngp/Magical Drop Pocket (USA, Europe).ngp
+4 | ngp cru | carregou | local-storage-games/ngp/Magical Drop Pocket (USA, Europe).ngp
+5 | ngp cru | carregou | local-storage-games/ngp/Magical Drop Pocket (USA, Europe).ngp
+6 | ngp cru | carregou | local-storage-games/ngp/Magical Drop Pocket (USA, Europe).ngp
+7 | ngp cru | carregou | local-storage-games/ngp/Magical Drop Pocket (USA, Europe).ngp
+8 | ngp cru | carregou | local-storage-games/ngp/Magical Drop Pocket (USA, Europe).ngp
+9 | ngp cru | carregou | local-storage-games/ngp/Magical Drop Pocket (USA, Europe).ngp
+10 | ngp cru | carregou | local-storage-games/ngp/Magical Drop Pocket (USA, Europe).ngp
+11 | ngp cru | carregou | local-storage-games/ngp/Magical Drop Pocket (USA, Europe).ngp
+12 | ngp cru | carregou | local-storage-games/ngp/Magical Drop Pocket (USA, Europe).ngp
