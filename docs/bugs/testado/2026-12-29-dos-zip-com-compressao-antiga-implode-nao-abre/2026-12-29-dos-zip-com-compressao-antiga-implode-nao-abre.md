@@ -1,5 +1,6 @@
 ---
 fecha_por: dono
+movido_por: correcao fora do pipeline - 2026-12-29 - "termine os bugs [...] faça as provas que faltam, mova para testado/ e dê push do commit aa5f89c"
 ---
 # [BUG] Jogo de DOS baixa e não abre quando o zip usa a compressão antiga "implode"
 
@@ -55,14 +56,23 @@ Aprovado pelo dono em 2026-12-29. Vai na mesma mudança de `2026-12-29-amiga-var
 
 ## Correção
 
-`GameCacheUtils.resolveLocalRom` entrega o zip inteiro quando o `ZipFile` o recusa, o núcleo lê zip e o índice está completo
-(`hasCompleteZipIndex`). `isRomFileActuallyCorrupted` usa a mesma checagem e não apaga mais esse zip.
+Commit `aa5f89c`. `GameCacheUtils.resolveLocalRom` entrega o zip inteiro quando o `ZipFile` o recusa, o núcleo lê zip e o índice está
+completo (`hasCompleteZipIndex`). `isRomFileActuallyCorrupted` usa a mesma checagem e não apaga mais esse zip.
 
-## Validação (parcial, 2026-12-29)
+## Validação (2026-12-29, AVD `lemu_api25_2gb`, Android 7.1 x86_64)
 
-Antes: `ZipException` e tela de erro. Depois: abre o menu do DOSBox Pure com `NAM.EXE` e `NAMEGA.BAT` (`evidencias/01`).
+- **Antes:** `ZipException` e tela de erro. **Depois:** menu do DOSBox Pure com `NAM.EXE` e `NAMEGA.BAT` (`evidencias/01`), e o zip
+  continua na pasta com 777.456 bytes.
+- **`NAM.EXE` pelo botão B:** o programa inicia, e o jogo congela ao trocar o modo de vídeo. Não vem do zip: o mesmo jogo regravado com
+  compressão comum (48 arquivos, CRC igual) congela com a tela idêntica pixel a pixel. É outro defeito, que atinge também zip comum:
+  `2026-12-29-dos-congela-quando-o-jogo-troca-o-modo-de-video`.
+- **Descompactação provada:** com a espera daquele defeito anulada na memória do processo de teste, o 'Nam, do zip original, chega à
+  abertura com a arte e a escolha de idioma (`evidencias/02`).
+- **Controle:** "Commander Keen 7" do catálogo (zip comum) abre o menu e roda o `KEEN7.BAT` como antes. O mesmo jogo regravado inteiro em
+  "implode" (21 arquivos, conferidos pelo 7-Zip) roda até a tela de título, também com a espera anulada (`evidencias/03`).
+- Suíte: 248 testes, 0 falhas, 1 pulado.
 
 ## Estado
 
-Código pronto. **Falta provar:** executar o `NAM.EXE` pelo menu (Enter por `adb` não respondeu; tentar o botão da tela), que é o que
-prova a descompactação; e um DOS comum de controle ("Commander Keen 7- The Keys of Krodacia"). Depois, mover para `testado/`.
+Corrigido e provado no emulador. Não publicado. **O cliente ainda não consegue jogar o 'Nam:** o zip abre e o jogo inicia, mas congela
+pelo outro defeito, que segue em aberto.
