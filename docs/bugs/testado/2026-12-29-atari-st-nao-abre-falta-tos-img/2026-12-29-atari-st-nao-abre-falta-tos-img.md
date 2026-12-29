@@ -95,7 +95,7 @@ de velocidade. O frontend permite repetir a abertura muitas vezes, com sementes 
 - **O TOS 1.02 da T1 serve.** O TOS 1.02 britânico, o 1.04 e a opção de partida rápida (`hatari_fastboot`) não melhoram a abertura.
 - **"Low memory allocated ERROR" é do EmuTOS.** O mesmo Kick Off 2, com a mesma memória, abre no TOS 1.02. No EmuTOS o erro continua com 2 MB.
 - **Terceiro defeito: o disquete rápido (`hatari_fastfdc`, ligado por padrão no núcleo) quebra a abertura por sorteio.** Rick Dangerous
-  terminou na área de trabalho do ST em 1 de 3 aberturas no aplicativo. No frontend, com o mesmo sorteio nos dois lados: 10 falhas em 60 com
+  terminou na área de trabalho do ST em 1 de 2 aberturas concluídas no aplicativo. No frontend, com o mesmo sorteio nos dois lados: 10 falhas em 60 com
   `hatari_fastfdc=true` e 0 em 60 com `false`; as 10 sementes ruins falharam de novo em 2 repetições e abriram com `false`. Bubble Bobble:
   1 em 20 contra 0 em 20.
 - **Medição descartada:** a primeira comparação (11 falhas em 45, e "as mesmas 11 sementes") não era pareada. O núcleo chama `srand` com a
