@@ -5,8 +5,6 @@ import android.net.Uri
 import android.os.Environment
 import androidx.core.net.toUri
 import androidx.leanback.preference.LeanbackPreferenceFragment
-import com.swordfish.lemuroid.common.kotlin.extractEntryToFile
-import com.swordfish.lemuroid.common.kotlin.isZipped
 import com.swordfish.lemuroid.lib.R
 import com.swordfish.lemuroid.lib.library.GameSystem
 import com.swordfish.lemuroid.lib.library.db.entity.DataFile
@@ -21,7 +19,6 @@ import timber.log.Timber
 import java.io.File
 import java.io.IOException
 import java.io.InputStream
-import java.util.zip.ZipInputStream
 
 class AllFilesStorageProvider(
     private val context: Context
@@ -99,34 +96,7 @@ class AllFilesStorageProvider(
     private fun getGameRom(game: Game): File {
         val gamePath = Uri.parse(game.fileUri).path
             ?: throw IOException("Cannot resolve path for game: ${game.fileUri}")
-        val originalFile = File(gamePath)
-        if (!originalFile.isZipped()) {
-            return originalFile
-        }
-
-        GameCacheUtils.getRawRomNamedAsZip(ALL_FILES_STORAGE_CACHE_SUBFOLDER, context, game, originalFile)
-            ?.let { return it }
-
-        val entryName = resolveZipEntryName(originalFile, game) ?: return originalFile
-        val cacheFile = GameCacheUtils.getCacheFileForGame(
-            ALL_FILES_STORAGE_CACHE_SUBFOLDER, context, game, fileName = File(entryName).name,
-        )
-        if (cacheFile.exists() && cacheFile.length() > 0L) {
-            return cacheFile
-        }
-
-        ZipInputStream(originalFile.inputStream()).use { stream ->
-            stream.extractEntryToFile(entryName, cacheFile)
-        }
-        return cacheFile
-    }
-
-    private fun resolveZipEntryName(originalFile: File, game: Game): String? {
-        if (originalFile.name != game.fileName) return game.fileName
-        val system = GameSystem.findByIdOrNull(game.systemId) ?: return null
-        val innerExts = GameCacheUtils.getInnerRomExtensions(system)
-        if (innerExts.isEmpty()) return null
-        return GameCacheUtils.findInnerRomEntry(originalFile, innerExts)
+        return GameCacheUtils.resolveLocalRom(context, game, File(gamePath))
     }
 
     override fun getGameRomFiles(
@@ -143,7 +113,6 @@ class AllFilesStorageProvider(
     }
 
     companion object {
-        const val ALL_FILES_STORAGE_CACHE_SUBFOLDER = "all-files-storage-games"
         /** Maximum directory depth to scan. Prevents runaway traversal on large storage devices. */
         private const val MAX_SCAN_DEPTH = 8
     }

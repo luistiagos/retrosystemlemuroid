@@ -1,12 +1,18 @@
 package com.swordfish.lemuroid.lib.storage.local
 
 import android.content.Context
+import com.swordfish.lemuroid.common.kotlin.extractEntryToFile
+import com.swordfish.lemuroid.common.kotlin.isZipped
 import com.swordfish.lemuroid.lib.library.GameSystem
 import com.swordfish.lemuroid.lib.library.SystemID
 import com.swordfish.lemuroid.lib.library.db.entity.DataFile
 import com.swordfish.lemuroid.lib.library.db.entity.Game
+import timber.log.Timber
 import java.io.File
+import java.io.RandomAccessFile
+import java.util.zip.ZipException
 import java.util.zip.ZipFile
+import java.util.zip.ZipInputStream
 
 object GameCacheUtils {
 
@@ -28,6 +34,88 @@ object GameCacheUtils {
 
     private val ZIP_ENTRY_SIGNATURE = byteArrayOf(0x50, 0x4B, 0x03, 0x04)
     private val EMPTY_ZIP_SIGNATURE = byteArrayOf(0x50, 0x4B, 0x05, 0x06)
+    private const val ZIP_END_RECORD_SIZE = 22
+    private const val ZIP_MAX_COMMENT_SIZE = 65_535
+
+    /** Cache of every ROM addressed by a `file` URI, whichever provider answers. */
+    const val LOCAL_ROMS_CACHE_SUBFOLDER = "local-storage-games"
+
+    /** Cache [AllFilesStorageProvider] used to keep for itself. Nothing is written there anymore. */
+    const val LEGACY_ALL_FILES_CACHE_SUBFOLDER = "all-files-storage-games"
+
+    /**
+     * The file to hand to the core for a game stored as [originalFile] on local storage.
+     *
+     * [LocalStorageProvider] and [AllFilesStorageProvider] both answer for the `file` scheme and
+     * which one wins is not fixed (Dagger builds the set as a HashSet), so both must come here:
+     * docs/bugs, 2026-12-29-amiga-varios-disquetes-provedor-de-arquivo-nao-e-fixo.
+     */
+    fun resolveLocalRom(
+        context: Context,
+        game: Game,
+        originalFile: File,
+    ): File {
+        if (!originalFile.isZipped()) return originalFile
+
+        getRawRomNamedAsZip(LOCAL_ROMS_CACHE_SUBFOLDER, context, game, originalFile)?.let { return it }
+
+        val system = GameSystem.findByIdOrNull(game.systemId)
+        return try {
+            extractLocalRom(context, game, system, originalFile) ?: originalFile
+        } catch (e: ZipException) {
+            // Android refuses the whole archive when an entry uses an old method such as implode.
+            // A core that reads zips by itself may still open it, as long as the file is whole.
+            val coreReadsZip = system != null && "zip" in system.supportedExtensions
+            if (!coreReadsZip || !hasCompleteZipIndex(originalFile)) throw e
+            Timber.w(e, "Archive unreadable by ZipFile, handing it to the core: ${originalFile.name}")
+            originalFile
+        }
+    }
+
+    /** Extracts what the core needs from a real zip, or returns null when the core takes the zip itself. */
+    private fun extractLocalRom(
+        context: Context,
+        game: Game,
+        system: GameSystem?,
+        originalFile: File,
+    ): File? {
+        if (system != null && "m3u" in system.supportedExtensions) {
+            extractMultiFloppyM3u(LOCAL_ROMS_CACHE_SUBFOLDER, context, game, originalFile)?.let { return it }
+        }
+
+        // The storage scanner may have already resolved the inner entry into Game.fileName. Catalog
+        // games keep the zip name: take the first entry the system can run (none for arcade).
+        val entryName =
+            when {
+                originalFile.name != game.fileName -> game.fileName
+                system == null -> null
+                else -> findInnerRomEntry(originalFile, getInnerRomExtensions(system))
+            } ?: return null
+
+        val cacheFile = getCacheFileForGame(LOCAL_ROMS_CACHE_SUBFOLDER, context, game, File(entryName).name)
+        if (cacheFile.length() == 0L && !adoptLegacyCacheFile(context, game, cacheFile)) {
+            ZipInputStream(originalFile.inputStream()).use { it.extractEntryToFile(entryName, cacheFile) }
+        }
+        return cacheFile
+    }
+
+    /**
+     * Moves a file left in the old [AllFilesStorageProvider] cache to [target], if there is one.
+     * Extracting it again would lose data: Amiga games may save on the floppy image itself.
+     */
+    private fun adoptLegacyCacheFile(
+        context: Context,
+        game: Game,
+        target: File,
+        expectedSize: Long? = null,
+    ): Boolean {
+        val legacyDir = File(context.cacheDir, buildPath(LEGACY_ALL_FILES_CACHE_SUBFOLDER, game.systemId))
+        val legacyFile = File(legacyDir, target.name)
+        if (legacyFile.length() == 0L) return false
+        if (expectedSize != null && legacyFile.length() != expectedSize) return false
+        target.delete()
+        return legacyFile.renameTo(target)
+    }
 
     /**
      * If [zipFile] contains two or more floppy-disk images, extracts all of them
@@ -64,8 +152,9 @@ object GameCacheUtils {
             floppyEntryNames.forEach { entryName ->
                 // Flatten any internal directory structure.
                 val dest = File(outDir, File(entryName).name)
-                if (!dest.exists() || dest.length() == 0L) {
-                    zf.getInputStream(zf.getEntry(entryName)).use { input ->
+                val entry = zf.getEntry(entryName)
+                if (dest.length() == 0L && !adoptLegacyCacheFile(context, game, dest, entry.size)) {
+                    zf.getInputStream(entry).use { input ->
                         dest.outputStream().use { input.copyTo(it) }
                     }
                 }
@@ -149,6 +238,35 @@ object GameCacheUtils {
             }
         }
         return header.contentEquals(ZIP_ENTRY_SIGNATURE) || header.contentEquals(EMPTY_ZIP_SIGNATURE)
+    }
+
+    /**
+     * Whether [file] ends with a zip index that points to its entries, i.e. it was fully downloaded.
+     * Tells a whole archive that `ZipFile` cannot read (old compression methods) from a broken one.
+     */
+    fun hasCompleteZipIndex(file: File): Boolean {
+        if (file.length() < ZIP_END_RECORD_SIZE) return false
+        return RandomAccessFile(file, "r").use { input ->
+            val tail = ByteArray(minOf(file.length(), (ZIP_END_RECORD_SIZE + ZIP_MAX_COMMENT_SIZE).toLong()).toInt())
+            val tailStart = file.length() - tail.size
+            input.seek(tailStart)
+            input.readFully(tail)
+
+            val end =
+                (tail.size - ZIP_END_RECORD_SIZE downTo 0).firstOrNull { position ->
+                    EMPTY_ZIP_SIGNATURE.indices.all { tail[position + it] == EMPTY_ZIP_SIGNATURE[it] }
+                } ?: return@use false
+
+            fun littleEndian(
+                offset: Int,
+                size: Int,
+            ) = (0 until size).fold(0L) { sum, i -> sum or ((tail[end + offset + i].toLong() and 0xFF) shl (8 * i)) }
+
+            val entries = littleEndian(offset = 10, size = 2)
+            val indexSize = littleEndian(offset = 12, size = 4)
+            val indexStart = littleEndian(offset = 16, size = 4)
+            entries > 0 && indexStart + indexSize == tailStart + end
+        }
     }
 
     /**

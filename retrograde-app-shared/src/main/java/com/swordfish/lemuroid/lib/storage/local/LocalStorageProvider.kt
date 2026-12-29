@@ -23,10 +23,7 @@ import android.content.Context
 import android.net.Uri
 import androidx.core.net.toUri
 import androidx.leanback.preference.LeanbackPreferenceFragment
-import com.swordfish.lemuroid.common.kotlin.extractEntryToFile
-import com.swordfish.lemuroid.common.kotlin.isZipped
 import com.swordfish.lemuroid.lib.R
-import com.swordfish.lemuroid.lib.library.GameSystem
 import com.swordfish.lemuroid.lib.library.db.entity.DataFile
 import com.swordfish.lemuroid.lib.library.db.entity.Game
 import com.swordfish.lemuroid.lib.preferences.SharedPreferencesHelper
@@ -40,7 +37,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import java.io.File
 import java.io.InputStream
-import java.util.zip.ZipInputStream
 
 class LocalStorageProvider(
     private val context: Context,
@@ -99,55 +95,7 @@ class LocalStorageProvider(
     private fun getGameRom(game: Game): File {
         val gamePath = Uri.parse(game.fileUri).path
             ?: throw IOException("Cannot resolve path for game: ${game.fileUri}")
-        val originalFile = File(gamePath)
-        if (!originalFile.isZipped()) {
-            return originalFile
-        }
-
-        GameCacheUtils.getRawRomNamedAsZip(LOCAL_STORAGE_CACHE_SUBFOLDER, context, game, originalFile)
-            ?.let { return it }
-
-        // Multi-disk floppy sets (e.g. Amiga games with several .adf in one zip):
-        // extract every disk and build an .m3u so the core exposes disk swapping
-        // instead of loading only the first disk. No-op for single-disk / non-floppy
-        // zips, which fall through to the regular single-entry extraction below.
-        GameCacheUtils.extractMultiFloppyM3u(LOCAL_STORAGE_CACHE_SUBFOLDER, context, game, originalFile)
-            ?.let { return it }
-
-        val entryName = resolveZipEntryName(originalFile, game) ?: return originalFile
-        val cacheFile = GameCacheUtils.getCacheFileForGame(
-            LOCAL_STORAGE_CACHE_SUBFOLDER, context, game, fileName = File(entryName).name,
-        )
-        if (cacheFile.exists() && cacheFile.length() > 0L) {
-            return cacheFile
-        }
-
-        ZipInputStream(originalFile.inputStream()).use { stream ->
-            stream.extractEntryToFile(entryName, cacheFile)
-        }
-        return cacheFile
-    }
-
-    /**
-     * Decides which entry inside a zip [originalFile] should be extracted before
-     * handing the ROM to the core. Returns null when no extraction is needed
-     * (arcade-style zips that the core loads natively).
-     *
-     * Cases:
-     *  - The storage scanner already resolved the inner entry name into
-     *    [Game.fileName] (e.g. "Game.min" from a "Game.zip"): extract that entry.
-    *  - The game came from the manifest with [Game.fileName] still ending in .zip:
-    *    find the first inner entry whose extension matches the system's ROM
-    *    extensions. This covers systems whose dumps use generic .bin/.rom names.
-     *  - Arcade cores (FBNeo, MAME) declare "zip" as supported: return null so the
-     *    raw zip is passed through.
-     */
-    private fun resolveZipEntryName(originalFile: File, game: Game): String? {
-        if (originalFile.name != game.fileName) return game.fileName
-        val system = GameSystem.findByIdOrNull(game.systemId) ?: return null
-        val innerExts = GameCacheUtils.getInnerRomExtensions(system)
-        if (innerExts.isEmpty()) return null
-        return GameCacheUtils.findInnerRomEntry(originalFile, innerExts)
+        return GameCacheUtils.resolveLocalRom(context, game, File(gamePath))
     }
 
     override fun getGameRomFiles(
@@ -161,9 +109,5 @@ class LocalStorageProvider(
     override fun getInputStream(uri: Uri): InputStream {
         val path = uri.path ?: throw IOException("Cannot resolve path for URI: $uri")
         return File(path).inputStream()
-    }
-
-    companion object {
-        const val LOCAL_STORAGE_CACHE_SUBFOLDER = "local-storage-games"
     }
 }

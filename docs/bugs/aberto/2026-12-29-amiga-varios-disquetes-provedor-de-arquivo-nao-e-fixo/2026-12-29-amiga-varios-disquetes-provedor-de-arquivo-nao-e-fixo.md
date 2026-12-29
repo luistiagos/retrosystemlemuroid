@@ -13,7 +13,7 @@ fecha_por: dono
 
 ## Sintoma
 
-Esperado pela leitura do código, **ainda não visto na tela**: o mesmo jogo de Amiga 1200 às vezes abre com todos os disquetes na
+O mesmo jogo de Amiga 1200 às vezes abre com todos os disquetes na
 lista de troca e às vezes só com o primeiro, sem o cliente mudar nada. Quando vem só o primeiro, o jogo para no pedido do disco 2.
 
 ## Evidência
@@ -37,8 +37,48 @@ lista de troca e às vezes só com o primeiro, sem o cliente mudar nada. Quando 
 
 ## O que fazer
 
-- Provar o sintoma na tela: abrir "1869 (AGA)" várias vezes e comparar a lista de discos e a pasta de cache.
-- Fazer a escolha ser fixa e igual em toda abertura, com um só caminho de `getGameRom` para o esquema `file` (os dois são quase
-  iguais), incluindo o `.m3u`.
-- Atenção ao save: o nome da ROM entregue ao núcleo muda de `.adf` para `.m3u`. Conferir se o save de quem já joga continua valendo.
-- Teste JVM: zip com 2 `.adf` devolve `.m3u` por qualquer provedor que atenda `file`.
+Aprovado pelo dono em 2026-12-29, junto com `2026-12-29-dos-zip-com-compressao-antiga-implode-nao-abre`.
+
+**Reproduzido na tela (2026-12-29, 1.17.55-DEBUG):** "1869 (AGA)" (4 discos no zip) atendido pelo `AllFilesStorageProvider`. O cache fica
+só com `1869 (AGA)_Disk1.adf` e o menu do jogo não tem "Trocar disco".
+
+**Símbolos abertos**
+- `GameCacheUtils.extractMultiFloppyM3u`: não olha o sistema; em erro, a `ZipException` sobe.
+- `AllFilesStorageProvider.getGameRom` / `LocalStorageProvider.getGameRom`: iguais, menos o `.m3u` e a pasta de cache.
+- `CacheCleaner.clean`: a limpeza por tamanho não conhece `all-files-storage-games`; só `cleanAll` a apaga.
+- `SavesManager` / `StatesManager`: o nome vem de `game.fileName` (catálogo), não da ROM entregue ao núcleo.
+- `GameViewModelSaves.loadSaveState`: só troca de disco se há mais de um; `diskIndex` 0 de save antigo é o disco 1.
+- O núcleo `puae` tem `puae_floppy_write_protection` e `puae_floppy_write_redirect`, e o app não define nenhuma: o jogo pode gravar no
+  `.adf` do cache. Trocar a pasta sem aproveitar o arquivo antigo perderia esse progresso.
+
+**T1 — função única.** `GameCacheUtils.resolveLocalRom(context, game, originalFile)`, chamada pelos dois provedores, com a pasta
+`local-storage-games`:
+- `.m3u` só em sistema que declara `m3u`;
+- o que já estiver em `all-files-storage-games` é movido, não extraído de novo;
+- `CacheCleaner.clean` passa a enxergar a pasta antiga.
+
+**T2 — teste JVM:** 2 `.adf` devolve `.m3u`; disquete do cache antigo é aproveitado; zip comum, arcade e ROM crua como antes.
+
+**T3 — tela:** "1869" com "Trocar disco"; save rápido feito na versão antiga (só disco 1) carrega na nova; SNES, arcade e NGP sem
+regressão.
+
+**Fora:** `StorageAccessFrameworkProvider` (pasta escolhida pelo usuário) também não monta `.m3u`, em todos os casos.
+
+## Correção
+
+`GameCacheUtils.resolveLocalRom`, chamada por `AllFilesStorageProvider` e `LocalStorageProvider`; cache único em `local-storage-games`;
+arquivo do cache antigo é movido; `CacheCleaner.clean` enxerga a pasta antiga. Testes: `LocalRomResolutionTest` (9).
+
+## Validação (parcial, 2026-12-29, 2 AVDs `lemu_api25_2gb`, app atualizado por cima)
+
+- "1869 (AGA)": antes só o `Disk1` e menu sem "Alterar Disco"; depois os 4 discos nas unidades DF0 a DF3 e "Alterar Disco" com 4
+  opções. Trocar para o Disco 2 e voltar ao 1 funcionou (log do núcleo).
+- Disquete do cache antigo com 1 byte alterado (md5 `52edd98b...`) foi mantido na pasta nova.
+- Save rápido feito na versão antiga (só disco 1) carrega na nova.
+- SNES "7th Saga" abre. Suíte: 246 testes, 0 falhas, 1 pulado. `ktlintCheck`: só os 5 achados antigos de `GameSystem.kt`.
+
+## Estado
+
+Código pronto. **Falta provar:** (1) depois de carregar o save antigo, o jogo ainda lê os disquetes: o save pode guardar o caminho da
+pasta antiga, e a abertura do "1869" não passou da apresentação; (2) arcade (1941) e NGP cru (Magical Drop Pocket) na tela com este
+código. Depois: completar esta seção, mover para `testado/` com `movido_por`.

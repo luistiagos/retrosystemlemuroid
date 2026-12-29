@@ -27,6 +27,7 @@ import com.swordfish.lemuroid.lib.library.SystemCoreConfig
 import com.swordfish.lemuroid.lib.library.db.RetrogradeDatabase
 import com.swordfish.lemuroid.lib.library.db.entity.Game
 import com.swordfish.lemuroid.lib.library.findByName
+import com.swordfish.lemuroid.lib.storage.local.GameCacheUtils
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -611,8 +612,10 @@ class GameLaunchTaskHandler(
                     !zf.entries().hasMoreElements()
                 }
             } catch (e: Exception) {
-                Timber.e(e, "ROM zip file is genuinely corrupt: ${file.name}")
-                true
+                // ZipFile also refuses whole archives compressed with old methods (implode).
+                val isCorrupted = runCatching { !GameCacheUtils.hasCompleteZipIndex(file) }.getOrDefault(true)
+                Timber.e(e, "ROM zip file unreadable, corrupted=$isCorrupted: ${file.name}")
+                isCorrupted
             }
         }
         return false

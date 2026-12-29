@@ -43,9 +43,26 @@ genérica.
 
 ## O que fazer
 
-- Em `GameCacheUtils.findInnerRomEntry`, ler os nomes por um caminho que não recuse o método, ou tratar a `ZipException` e
-  entregar o `.zip` inteiro ao núcleo.
-- **A conferir antes:** se o núcleo de DOS sabe ler implode. Não foi testado. Se não souber, a saída é recompactar o arquivo no
-  acervo.
-- Conferir também `GameCacheUtils.extractMultiFloppyM3u`, que abre o `ZipFile` do mesmo jeito pelo `LocalStorageProvider`.
-- Prova: abrir este título antes e depois, e um DOS comum como controle.
+Aprovado pelo dono em 2026-12-29. Vai na mesma mudança de `2026-12-29-amiga-varios-disquetes-provedor-de-arquivo-nao-e-fixo`.
+
+- **O núcleo tem o descompactador:** `Zip_ImplodeUnpacker` aparece em `libdosbox_pure_libretro_android.so` nas 4 ABIs. Falta ver o
+  jogo abrir.
+- **T1:** na função única de `GameCacheUtils`, se o `ZipFile` recusa o arquivo e o sistema declara `zip` (o núcleo lê zip sozinho),
+  entregar o arquivo inteiro. Nos outros sistemas o erro continua subindo.
+- **T2:** `GameLaunchTaskHandler.isRomFileActuallyCorrupted` trata qualquer `ZipException` como arquivo estragado e apaga a ROM. Passa a
+  poupar o zip cujo índice está inteiro.
+- **T3:** teste JVM com zip de método 6; na tela, este título antes e depois, e um DOS comum como controle.
+
+## Correção
+
+`GameCacheUtils.resolveLocalRom` entrega o zip inteiro quando o `ZipFile` o recusa, o núcleo lê zip e o índice está completo
+(`hasCompleteZipIndex`). `isRomFileActuallyCorrupted` usa a mesma checagem e não apaga mais esse zip.
+
+## Validação (parcial, 2026-12-29)
+
+Antes: `ZipException` e tela de erro. Depois: abre o menu do DOSBox Pure com `NAM.EXE` e `NAMEGA.BAT` (`evidencias/01`).
+
+## Estado
+
+Código pronto. **Falta provar:** executar o `NAM.EXE` pelo menu (Enter por `adb` não respondeu; tentar o botão da tela), que é o que
+prova a descompactação; e um DOS comum de controle ("Commander Keen 7- The Keys of Krodacia"). Depois, mover para `testado/`.
