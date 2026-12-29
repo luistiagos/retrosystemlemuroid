@@ -85,3 +85,24 @@ massa no log do AVD. O silêncio em si não foi medido. Não verifiquei se outro
 - T2: `libretrodroid.cpp/.h` (juntar e descarregar no fim de cada `retro_run`, na ordem certa se o núcleo misturar as duas entregas) e
   `Audio::write`. Prova: teste nativo contra o `.so` do AAR, com o anterior como controle, e gravação do emulador.
 - T3: títulos `.st`, `.stx` e `.ipf` com o TOS 1.02.
+
+## Análise da T3 (2026-12-29, antes de editar)
+
+**Como foi medido:** pelo aplicativo no AVD e por um frontend mínimo que carrega o mesmo `libhatari_libretro_android.so` x86_64, sem limite
+de velocidade. O frontend permite repetir a abertura muitas vezes, com sementes diferentes do `rand()` que o Hatari usa na posição do disco.
+
+- **O TOS 1.02 da T1 serve.** O TOS 1.02 britânico, o 1.04 e a opção de partida rápida (`hatari_fastboot`) não melhoram a abertura.
+- **"Low memory allocated ERROR" é do EmuTOS.** O mesmo Kick Off 2, com a mesma memória, abre no TOS 1.02. No EmuTOS o erro continua com 2 MB.
+- **Terceiro defeito: o disquete rápido (`hatari_fastfdc`, ligado por padrão no núcleo) quebra a abertura por sorteio.** Rick Dangerous
+  terminou na área de trabalho do ST em 1 de 2 aberturas no aplicativo e em 11 de 45 no frontend; em algumas fotos aparecem as bombas de erro.
+  Nas 11 sementes que falharam: 0 falhas com `hatari_fastfdc=false`, 2 com partida rápida, 3 com o TOS britânico, 3 com o TOS 1.04.
+- **Tela branca longa não é travamento.** Kick Off 2 só mostra a primeira imagem no quadro 2.850 (47 s a 60 quadros por segundo).
+- `CoreVariablesManager.getOptionsForCore` — junta `defaultSettings` do `SystemCoreConfig` com as escolhas do usuário; é por onde a opção
+  chega ao núcleo. O PUAE (Amiga) já usa.
+
+**Decisão:** `defaultSettings = listOf(CoreVariable("hatari_fastfdc", "false"))` no `ATARI_ST`. A carga fica mais longa; em troca, o mesmo
+jogo abre sempre. Prova: teste de unidade, comparação ligado/desligado em todos os títulos baixados e abertura no aplicativo.
+
+**Fora deste bug, com registro próprio em `aberto/`:** `.ipf` não abre porque o núcleo não tem suporte
+(`2026-12-29-atari-st-ipf-nao-abre-nucleo-sem-suporte`); o núcleo começa em modo mouse e o direcional não move o personagem
+(`2026-12-29-atari-st-direcional-nao-move-o-personagem-modo-mouse`).
