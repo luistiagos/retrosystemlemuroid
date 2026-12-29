@@ -40,7 +40,7 @@ object GameCacheUtils {
     /** Cache of every ROM addressed by a `file` URI, whichever provider answers. */
     const val LOCAL_ROMS_CACHE_SUBFOLDER = "local-storage-games"
 
-    /** Cache [AllFilesStorageProvider] used to keep for itself. Nothing is written there anymore. */
+    /** Cache [AllFilesStorageProvider] used to keep for itself. Only read now: see [findLegacyCacheFile]. */
     const val LEGACY_ALL_FILES_CACHE_SUBFOLDER = "all-files-storage-games"
 
     /**
@@ -93,28 +93,30 @@ object GameCacheUtils {
             } ?: return null
 
         val cacheFile = getCacheFileForGame(LOCAL_ROMS_CACHE_SUBFOLDER, context, game, File(entryName).name)
-        if (cacheFile.length() == 0L && !adoptLegacyCacheFile(context, game, cacheFile)) {
-            ZipInputStream(originalFile.inputStream()).use { it.extractEntryToFile(entryName, cacheFile) }
-        }
+        if (cacheFile.length() > 0L) return cacheFile
+        findLegacyCacheFile(context, game, cacheFile.name)?.let { return it }
+
+        ZipInputStream(originalFile.inputStream()).use { it.extractEntryToFile(entryName, cacheFile) }
         return cacheFile
     }
 
     /**
-     * Moves a file left in the old [AllFilesStorageProvider] cache to [target], if there is one.
-     * Extracting it again would lose data: Amiga games may save on the floppy image itself.
+     * The file called [name] that an older version left in the [AllFilesStorageProvider] cache, if any.
+     *
+     * It must be used where it is. Extracting it again would lose data, because Amiga games may save
+     * on the floppy image itself. Moving it would break older save states: PUAE records the floppy
+     * path in them and, when it is gone, may resume the game with an empty drive.
      */
-    private fun adoptLegacyCacheFile(
+    private fun findLegacyCacheFile(
         context: Context,
         game: Game,
-        target: File,
+        name: String,
         expectedSize: Long? = null,
-    ): Boolean {
+    ): File? {
         val legacyDir = File(context.cacheDir, buildPath(LEGACY_ALL_FILES_CACHE_SUBFOLDER, game.systemId))
-        val legacyFile = File(legacyDir, target.name)
-        if (legacyFile.length() == 0L) return false
-        if (expectedSize != null && legacyFile.length() != expectedSize) return false
-        target.delete()
-        return legacyFile.renameTo(target)
+        return File(legacyDir, name).takeIf {
+            it.length() > 0L && (expectedSize == null || it.length() == expectedSize)
+        }
     }
 
     /**
@@ -148,29 +150,34 @@ object GameCacheUtils {
         val outDir = File(getCacheDirForGame(folderName, game, context), baseName)
         outDir.mkdirs()
 
-        ZipFile(zipFile).use { zf ->
-            floppyEntryNames.forEach { entryName ->
-                // Flatten any internal directory structure.
-                val dest = File(outDir, File(entryName).name)
-                val entry = zf.getEntry(entryName)
-                if (dest.length() == 0L && !adoptLegacyCacheFile(context, game, dest, entry.size)) {
+        val extractedDisks =
+            ZipFile(zipFile).use { zf ->
+                floppyEntryNames.map { entryName ->
+                    // Flatten any internal directory structure.
+                    val dest = File(outDir, File(entryName).name)
+                    if (dest.length() > 0L) return@map dest
+
+                    val entry = zf.getEntry(entryName)
+                    findLegacyCacheFile(context, game, dest.name, entry.size)?.let { return@map it }
+
                     zf.getInputStream(entry).use { input ->
                         dest.outputStream().use { input.copyTo(it) }
                     }
+                    dest
                 }
             }
-        }
 
-        val disks =
-            outDir.listFiles()
-                ?.filter { it.isFile && it.extension.lowercase() in FLOPPY_DISK_EXTENSIONS }
-                ?.sortedBy { it.name.lowercase() }
-                ?: return null
+        val disks = extractedDisks.distinctBy { it.name }.sortedBy { it.name.lowercase() }
         if (disks.size < 2) return null
 
+        // Rewritten whenever a disk changes place, e.g. after the cache cleaner deletes the old one.
+        val playlist =
+            disks.joinToString(separator = "\n", postfix = "\n") {
+                if (it.parentFile == outDir) it.name else it.absolutePath
+            }
         val m3u = File(outDir, "$baseName.m3u")
-        if (!m3u.exists() || m3u.length() == 0L) {
-            m3u.writeText(disks.joinToString(separator = "\n") { it.name } + "\n")
+        if (!m3u.exists() || m3u.readText() != playlist) {
+            m3u.writeText(playlist)
         }
         return m3u
     }

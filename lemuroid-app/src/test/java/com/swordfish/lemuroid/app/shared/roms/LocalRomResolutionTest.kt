@@ -113,17 +113,45 @@ class LocalRomResolutionTest {
         assertEquals("Abrir de novo devolve o mesmo arquivo", rom, resolve(zip, SystemID.AMIGA_1200))
     }
 
+    /** O save rápido guarda o caminho do disquete: o arquivo antigo tem de continuar no lugar. */
     @Test
-    fun floppySavedByAnOlderVersionIsKept() {
+    fun floppySavedByAnOlderVersionIsUsedWhereItIs() {
         val zip = zipOf("Jogo.zip", "Disk1.adf" to content(1), "Disk2.adf" to content(2))
         val withProgress = content(1).also { it[100] = 99 }
         val legacy = legacyFile(SystemID.AMIGA_1200, "Disk1.adf", withProgress)
 
         val rom = resolve(zip, SystemID.AMIGA_1200)
 
-        assertArrayEquals(withProgress, File(rom.parentFile, "Disk1.adf").readBytes())
+        assertEquals(listOf(legacy.absolutePath, "Disk2.adf"), rom.readLines())
+        assertArrayEquals(withProgress, legacy.readBytes())
         assertArrayEquals(content(2), File(rom.parentFile, "Disk2.adf").readBytes())
-        assertFalse("O arquivo antigo não fica duplicado", legacy.exists())
+        assertFalse("O disco antigo não fica duplicado", File(rom.parentFile, "Disk1.adf").exists())
+    }
+
+    @Test
+    fun playlistFollowsTheDiskWhenTheOldCacheIsCleaned() {
+        val zip = zipOf("Jogo.zip", "Disk1.adf" to content(1), "Disk2.adf" to content(2))
+        val legacy = legacyFile(SystemID.AMIGA_1200, "Disk1.adf", content(1))
+        resolve(zip, SystemID.AMIGA_1200)
+        legacy.delete()
+
+        val rom = resolve(zip, SystemID.AMIGA_1200)
+
+        assertEquals(listOf("Disk1.adf", "Disk2.adf"), rom.readLines())
+        assertArrayEquals(content(1), File(rom.parentFile, "Disk1.adf").readBytes())
+    }
+
+    /** Quem alternou entre os 2 provedores tem o disco nas 2 pastas: vale o da pasta atual. */
+    @Test
+    fun diskAlreadyInTheCurrentCacheWins() {
+        val zip = zipOf("Jogo.zip", "Disk1.adf" to content(1), "Disk2.adf" to content(2))
+        val rom = resolve(zip, SystemID.AMIGA_1200)
+        val withProgress = content(1).also { it[100] = 99 }
+        File(rom.parentFile, "Disk1.adf").writeBytes(withProgress)
+        legacyFile(SystemID.AMIGA_1200, "Disk1.adf", content(1))
+
+        assertEquals(listOf("Disk1.adf", "Disk2.adf"), resolve(zip, SystemID.AMIGA_1200).readLines())
+        assertArrayEquals(withProgress, File(rom.parentFile, "Disk1.adf").readBytes())
     }
 
     @Test
@@ -133,6 +161,7 @@ class LocalRomResolutionTest {
 
         val rom = resolve(zip, SystemID.AMIGA_1200)
 
+        assertEquals(listOf("Disk1.adf", "Disk2.adf"), rom.readLines())
         assertArrayEquals(content(1), File(rom.parentFile, "Disk1.adf").readBytes())
     }
 
@@ -144,9 +173,8 @@ class LocalRomResolutionTest {
         val progress = content(5)
         val legacy = legacyFile(SystemID.AMIGA_1200, "Outro.adf", progress)
         val rom = resolve(zipOf("Outro.zip", "Outro.adf" to content(1)), SystemID.AMIGA_1200)
-        assertEquals("Outro.adf", rom.name)
+        assertEquals(legacy, rom)
         assertArrayEquals(progress, rom.readBytes())
-        assertFalse(legacy.exists())
     }
 
     @Test
