@@ -74,5 +74,5 @@ completo (`hasCompleteZipIndex`). `isRomFileActuallyCorrupted` usa a mesma checa
 
 ## Estado
 
-Corrigido e provado no emulador. Não publicado. **O cliente ainda não consegue jogar o 'Nam:** o zip abre e o jogo inicia, mas congela
-pelo outro defeito, que segue em aberto.
+Corrigido e provado no emulador. Não publicado. O 'Nam também congelava depois de iniciar, por outro defeito, corrigido no commit
+`cb104c3` (`2026-12-29-dos-congela-quando-o-jogo-troca-o-modo-de-video`). Com os dois, chega à abertura.
