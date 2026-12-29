@@ -490,6 +490,16 @@ class BiosManager(private val directoriesManager: DirectoriesManager) {
                     "76FFB97A",
                     "pcfx.rom",
                 ),
+                // Atari ST TOS 1.02 (Hatari) — file in system/ root as tos.img.
+                // MD5/CRC32 computed from the file hosted on the HuggingFace dataset.
+                Bios(
+                    "tos.img",
+                    "C1C57CE48E8EE4135885CEE9E63A68A2",
+                    "Atari ST TOS 1.02",
+                    SystemID.ATARI_ST,
+                    "D3C32283",
+                    "tos.img",
+                ),
             )
 
         fun biosEntryFor(fileName: String): Bios? =

@@ -3551,7 +3551,10 @@ data class GameSystem(
                     listOf(
                         SystemCoreConfig(
                             CoreID.HATARI,
-                            // Hatari ships built-in EmuTOS; real TOS ROMs are optional.
+                            // Hatari does not start without tos.img in system/ root ("TOS image not found.
+                            // Content cannot be loaded"): this core has no built-in EmuTOS.
+                            // Auto-downloaded from the HuggingFace BIOS dataset.
+                            requiredBIOSFiles = listOf("tos.img"),
                             controllerConfigs =
                                 hashMapOf(
                                     0 to arrayListOf(ControllerConfigs.ATARI_ST),
