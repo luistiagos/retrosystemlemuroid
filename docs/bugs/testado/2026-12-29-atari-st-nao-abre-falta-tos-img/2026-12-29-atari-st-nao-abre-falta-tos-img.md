@@ -1,5 +1,6 @@
 ---
 fecha_por: dono
+movido_por: correcao fora do pipeline - 2026-12-29 - "No Lemuroid, corrija o bug 2026-12-29-atari-st-nao-abre-falta-tos-img: leia o documento em docs/bugs/aberto/ e siga O que fazer"
 ---
 # [BUG] Nenhum jogo de Atari ST testado abre: falta a BIOS, e o aplicativo não a baixa
 
@@ -94,8 +95,11 @@ de velocidade. O frontend permite repetir a abertura muitas vezes, com sementes 
 - **O TOS 1.02 da T1 serve.** O TOS 1.02 britânico, o 1.04 e a opção de partida rápida (`hatari_fastboot`) não melhoram a abertura.
 - **"Low memory allocated ERROR" é do EmuTOS.** O mesmo Kick Off 2, com a mesma memória, abre no TOS 1.02. No EmuTOS o erro continua com 2 MB.
 - **Terceiro defeito: o disquete rápido (`hatari_fastfdc`, ligado por padrão no núcleo) quebra a abertura por sorteio.** Rick Dangerous
-  terminou na área de trabalho do ST em 1 de 2 aberturas no aplicativo e em 11 de 45 no frontend; em algumas fotos aparecem as bombas de erro.
-  Nas 11 sementes que falharam: 0 falhas com `hatari_fastfdc=false`, 2 com partida rápida, 3 com o TOS britânico, 3 com o TOS 1.04.
+  terminou na área de trabalho do ST em 1 de 3 aberturas no aplicativo. No frontend, com o mesmo sorteio nos dois lados: 10 falhas em 60 com
+  `hatari_fastfdc=true` e 0 em 60 com `false`; as 10 sementes ruins falharam de novo em 2 repetições e abriram com `false`. Bubble Bobble:
+  1 em 20 contra 0 em 20.
+- **Medição descartada:** a primeira comparação (11 falhas em 45, e "as mesmas 11 sementes") não era pareada. O núcleo chama `srand` com a
+  hora, e a semente do frontend não valia. O frontend passou a fornecer `rand`/`srand`, e aí o resultado se repete.
 - **Tela branca longa não é travamento.** Kick Off 2 só mostra a primeira imagem no quadro 2.850 (47 s a 60 quadros por segundo).
 - `CoreVariablesManager.getOptionsForCore` — junta `defaultSettings` do `SystemCoreConfig` com as escolhas do usuário; é por onde a opção
   chega ao núcleo. O PUAE (Amiga) já usa.
@@ -106,3 +110,27 @@ jogo abre sempre. Prova: teste de unidade, comparação ligado/desligado em todo
 **Fora deste bug, com registro próprio em `aberto/`:** `.ipf` não abre porque o núcleo não tem suporte
 (`2026-12-29-atari-st-ipf-nao-abre-nucleo-sem-suporte`); o núcleo começa em modo mouse e o direcional não move o personagem
 (`2026-12-29-atari-st-direcional-nao-move-o-personagem-modo-mouse`).
+
+## Correção (2026-12-29)
+
+- **T1** `9669d4a`: `tos.img` obrigatório no `ATARI_ST` e registrado no `BiosManager`; o aplicativo baixa sozinho e confere o MD5.
+- **T2** `92e5116`: o LibretroDroid junta as amostras avulsas e as entrega em bloco, sem uma linha de log por amostra.
+- **T3** `e1a733f`: `hatari_fastfdc=false` por padrão no `ATARI_ST`.
+
+## Validação
+
+- `AtariStBiosTest` 4/4; ktlint dos dois módulos passou; teste nativo do som: 9 de 9 no AAR novo, só o controle passa no anterior.
+- Aplicativo sem `tos.img` no aparelho: baixou o arquivo, MD5 conferido, e o jogo abriu.
+- Abrem no aplicativo (`evidencias/02`): Buggy Boy, Lotus, Bubble Bobble 1 e 2, 1943, Aaargh!, Lemmings, Rick Dangerous e **Kick Off 2**
+  (`evidencias/03`). Versão final reaberta com Rick Dangerous, Kick Off 2 e Buggy Boy; os outros, com o disquete rápido ainda ligado e, no
+  frontend, 5 de 5 aberturas com ele desligado.
+- Som na gravação do emulador, segundos com RMS de 100 ou mais: Bubble Bobble 45 de 56, Rick Dangerous 14 de 51. Antes, 0.
+- Outros sistemas que a T2 destravou, antes e depois: Atari 800 0 de 16 e 15 de 21; Mega Duck 0 de 16 e 14 de 19; Uzebox 0 de 19 e 2 de 21;
+  Amstrad CPC 0 de 10 e 2 de 18. **Intellivision sem prova de som:** o Astrosmash abre e não descarta amostra, mas a tela de título gravada é muda.
+
+## Limites
+
+- Só AVD x86_64 com Android 7.1. **Aparelho físico não testado** e nada foi publicado.
+- A carga ficou mais longa: a primeira imagem do Kick Off 2 vai do quadro ~2.880 (48 s) ao ~3.960 (66 s), com a tela branca e sem aviso.
+- Arkanoid para na área de trabalho, porque o disco não inicia sozinho. Xenon 2 não abriu em nenhuma configuração; causa não encontrada.
+- `.ipf`, direcional em modo mouse e Start que fecha o jogo têm registro próprio em `aberto/`.

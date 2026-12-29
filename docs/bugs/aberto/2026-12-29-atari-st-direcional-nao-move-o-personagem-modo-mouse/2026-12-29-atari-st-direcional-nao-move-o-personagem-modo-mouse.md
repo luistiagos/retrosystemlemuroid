@@ -20,6 +20,8 @@ o mouse do computador. Vale para toque, controle e TV: é o estado inicial do n�
 - O mesmo `libhatari_libretro_android.so` x86_64, num frontend mínimo no AVD, com Bubble Bobble: Fire para começar e depois DIREITA segurada
   por 96 quadros. No padrão o personagem fica parado, e o Fire ainda inscreve o segundo jogador. Com `hatari_start_in_mouse_mode=false` ele
   anda e só um jogador entra (`evidencias/01`).
+- Botões, no mesmo frontend: L3 (o que o botão de teclado envia) não faz nada; X abre o teclado virtual; Start derruba o núcleo
+  (`2026-12-29-atari-st-start-fecha-o-jogo`).
 - **Não testado:** o toque no direcional dentro do aplicativo e aparelho físico.
 
 ## Causa-raiz
