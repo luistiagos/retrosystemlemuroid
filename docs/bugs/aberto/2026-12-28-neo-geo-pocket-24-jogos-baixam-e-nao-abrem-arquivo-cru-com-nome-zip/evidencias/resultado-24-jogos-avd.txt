@@ -1,0 +1,27 @@
+0 ngp/Baseball Stars - Pocket Sports Series (Japan, Europe) (E JOGO [] 43s
+1 ngc/Bakumatsu Rouman Tokubetsu Hen - Gekka no Kenshi - Tsuki JOGO [] 44s
+2 ngc/Bust-A-Move Pocket (USA).zip                             ERRO ['java.util.zip.ZipException: error in opening zip file'] 42s
+3 ngc/Crush Roller (World) (En,Ja).zip                         ERRO ['java.util.zip.ZipException: error in opening zip file'] 42s
+4 ngc/King of Fighters R-2 - Pocket Fighting Series (World) (E ERRO ['java.util.zip.ZipException: error in opening zip file'] 42s
+5 ngc/Magical Drop Pocket (USA, Europe).zip                    ERRO ['java.util.zip.ZipException: error in opening zip file'] 42s
+6 ngc/Metal Slug - 1st Mission (World) (En,Ja).zip             ERRO ['java.util.zip.ZipException: error in opening zip file'] 43s
+7 ngc/Neo Turf Masters (World) (En,Ja).zip                     ERRO ['java.util.zip.ZipException: error in opening zip file'] 43s
+8 ngc/Pocket Tennis Color - Pocket Sports Series (World) (En,J ERRO ['java.util.zip.ZipException: error in opening zip file'] 47s
+9 ngc/Rockman - Battle & Fighters (Japan).zip                  ERRO ['java.util.zip.ZipException: error in opening zip file'] 33s
+10 ngc/SNK Gals' Fighters (USA, Europe).zip                     ERRO ['java.util.zip.ZipException: error in opening zip file'] 12s
+11 ngc/SNK vs. Capcom - Card Fighters' Clash - Capcom Version ( ERRO ['java.util.zip.ZipException: error in opening zip file'] 12s
+12 ngc/Sonic The Hedgehog - Pocket Adventure (World).zip        ERRO ['java.util.zip.ZipException: error in opening zip file'] 12s
+13 ngc/Last Blade, The - Beyond the Destiny (Europe).zip        ERRO ['java.util.zip.ZipException: error in opening zip file'] 12s
+14 ngp/Bust-A-Move Pocket (USA).zip                             ERRO ['java.util.zip.ZipException: error in opening zip file'] 11s
+15 ngp/Crush Roller (World) (En,Ja).zip                         ERRO ['java.util.zip.ZipException: error in opening zip file'] 11s
+16 ngp/King of Fighters R-2 - Pocket Fighting Series (World) (E ERRO ['java.util.zip.ZipException: error in opening zip file'] 12s
+17 ngp/Magical Drop Pocket (USA, Europe).zip                    ERRO ['java.util.zip.ZipException: error in opening zip file'] 12s
+18 ngp/Metal Slug - 1st Mission (World) (En,Ja).zip             ERRO ['java.util.zip.ZipException: error in opening zip file'] 12s
+19 ngp/Neo Turf Masters (World) (En,Ja).zip                     ERRO ['java.util.zip.ZipException: error in opening zip file'] 12s
+20 ngp/Pocket Tennis Color - Pocket Sports Series (World) (En,J ERRO ['java.util.zip.ZipException: error in opening zip file'] 13s
+21 ngp/Rockman - Battle & Fighters (Japan).zip                  ERRO ['java.util.zip.ZipException: error in opening zip file'] 18s
+22 ngp/SNK Gals' Fighters (USA, Europe).zip                     ERRO ['java.util.zip.ZipException: error in opening zip file'] 17s
+23 ngp/SNK vs. Capcom - Card Fighters' Clash - Capcom Version ( ERRO ['java.util.zip.ZipException: error in opening zip file'] 15s
+24 ngp/Sonic The Hedgehog - Pocket Adventure (World).zip        ERRO ['java.util.zip.ZipException: error in opening zip file'] 14s
+25 ngp/Last Blade, The - Beyond the Destiny (Europe).zip        ERRO ['java.util.zip.ZipException: error in opening zip file'] 13s
+FIM
