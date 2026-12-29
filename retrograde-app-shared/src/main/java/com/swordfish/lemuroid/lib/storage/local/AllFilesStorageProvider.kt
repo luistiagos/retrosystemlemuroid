@@ -104,6 +104,9 @@ class AllFilesStorageProvider(
             return originalFile
         }
 
+        GameCacheUtils.getRawRomNamedAsZip(ALL_FILES_STORAGE_CACHE_SUBFOLDER, context, game, originalFile)
+            ?.let { return it }
+
         val entryName = resolveZipEntryName(originalFile, game) ?: return originalFile
         val cacheFile = GameCacheUtils.getCacheFileForGame(
             ALL_FILES_STORAGE_CACHE_SUBFOLDER, context, game, fileName = File(entryName).name,

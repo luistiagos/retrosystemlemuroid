@@ -2,6 +2,7 @@ package com.swordfish.lemuroid.lib.storage.local
 
 import android.content.Context
 import com.swordfish.lemuroid.lib.library.GameSystem
+import com.swordfish.lemuroid.lib.library.SystemID
 import com.swordfish.lemuroid.lib.library.db.entity.DataFile
 import com.swordfish.lemuroid.lib.library.db.entity.Game
 import java.io.File
@@ -24,6 +25,9 @@ object GameCacheUtils {
      * instead of loading only the first disk.
      */
     val FLOPPY_DISK_EXTENSIONS = setOf("adf", "adz", "dms", "ipf", "fdi")
+
+    private val ZIP_ENTRY_SIGNATURE = byteArrayOf(0x50, 0x4B, 0x03, 0x04)
+    private val EMPTY_ZIP_SIGNATURE = byteArrayOf(0x50, 0x4B, 0x05, 0x06)
 
     /**
      * If [zipFile] contains two or more floppy-disk images, extracts all of them
@@ -131,6 +135,48 @@ object GameCacheUtils {
             .map { it.lowercase() }
             .filterNot { it == "zip" }
             .distinct()
+    }
+
+    /** Whether [file] starts like a zip: a local entry header, or the end record of an empty zip. */
+    fun hasZipSignature(file: File): Boolean {
+        val header = ByteArray(ZIP_ENTRY_SIGNATURE.size)
+        file.inputStream().use { input ->
+            var read = 0
+            while (read < header.size) {
+                val count = input.read(header, read, header.size - read)
+                if (count < 0) return false
+                read += count
+            }
+        }
+        return header.contentEquals(ZIP_ENTRY_SIGNATURE) || header.contentEquals(EMPTY_ZIP_SIGNATURE)
+    }
+
+    /**
+     * Some catalog entries are named `.zip` but their link delivers the bare ROM (the 24 Neo Geo
+     * Pocket ones: docs/bugs, 2026-12-28-neo-geo-pocket-24-jogos-baixam-e-nao-abrem-arquivo-cru-com-nome-zip).
+     * When [originalFile] is one of those, returns a cached copy carrying the system's own extension,
+     * ready for the core.
+     *
+     * Returns null when the caller must go on with its zip handling: real zips, empty files, systems
+     * without an extension of their own (arcade) and DOS, whose core mounts the archive itself.
+     */
+    fun getRawRomNamedAsZip(
+        folderName: String,
+        context: Context,
+        game: Game,
+        originalFile: File,
+    ): File? {
+        val system = GameSystem.findByIdOrNull(game.systemId) ?: return null
+        if (system.id == SystemID.DOS) return null
+        val romExtension = system.uniqueExtensions.firstOrNull() ?: return null
+        if (originalFile.length() == 0L || hasZipSignature(originalFile)) return null
+
+        val romName = "${originalFile.nameWithoutExtension}.$romExtension"
+        val cacheFile = getCacheFileForGame(folderName, context, game, romName)
+        val isUpToDate =
+            cacheFile.length() == originalFile.length() &&
+                cacheFile.lastModified() >= originalFile.lastModified()
+        return if (isUpToDate) cacheFile else originalFile.copyTo(cacheFile, overwrite = true)
     }
 
     fun getDataFileForGame(
