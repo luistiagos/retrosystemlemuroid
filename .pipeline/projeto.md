@@ -64,7 +64,8 @@ prompt.
   `retrograde-app-shared/src/main/java/com/swordfish/lemuroid/lib/library/db/dao/Migrations.kt` + o registro em
   `lemuroid-app/src/main/java/com/swordfish/lemuroid/app/LemuroidApplicationModule.kt` + o schema novo que o kapt gera em
   `retrograde-app-shared/schemas/` (nunca editado a mao); mudanca no catalogo -> `catalog_manifest.txt` da raiz E
-  `lemuroid-app/src/main/assets/catalog_manifest.txt` (identicos na base, mudam juntos) e o
+  `lemuroid-app/src/main/assets/catalog_manifest.txt` (NAO sao identicos: edite por linha nos dois, nunca copie
+  um sobre o outro; o que vai no app e o de `assets`) e o
   `MANIFEST_SCHEMA_VERSION`/`CATALOG_VERSION` quando o `CLAUDE.md` manda subir; Activity nova ->
   `AndroidManifest.xml`; dependencia nova -> `deps.kt`/`build.gradle.kts` (e a auditoria do pitfall 16).
 - **Effort:** `high` para Room/migracao/`createFromAsset`, download sob demanda e fila (`RomOnDemandManager`,

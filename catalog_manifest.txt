@@ -39601,11 +39601,9 @@ ngc/Bikkuriman 2000 - Viva! Pocket Festival! (JP).ngc|Bikkuriman 2000 - Viva! Po
 ngc/Biomotor Unitron (JP).ngc|Biomotor Unitron|https://images.igdb.com/igdb/image/upload/t_cover_big/co52xe.jpg|0|0
 ngc/Biomotor Unitron (US - EU).ngc|Biomotor Unitron|https://images.igdb.com/igdb/image/upload/t_cover_big/co52xe.jpg|0|1
 ngc/Bust-A-Move Pocket (US).ngc|Bust-A-Move Pocket|https://images.igdb.com/igdb/image/upload/t_cover_big/co52xl.jpg|0|1
-ngc/Bust-A-Move Pocket (USA).zip|Bust-A-Move Pocket|https://images.igdb.com/igdb/image/upload/t_cover_big/co52xl.jpg|0|0
 ngc/Cool Boarders Pocket (JP - EU).ngc|Cool Boarders Pocket|https://images.igdb.com/igdb/image/upload/t_cover_big/co5xlr.jpg|0|1
 ngc/Cool Cool Jam (JP).ngc|Cool Cool Jam|https://images.igdb.com/igdb/image/upload/t_cover_big/co6awa.jpg|0|1
 ngc/Crush Roller (WR).ngc|Crush Roller|https://images.igdb.com/igdb/image/upload/t_cover_big/co52xg.jpg|0|1
-ngc/Crush Roller (World) (En,Ja).zip|Crush Roller|https://images.igdb.com/igdb/image/upload/t_cover_big/co52xg.jpg|0|0
 ngc/Dark Arms - Beast Buster 1999 (WR).ngc|Dark Arms - Beast Buster 1999|https://images.igdb.com/igdb/image/upload/t_cover_big/co52xh.jpg|0|1
 ngc/Delta Warp (JP).ngc|Delta Warp|https://images.igdb.com/igdb/image/upload/t_cover_big/co8j3g.jpg|0|1
 ngc/Densetsu no Ogre Battle Gaiden - Zenobia no Ouji (JP).ngc|Densetsu no Ogre Battle Gaiden - Zenobia no Ouji|https://images.igdb.com/igdb/image/upload/t_cover_big/co398x.jpg|0|1
@@ -39625,19 +39623,16 @@ ngc/Fatal Fury F-Contact - Pocket Fighting Series (WR).ngc|Fatal Fury F-Contact 
 ngc/Ganbare Neo Poke-kun (Kari) (JP).ngc|Ganbare Neo Poke-kun|https://images.igdb.com/igdb/image/upload/t_cover_big/co94p7.jpg|0|1
 ngc/Infinity Cure (JP).ngc|Infinity Cure|https://images.igdb.com/igdb/image/upload/t_cover_big/co93og.jpg|0|1
 ngc/Kikou Seiki Unitron - Sono Tsuide. Hikari Umareru Chi Yori. (JP).ngc|Kikou Seiki Unitron - Sono Tsuide. Hikari Umareru Chi Yori.||0|1
-ngc/King of Fighters R-2 - Pocket Fighting Series (WR).ngc|King of Fighters R-2 - Pocket Fighting Series||0|0
-ngc/King of Fighters R-2 - Pocket Fighting Series (World) (En,Ja).zip|King of Fighters R-2 - Pocket Fighting Series||0|1
+ngc/King of Fighters R-2 - Pocket Fighting Series (WR).ngc|King of Fighters R-2 - Pocket Fighting Series||0|1
 ngc/King of Fighters, The - Battle de Paradise (JP).ngc|King of Fighters, The - Battle de Paradise|https://images.igdb.com/igdb/image/upload/t_cover_big/cob5m0.jpg|0|1
 ngc/Koi Koi Mahjong (JP) (v08).ngc|Koi Koi Mahjong|https://images.igdb.com/igdb/image/upload/t_cover_big/boogt4dolvnzx9ymu1bn.jpg|0|1
 ngc/Koi Koi Mahjong (JP) (v0B).ngc|Koi Koi Mahjong|https://images.igdb.com/igdb/image/upload/t_cover_big/boogt4dolvnzx9ymu1bn.jpg|0|0
 ngc/Last Blade, The - Beyond the Destiny (US - EU).ngc|Last Blade, The - Beyond the Destiny|https://images.igdb.com/igdb/image/upload/t_cover_big/co5avl.jpg|0|1
 ngc/Magical Drop Pocket (JP).ngc|Magical Drop Pocket|https://images.igdb.com/igdb/image/upload/t_cover_big/co52xj.jpg|0|1
 ngc/Magical Drop Pocket (US - EU).ngc|Magical Drop Pocket|https://images.igdb.com/igdb/image/upload/t_cover_big/co52xj.jpg|0|0
-ngc/Magical Drop Pocket (USA, Europe).zip|Magical Drop Pocket|https://images.igdb.com/igdb/image/upload/t_cover_big/co52xj.jpg|0|0
 ngc/Memories Off - Pure (JP).ngc|Memories Off - Pure|https://images.igdb.com/igdb/image/upload/t_cover_big/coa3g0.jpg|0|1
 ngc/Metal Slug - 1st Mission (WR).ngc|Metal Slug - 1st Mission|https://images.igdb.com/igdb/image/upload/t_cover_big/co2qom.jpg|0|1
 ngc/Metal Slug - 2nd Mission (WR).ngc|Metal Slug - 2nd Mission|https://images.igdb.com/igdb/image/upload/t_cover_big/co2so2.jpg|0|1
-ngc/Metal Slug - 1st Mission (World) (En,Ja).zip|Metal Slug 1st Mission|https://images.igdb.com/igdb/image/upload/t_cover_big/co2qom.jpg|0|1
 ngc/Mezase! Kanji Ou (JP).ngc|Mezase! Kanji Ou|https://images.igdb.com/igdb/image/upload/t_cover_big/q0mecpvkvt7hbdrauye9.jpg|0|1
 ngc/Mizuki Shigeru no Youkai Shashinkan (JP).ngc|Mizuki Shigeru no Youkai Shashinkan|https://images.igdb.com/igdb/image/upload/t_cover_big/co73qx.jpg|0|1
 ngc/Neo 21 - Pocket Casino Series (WR).ngc|Neo 21 - Pocket Casino Series||0|1
@@ -39651,7 +39646,6 @@ ngc/Neo Mystery Bonus - Pocket Casino Series (WR).ngc|Neo Mystery Bonus - Pocket
 ngc/Neo Poke Pro Yakyuu (JP) (v1F).ngc|Neo Poke Pro Yakyuu|https://images.igdb.com/igdb/image/upload/t_cover_big/w7u8cex6j3mhd7ppbdbu.jpg|0|1
 ngc/Neo Poke Pro Yakyuu (JP) (v32).ngc|Neo Poke Pro Yakyuu|https://images.igdb.com/igdb/image/upload/t_cover_big/w7u8cex6j3mhd7ppbdbu.jpg|0|0
 ngc/Neo Turf Masters (WR).ngc|Neo Turf Masters|https://images.igdb.com/igdb/image/upload/t_cover_big/cobmcm.jpg|0|1
-ngc/Neo Turf Masters (World) (En,Ja).zip|Neo Turf Masters|https://images.igdb.com/igdb/image/upload/t_cover_big/cobmcm.jpg|0|0
 ngc/NeoGeo Cup 98 Plus Color - Pocket Sports Series (WR).ngc|NeoGeo Cup 98 Plus Color - Pocket Sports Series||0|1
 ngc/Nige-ron-pa (JP).ngc|Nige-ron-pa|https://images.igdb.com/igdb/image/upload/t_cover_big/co92vk.jpg|0|1
 ngc/Oekaki Puzzle (JP).ngc|Oekaki Puzzle||0|1
@@ -39677,8 +39671,7 @@ ngc/Pocket Love - if (JP).ngc|Pocket Love - if|https://images.igdb.com/igdb/imag
 ngc/Pocket Reversi (EU) (v03).ngc|Pocket Reversi|https://images.igdb.com/igdb/image/upload/t_cover_big/qxoh8soycg8hriqvnb83.jpg|0|1
 ngc/Pocket Reversi (EU) (vA1).ngc|Pocket Reversi|https://images.igdb.com/igdb/image/upload/t_cover_big/qxoh8soycg8hriqvnb83.jpg|0|0
 ngc/Pocket Reversi (JP).ngc|Pocket Reversi|https://images.igdb.com/igdb/image/upload/t_cover_big/qxoh8soycg8hriqvnb83.jpg|0|0
-ngc/Pocket Tennis Color - Pocket Sports Series (WR).ngc|Pocket Tennis Color - Pocket Sports Series||0|0
-ngc/Pocket Tennis Color - Pocket Sports Series (World) (En,Ja).zip|Pocket Tennis Color - Pocket Sports Series||0|1
+ngc/Pocket Tennis Color - Pocket Sports Series (WR).ngc|Pocket Tennis Color - Pocket Sports Series||0|1
 ngc/PP-AA01 - Pusher - Program - Hontai Controller Gawa (JP).ngc|PP-AA01 - Pusher - Program - Hontai Controller Gawa||0|1
 ngc/Puyo Pop (JP) (v05).ngc|Puyo Pop|https://images.igdb.com/igdb/image/upload/t_cover_big/co6itt.jpg|1|1
 ngc/Puyo Pop (US) (v06).ngc|Puyo Pop|https://images.igdb.com/igdb/image/upload/t_cover_big/cobsso.jpg|1|0
@@ -39688,26 +39681,21 @@ ngc/Puzzle Link (US - EU).ngc|Puzzle Link|https://images.igdb.com/igdb/image/upl
 ngc/Puzzle Link 2 (US - EU).ngc|Puzzle Link 2|https://images.igdb.com/igdb/image/upload/t_cover_big/coa34p.jpg|0|1
 ngc/Renketsu Puzzle Tsunagete Pon! Color (JP).ngc|Renketsu Puzzle Tsunagete Pon! Color||0|1
 ngc/Rockman - Battle and Fighters (JP).ngc|Rockman - Battle and Fighters|https://images.igdb.com/igdb/image/upload/t_cover_big/co2me6.jpg|0|1
-ngc/Rockman - Battle & Fighters (Japan).zip|Rockman Battle & Fighters|https://images.igdb.com/igdb/image/upload/t_cover_big/co2me6.jpg|0|1
 ngc/Samurai Shodown! 2 - Pocket Fighting Series (WR).ngc|Samurai Shodown! 2 - Pocket Fighting Series||0|1
 ngc/Shanghai Mini (WR).ngc|Shanghai Mini|https://images.igdb.com/igdb/image/upload/t_cover_big/hkctxqqsmwn3sv9rj0ns.jpg|0|1
 ngc/Shinki Sekai Evolution - Hateshinai Dungeon (JP).ngc|Shinki Sekai Evolution - Hateshinai Dungeon||0|1
 ngc/Shougi no Tatsujin Color (JP).ngc|Shougi no Tatsujin Color||0|1
 ngc/SNK Gals Fighters (JP).ngc|SNK Gals Fighters|https://images.igdb.com/igdb/image/upload/t_cover_big/co3mad.jpg|1|1
 ngc/SNK Gals Fighters (US - EU).ngc|SNK Gals Fighters|https://images.igdb.com/igdb/image/upload/t_cover_big/co3mad.jpg|1|0
-ngc/SNK Gals' Fighters (USA, Europe).zip|SNK Gals' Fighters|https://images.igdb.com/igdb/image/upload/t_cover_big/co3mad.jpg|1|1
 ngc/SNK vs. Capcom - Card Fighters 2 - Expand Edition (JP).ngc|SNK vs. Capcom - Card Fighters 2 - Expand Edition|https://images.igdb.com/igdb/image/upload/t_cover_big/co4o2s.jpg|0|1
 ngc/SNK vs. Capcom - Card Fighters Clash - Capcom Version (US - EU).ngc|SNK vs. Capcom - Card Fighters Clash - Capcom Version||0|1
 ngc/SNK vs. Capcom - Card Fighters Clash - SNK Version (US - EU).ngc|SNK vs. Capcom - Card Fighters Clash - SNK Version|https://images.igdb.com/igdb/image/upload/t_cover_big/co7k02.jpg|0|1
 ngc/SNK vs. Capcom - Gekitotsu Card Fighters - Capcom Supporter Version (JP).ngc|SNK vs. Capcom - Gekitotsu Card Fighters - Capcom Supporter Version||0|1
 ngc/SNK vs. Capcom - Gekitotsu Card Fighters - SNK Supporter Version (JP).ngc|SNK vs. Capcom - Gekitotsu Card Fighters - SNK Supporter Version||0|1
 ngc/SNK vs. Capcom - The Match of the Millennium (WR).ngc|SNK vs. Capcom - The Match of the Millennium|https://images.igdb.com/igdb/image/upload/t_cover_big/co55mi.jpg|7|1
-ngc/SNK vs. Capcom - Card Fighters' Clash - Capcom Version (USA, Europe).zip|SNK vs. Capcom Card Fighters' Clash - SNK Card Fighter's Version||0|1
 ngc/Sonic The Hedgehog - Pocket Adventure (WR).ngc|Sonic The Hedgehog - Pocket Adventure|https://images.igdb.com/igdb/image/upload/t_cover_big/co4se0.jpg|13|1
-ngc/Sonic The Hedgehog - Pocket Adventure (World).zip|Sonic the Hedgehog Pocket Adventure|https://images.igdb.com/igdb/image/upload/t_cover_big/co4se0.jpg|0|1
 ngc/Soreike!! Hanafuda Doujou (JP).ngc|Soreike!! Hanafuda Doujou||0|1
 ngc/Super Real Mahjong - Premium Collection (JP).ngc|Super Real Mahjong - Premium Collection|https://images.igdb.com/igdb/image/upload/t_cover_big/urjdvpkljbatgicybbd8.jpg|0|1
-ngc/Last Blade, The - Beyond the Destiny (Europe).zip|The Last Blade: Beyond the Destiny|https://images.igdb.com/igdb/image/upload/t_cover_big/co5avl.jpg|0|1
 ngc/Tsunagete Pon! 2 (JP).ngc|Tsunagete Pon! 2||0|1
 ngc/Dokodemo Mahjong (JP).ngc|||0|0
 ngp/Baseball Stars - Pocket Sports Series (Japan, Europe) (En,Ja).ngp|Baseball Stars - Pocket Sports Series|https://raw.githubusercontent.com/libretro-thumbnails/SNK_-_Neo_Geo_Pocket/master/Named_Boxarts/Baseball%20Stars%20-%20Pocket%20Sports%20Series%20%28Japan%2C%20Europe%29%20%28En%2CJa%29.png|0|1

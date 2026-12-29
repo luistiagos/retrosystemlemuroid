@@ -39601,11 +39601,9 @@ ngc/Bikkuriman 2000 - Viva! Pocket Festival! (JP).ngc|Bikkuriman 2000 - Viva! Po
 ngc/Biomotor Unitron (JP).ngc|Biomotor Unitron|https://images.launchbox-app.com/a7dadc83-e8b3-48e2-b8d5-c0ad0d6123c9.jpg|0|0
 ngc/Biomotor Unitron (US - EU).ngc|Biomotor Unitron|https://images.launchbox-app.com/363a9ae5-11fb-4583-a688-2073ceb71b07.png|0|1
 ngc/Bust-A-Move Pocket (US).ngc|Bust-A-Move Pocket|https://images.launchbox-app.com/b8a64b20-f4f4-4238-b7d5-f247c04eee2d.png|0|1
-ngc/Bust-A-Move Pocket (USA).zip|Bust-A-Move Pocket|https://images.launchbox-app.com/b8a64b20-f4f4-4238-b7d5-f247c04eee2d.png|0|0
 ngc/Cool Boarders Pocket (JP - EU).ngc|Cool Boarders Pocket|https://images.launchbox-app.com/4c6259c3-1838-473b-a088-b9a741c10c63.jpg|0|1
 ngc/Cool Cool Jam (JP).ngc|Cool Cool Jam|https://images.launchbox-app.com/eb8767ce-d807-4c68-aeac-0e282d429ebd.jpg|0|1
 ngc/Crush Roller (WR).ngc|Crush Roller|https://images.launchbox-app.com/9025de1b-1f51-411f-bdf4-797e3f7ce51d.jpg|0|1
-ngc/Crush Roller (World) (En,Ja).zip|Crush Roller|https://images.launchbox-app.com/9025de1b-1f51-411f-bdf4-797e3f7ce51d.jpg|0|0
 ngc/Dark Arms - Beast Buster 1999 (WR).ngc|Dark Arms - Beast Buster 1999|https://images.launchbox-app.com/04f1ee3c-a23c-4e2a-bd58-9e7e15d1c26f.png|0|1
 ngc/Delta Warp (JP).ngc|Delta Warp|https://images.launchbox-app.com/d1eb6aaa-4ad0-4f49-92bf-b1daea51fc87.png|0|1
 ngc/Densetsu no Ogre Battle Gaiden - Zenobia no Ouji (JP).ngc|Densetsu no Ogre Battle Gaiden - Zenobia no Ouji|https://images.launchbox-app.com/4439ef03-ec8e-44a9-afbb-847c9d13f059.jpg|0|1
@@ -39625,19 +39623,16 @@ ngc/Fatal Fury F-Contact - Pocket Fighting Series (WR).ngc|Fatal Fury F-Contact 
 ngc/Ganbare Neo Poke-kun (Kari) (JP).ngc|Ganbare Neo Poke-kun|https://images.launchbox-app.com/bc417c0b-89a2-48be-af72-a1bb2bb113d9.jpg|0|1
 ngc/Infinity Cure (JP).ngc|Infinity Cure|https://images.launchbox-app.com/595e3881-eab6-42d2-9a15-6163977eb1d1.jpg|0|1
 ngc/Kikou Seiki Unitron - Sono Tsuide. Hikari Umareru Chi Yori. (JP).ngc|Kikou Seiki Unitron - Sono Tsuide. Hikari Umareru Chi Yori.|https://images.launchbox-app.com/b79502eb-b4b2-4b27-a530-aa068ce01e6a.jpg|0|1
-ngc/King of Fighters R-2 - Pocket Fighting Series (WR).ngc|King of Fighters R-2 - Pocket Fighting Series|https://images.launchbox-app.com/r2_88f56a8f-187d-44ef-947c-eb7ad4bba64a.jpg|0|0
-ngc/King of Fighters R-2 - Pocket Fighting Series (World) (En,Ja).zip|King of Fighters R-2 - Pocket Fighting Series|https://images.launchbox-app.com/r2_88f56a8f-187d-44ef-947c-eb7ad4bba64a.jpg|0|1
+ngc/King of Fighters R-2 - Pocket Fighting Series (WR).ngc|King of Fighters R-2 - Pocket Fighting Series|https://images.launchbox-app.com/r2_88f56a8f-187d-44ef-947c-eb7ad4bba64a.jpg|0|1
 ngc/King of Fighters, The - Battle de Paradise (JP).ngc|King of Fighters, The - Battle de Paradise|https://images.launchbox-app.com/a383bbe1-b629-4a0e-8a45-022c80c5bc77.jpg|0|1
 ngc/Koi Koi Mahjong (JP) (v08).ngc|Koi Koi Mahjong|https://images.launchbox-app.com/75c81b08-95a4-4709-b0e4-6ae079ee9170.png|0|1
 ngc/Koi Koi Mahjong (JP) (v0B).ngc|Koi Koi Mahjong|https://images.launchbox-app.com/75c81b08-95a4-4709-b0e4-6ae079ee9170.png|0|0
 ngc/Last Blade, The - Beyond the Destiny (US - EU).ngc|Last Blade, The - Beyond the Destiny|https://images.launchbox-app.com/d38dc50d-75e2-45ce-bdb7-35390fe40f7d.png|0|1
 ngc/Magical Drop Pocket (JP).ngc|Magical Drop Pocket|https://images.launchbox-app.com/0bc95137-4e65-47ff-b166-b51ac0db8fed.png|0|1
 ngc/Magical Drop Pocket (US - EU).ngc|Magical Drop Pocket|https://images.launchbox-app.com/5f3d73b6-0b06-41d4-8668-efef52301b00.png|0|0
-ngc/Magical Drop Pocket (USA, Europe).zip|Magical Drop Pocket|https://images.launchbox-app.com/5f3d73b6-0b06-41d4-8668-efef52301b00.png|0|0
 ngc/Memories Off - Pure (JP).ngc|Memories Off - Pure|https://images.launchbox-app.com/ea8acbdc-129b-408d-8e68-3a728c8dfbc6.jpg|0|1
 ngc/Metal Slug - 1st Mission (WR).ngc|Metal Slug - 1st Mission|https://images.launchbox-app.com/r2_7befedb1-0810-48e1-9117-36afc053b4fc.jpg|0|1
 ngc/Metal Slug - 2nd Mission (WR).ngc|Metal Slug - 2nd Mission|https://images.launchbox-app.com/83e0ea13-35d4-432a-b94e-423e575570c2.png|0|1
-ngc/Metal Slug - 1st Mission (World) (En,Ja).zip|Metal Slug 1st Mission|https://images.launchbox-app.com/r2_7befedb1-0810-48e1-9117-36afc053b4fc.jpg|0|1
 ngc/Mezase! Kanji Ou (JP).ngc|Mezase! Kanji Ou|https://images.launchbox-app.com/1255111c-19df-4499-bb3a-eac519a0895f.jpg|0|1
 ngc/Mizuki Shigeru no Youkai Shashinkan (JP).ngc|Mizuki Shigeru no Youkai Shashinkan|https://images.launchbox-app.com/2119d755-7a8c-42ed-b710-760a262206aa.jpg|0|1
 ngc/Neo 21 - Pocket Casino Series (WR).ngc|Neo 21 - Pocket Casino Series|https://images.launchbox-app.com/c8b0ca65-53c0-4e54-a81b-7f73b4c461d2.jpg|0|1
@@ -39651,7 +39646,6 @@ ngc/Neo Mystery Bonus - Pocket Casino Series (WR).ngc|Neo Mystery Bonus - Pocket
 ngc/Neo Poke Pro Yakyuu (JP) (v1F).ngc|Neo Poke Pro Yakyuu|https://images.launchbox-app.com/d911227b-8eaa-4599-b077-86f3fa8c9d62.jpg|0|1
 ngc/Neo Poke Pro Yakyuu (JP) (v32).ngc|Neo Poke Pro Yakyuu|https://images.launchbox-app.com/d911227b-8eaa-4599-b077-86f3fa8c9d62.jpg|0|0
 ngc/Neo Turf Masters (WR).ngc|Neo Turf Masters|https://raw.githubusercontent.com/libretro-thumbnails/SNK_-_Neo_Geo_Pocket_Color/master/Named_Boxarts/Neo%20Turf%20Masters%20%28World%29%20%28En%2CJa%29.png|0|1
-ngc/Neo Turf Masters (World) (En,Ja).zip|Neo Turf Masters|https://raw.githubusercontent.com/libretro-thumbnails/SNK_-_Neo_Geo_Pocket_Color/master/Named_Boxarts/Neo%20Turf%20Masters%20%28World%29%20%28En%2CJa%29.png|0|0
 ngc/NeoGeo Cup 98 Plus Color - Pocket Sports Series (WR).ngc|NeoGeo Cup 98 Plus Color - Pocket Sports Series|https://images.launchbox-app.com/9392fe41-4f8c-41f0-9b3f-b0d7ac9fc58f.png|0|1
 ngc/Nige-ron-pa (JP).ngc|Nige-ron-pa|https://images.launchbox-app.com/53236a1d-0038-4915-ba33-a5f13f81081b.png|0|1
 ngc/Oekaki Puzzle (JP).ngc|Oekaki Puzzle|https://images.launchbox-app.com/6366adf6-f8a1-4f42-948d-afbfc9605d16.jpg|0|1
@@ -39677,8 +39671,7 @@ ngc/Pocket Love - if (JP).ngc|Pocket Love - if|https://images.launchbox-app.com/
 ngc/Pocket Reversi (EU) (v03).ngc|Pocket Reversi|https://images.launchbox-app.com/78d14d7a-230d-4067-abf9-74a006f735d7.png|0|1
 ngc/Pocket Reversi (EU) (vA1).ngc|Pocket Reversi|https://images.launchbox-app.com/78d14d7a-230d-4067-abf9-74a006f735d7.png|0|0
 ngc/Pocket Reversi (JP).ngc|Pocket Reversi|https://images.launchbox-app.com/4b7677ac-58b6-4341-9043-f9430a67d85c.jpg|0|0
-ngc/Pocket Tennis Color - Pocket Sports Series (WR).ngc|Pocket Tennis Color - Pocket Sports Series|https://images.launchbox-app.com/a4cfdb7a-aca9-423f-bc48-d2065e1bc9f8.png|0|0
-ngc/Pocket Tennis Color - Pocket Sports Series (World) (En,Ja).zip|Pocket Tennis Color - Pocket Sports Series|https://images.launchbox-app.com/a4cfdb7a-aca9-423f-bc48-d2065e1bc9f8.png|0|1
+ngc/Pocket Tennis Color - Pocket Sports Series (WR).ngc|Pocket Tennis Color - Pocket Sports Series|https://images.launchbox-app.com/a4cfdb7a-aca9-423f-bc48-d2065e1bc9f8.png|0|1
 ngc/PP-AA01 - Pusher - Program - Hontai Controller Gawa (JP).ngc|PP-AA01 - Pusher - Program - Hontai Controller Gawa|https://raw.githubusercontent.com/libretro-thumbnails/SNK_-_Neo_Geo_Pocket_Color/master/Named_Titles/PP-AA01%20-%20Pusher%20-%20Program%20-%20Hontai%20Controller%20Gawa%20%28Japan%29.png|0|1
 ngc/Puyo Pop (JP) (v05).ngc|Puyo Pop|https://images.launchbox-app.com/f2cefeeb-72dc-4c03-a2b7-d57be33adc15.jpg|1|1
 ngc/Puyo Pop (US) (v06).ngc|Puyo Pop|https://images.launchbox-app.com/442d8c93-10e3-402a-bbc5-1a640c2d4afc.png|1|0
@@ -39688,26 +39681,21 @@ ngc/Puzzle Link (US - EU).ngc|Puzzle Link|https://raw.githubusercontent.com/libr
 ngc/Puzzle Link 2 (US - EU).ngc|Puzzle Link 2|https://images.launchbox-app.com/58040278-2ab4-4d3d-ac9a-38e3b3d624c8.png|0|1
 ngc/Renketsu Puzzle Tsunagete Pon! Color (JP).ngc|Renketsu Puzzle Tsunagete Pon! Color|https://images.launchbox-app.com/6f0d3a1d-02d4-41b4-a1c7-0c48f7f094eb.jpg|0|1
 ngc/Rockman - Battle and Fighters (JP).ngc|Rockman - Battle and Fighters|https://images.launchbox-app.com/r2_5ce7fbef-acc2-4726-80b4-239665ad54e6.jpg|0|1
-ngc/Rockman - Battle & Fighters (Japan).zip|Rockman Battle & Fighters|https://images.launchbox-app.com/r2_5ce7fbef-acc2-4726-80b4-239665ad54e6.jpg|0|1
 ngc/Samurai Shodown! 2 - Pocket Fighting Series (WR).ngc|Samurai Shodown! 2 - Pocket Fighting Series|https://images.launchbox-app.com/be893893-23cf-4ed2-b350-883145a3dce9.png|0|1
 ngc/Shanghai Mini (WR).ngc|Shanghai Mini|https://images.launchbox-app.com/833c055d-d05c-4d53-9bff-6dae8472303a.png|0|1
 ngc/Shinki Sekai Evolution - Hateshinai Dungeon (JP).ngc|Shinki Sekai Evolution - Hateshinai Dungeon|https://images.launchbox-app.com/c9edf407-777b-43dc-85e6-5c95cca89bcd.png|0|1
 ngc/Shougi no Tatsujin Color (JP).ngc|Shougi no Tatsujin Color|https://images.launchbox-app.com/fd8176a1-0cdf-4a75-bb60-d30cbaa5308f.jpg|0|1
 ngc/SNK Gals Fighters (JP).ngc|SNK Gals Fighters|https://images.launchbox-app.com/07677f38-761a-42a3-9dcc-3802dd285c63.jpg|1|1
 ngc/SNK Gals Fighters (US - EU).ngc|SNK Gals Fighters|https://images.launchbox-app.com/9e32c261-3d50-4aa9-a6f8-c20efbcfa8d2.png|1|0
-ngc/SNK Gals' Fighters (USA, Europe).zip|SNK Gals' Fighters|https://images.launchbox-app.com/9e32c261-3d50-4aa9-a6f8-c20efbcfa8d2.png|1|1
 ngc/SNK vs. Capcom - Card Fighters 2 - Expand Edition (JP).ngc|SNK vs. Capcom - Card Fighters 2 - Expand Edition|https://images.launchbox-app.com/a1804d76-7436-4d83-8d52-97892a5a9ad6.jpg|0|1
 ngc/SNK vs. Capcom - Card Fighters Clash - Capcom Version (US - EU).ngc|SNK vs. Capcom - Card Fighters Clash - Capcom Version|https://images.launchbox-app.com/cf909f25-052e-45a2-aa89-aa0f6d058502.png|0|1
 ngc/SNK vs. Capcom - Card Fighters Clash - SNK Version (US - EU).ngc|SNK vs. Capcom - Card Fighters Clash - SNK Version|https://images.launchbox-app.com/c4e2d792-540c-47c8-bf91-3e42c05c483d.png|0|1
 ngc/SNK vs. Capcom - Gekitotsu Card Fighters - Capcom Supporter Version (JP).ngc|SNK vs. Capcom - Gekitotsu Card Fighters - Capcom Supporter Version|https://images.launchbox-app.com/24e8467a-8c79-4aeb-a384-b6881b6528f4.jpg|0|1
 ngc/SNK vs. Capcom - Gekitotsu Card Fighters - SNK Supporter Version (JP).ngc|SNK vs. Capcom - Gekitotsu Card Fighters - SNK Supporter Version|https://images.launchbox-app.com/49eb14c6-6c1d-4387-9f86-1da8543b7663.png|0|1
 ngc/SNK vs. Capcom - The Match of the Millennium (WR).ngc|SNK vs. Capcom - The Match of the Millennium|https://images.launchbox-app.com/d3ce06e5-d0f7-40b5-96ce-800d6d48c19c.png|7|1
-ngc/SNK vs. Capcom - Card Fighters' Clash - Capcom Version (USA, Europe).zip|SNK vs. Capcom Card Fighters' Clash - SNK Card Fighter's Version|https://images.launchbox-app.com/cf909f25-052e-45a2-aa89-aa0f6d058502.png|0|1
 ngc/Sonic The Hedgehog - Pocket Adventure (WR).ngc|Sonic The Hedgehog - Pocket Adventure|https://images.launchbox-app.com/6a6c4704-a3f9-4d9a-ad36-001935443854.png|13|1
-ngc/Sonic The Hedgehog - Pocket Adventure (World).zip|Sonic the Hedgehog Pocket Adventure|https://images.launchbox-app.com/6a6c4704-a3f9-4d9a-ad36-001935443854.png|0|1
 ngc/Soreike!! Hanafuda Doujou (JP).ngc|Soreike!! Hanafuda Doujou|https://images.launchbox-app.com/93eaa0ab-546b-4a8c-821c-3954dc5b928e.jpg|0|1
 ngc/Super Real Mahjong - Premium Collection (JP).ngc|Super Real Mahjong - Premium Collection|https://images.launchbox-app.com/f8542ed3-e606-4b94-bec9-cf9eeb1283ac.jpg|0|1
-ngc/Last Blade, The - Beyond the Destiny (Europe).zip|The Last Blade: Beyond the Destiny|https://images.launchbox-app.com/d38dc50d-75e2-45ce-bdb7-35390fe40f7d.png|0|1
 ngc/Tsunagete Pon! 2 (JP).ngc|Tsunagete Pon! 2|https://images.launchbox-app.com/a5fbbda8-76b5-4ed1-a33e-f9753a9c3189.jpg|0|1
 ngc/Dokodemo Mahjong (JP).ngc||https://images.launchbox-app.com/75040cdd-2bd7-4679-8bab-d8ccb65d7e11.png|0|0
 ngp/Baseball Stars - Pocket Sports Series (Japan, Europe) (En,Ja).ngp|Baseball Stars - Pocket Sports Series|https://images.launchbox-app.com/494c3f29-908c-40b8-995e-3c847dc63a9c.jpg|0|1

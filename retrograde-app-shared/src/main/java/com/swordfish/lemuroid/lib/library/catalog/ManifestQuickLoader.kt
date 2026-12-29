@@ -185,7 +185,10 @@ class ManifestQuickLoader(
         //   v52  capas (3º campo) geradas do banco do romsrepository (D1: cover2d, senão image, senão thumbnail),
         //          só nas linhas com ROM e INFO no banco: 18.973 ganham capa, 36.389 trocam, 833 esvaziam
         //          (romsrepository docs/backlog/2026-12-12-estrategia-metadados-e-capas.md §14.58-§14.61).
-        private const val MANIFEST_SCHEMA_VERSION = 52
+        //   v53  ngc: saem as 12 linhas .zip repetidas (mesmo link do par .ngc, que fica); King of Fighters R-2 e
+        //          Pocket Tennis Color passam a ter o .ngc como representante. As 12 .zip de ngp ficam: são a
+        //          única versão, e abrem pelo conteúdo (GameCacheUtils.getRawRomNamedAsZip).
+        private const val MANIFEST_SCHEMA_VERSION = 53
 
         // Arcade sub-systems split out of the generic `fbneo` system by the v24 reclassification.
         private val ARCADE_SUBSYSTEMS = setOf(

@@ -198,6 +198,7 @@ Constante em `ManifestQuickLoader` para controle de versão do **esquema/conteú
 | 50 | Arcade: o arcadeitalia trocou o formato das URLs de imagem e o antigo passou a devolver HTML com 200 (15.943 jogos sem capa). Formato atual: `https://adb.arcadeitalia.net/media/mame/machines/<rom>/title` |
 | 51 | PC-FX (+74) e DOS (+11.966) adicionados a partir do romsrepository |
 | 52 | Capas (3º campo) geradas do banco do romsrepository (`tools/metadados/gerar_manifesto.py`, D1 = `cover2d_url`, senão `image_url`, senão `thumbnail_url`), só nas linhas com ROM e INFO no banco: 18.973 ganham capa, 36.389 trocam, 833 esvaziam. Esvaziar só chega a instalação nova (fora o arcadeitalia; ver `GameDao.updateManifestFieldsWithTitle`) |
+| 53 | Neo Geo Pocket Color: saem as 12 linhas `.zip` repetidas (mesmo link do par `.ngc`); King of Fighters R-2 e Pocket Tennis Color ganham o `.ngc` como representante. As 12 `.zip` de `ngp/` ficam: são ROM crua com nome `.zip`, aberta pelo conteúdo (`GameCacheUtils.getRawRomNamedAsZip`) |
 
 ### Backfill de capas (`super_scrapper`)
 
