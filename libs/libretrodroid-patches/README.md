@@ -100,3 +100,24 @@ foreach ($abi in 'arm64-v8a','armeabi-v7a','x86','x86_64') {
 
 O mesmo `tests/native/test-fpssync-vsync.ps1` cobre a troca. Contra o AAR anterior, quatro casos falham com
 `wait() did not return`. Ele mede cadência: rodar com a máquina folgada, senão até os casos antigos falham.
+
+# Som dos núcleos que entregam uma amostra por vez (`audio-amostra-avulsa.patch`)
+
+Correção de 2026-12-29 para `2026-12-29-atari-st-nao-abre-falta-tos-img` (em `docs/bugs/`; a pasta muda com o estado).
+Aplicar depois dos dois de `fpssync`. `callback_audio_sample` só escrevia uma linha no log e descartava a amostra. O
+Hatari (Atari ST) só tem essa saída de som, e outros núcleos também a usam (lista e medição no documento do bug).
+Agora as amostras são juntadas em blocos e escritas pelo mesmo caminho da entrega em lote; o que sobra é escrito no fim
+de cada `retro_run`, e um lote que chegue no meio espera as avulsas anteriores, para manter a ordem.
+
+`Audio::write` passou a voltar na hora quando a saída de som não abriu (`fifoBuffer` nulo). Antes derrubava o jogo, e
+esses núcleos passam por ali pela primeira vez.
+
+Só os quatro `jni/*/liblibretrodroid.so` do AAR foram trocados, com a mesma receita de `ninja` + `llvm-strip` da seção
+anterior. Os campos novos ficam no fim da classe, para o teste também rodar contra o `.so` antigo (controle negativo):
+
+```powershell
+git -C ../LibretroDroid-patched apply "$PWD/libs/libretrodroid-patches/audio-amostra-avulsa.patch"
+./tests/native/test-audio-sample.ps1 -Serial <aparelho arm64>      # ou -Abi x86_64 no AVD
+```
+
+Contra o AAR anterior, só o controle (entrega em lote) passa, e o último caso cai com `Segmentation fault`.

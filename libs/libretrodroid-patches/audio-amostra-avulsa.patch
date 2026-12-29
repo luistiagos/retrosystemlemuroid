@@ -1,0 +1,112 @@
+diff --git a/libretrodroid/src/main/cpp/audio.cpp b/libretrodroid/src/main/cpp/audio.cpp
+--- a/libretrodroid/src/main/cpp/audio.cpp
++++ b/libretrodroid/src/main/cpp/audio.cpp
+@@ -98,6 +98,9 @@
+ }
+ 
+ void Audio::write(const int16_t *data, size_t frames) {
++    // The device refused the output stream (see initializeStream): the game goes on without sound.
++    if (fifoBuffer == nullptr) return;
++
+     fifoBuffer->write(data, frames * 2);
+ }
+ 
+diff --git a/libretrodroid/src/main/cpp/libretrodroid.cpp b/libretrodroid/src/main/cpp/libretrodroid.cpp
+--- a/libretrodroid/src/main/cpp/libretrodroid.cpp
++++ b/libretrodroid/src/main/cpp/libretrodroid.cpp
+@@ -66,7 +66,7 @@
+ }
+ 
+ void LibretroDroid::callback_audio_sample(int16_t left, int16_t right) {
+-    LOGE("callback audio sample (left, right) has been called");
++    LibretroDroid::getInstance().handleAudioSample(left, right);
+ }
+ 
+ size_t LibretroDroid::callback_set_audio_sample_batch(const int16_t *data, size_t frames) {
+@@ -101,6 +101,7 @@
+     input = nullptr;
+     rumble = nullptr;
+     runtimeResumed = false;
++    pendingAudioFrames = 0;
+ }
+ 
+ int LibretroDroid::availableDisks() {
+@@ -471,8 +472,10 @@
+         frames = std::min(requestedFrames, 2u);
+     }
+ 
+-    for (size_t i = 0; i < frames * frameSpeed; i++)
++    for (size_t i = 0; i < frames * frameSpeed; i++) {
+         core->retro_run();
++        flushPendingAudioSamples();
++    }
+ 
+     auto &environment = Environment::getInstance();
+     if (environment.isSystemAVInfoUpdated()) {
+@@ -581,10 +584,29 @@
+ }
+ 
+ size_t LibretroDroid::handleAudioCallback(const int16_t *data, size_t frames) {
++    // Keeps the order for a core that uses both callbacks.
++    flushPendingAudioSamples();
++
+     if (audio && audioEnabled) {
+         audio->write(data, frames);
+     }
+     return frames;
++}
++
++void LibretroDroid::handleAudioSample(int16_t left, int16_t right) {
++    pendingAudio[pendingAudioFrames * 2] = left;
++    pendingAudio[pendingAudioFrames * 2 + 1] = right;
++
++    if (++pendingAudioFrames == PENDING_AUDIO_FRAMES) {
++        flushPendingAudioSamples();
++    }
++}
++
++void LibretroDroid::flushPendingAudioSamples() {
++    if (pendingAudioFrames > 0 && audio && audioEnabled) {
++        audio->write(pendingAudio.data(), pendingAudioFrames);
++    }
++    pendingAudioFrames = 0;
+ }
+ 
+ int16_t LibretroDroid::handleSetInputState(
+diff --git a/libretrodroid/src/main/cpp/libretrodroid.h b/libretrodroid/src/main/cpp/libretrodroid.h
+--- a/libretrodroid/src/main/cpp/libretrodroid.h
++++ b/libretrodroid/src/main/cpp/libretrodroid.h
+@@ -22,6 +22,7 @@
+ 
+ #include <EGL/egl.h>
+ 
++#include <array>
+ #include <string>
+ #include <vector>
+ #include <unordered_set>
+@@ -138,10 +139,12 @@
+     // Handle callbacks
+     void handleVideoRefresh(const void *data, unsigned width, unsigned height, size_t pitch);
+     size_t handleAudioCallback(const int16_t* data, size_t frames);
++    void handleAudioSample(int16_t left, int16_t right);
+     int16_t handleSetInputState(unsigned port, unsigned device, unsigned index, unsigned id);
+     uintptr_t handleGetCurrentFrameBuffer();
+ 
+ private:
++    void flushPendingAudioSamples();
+     void updateAudioSampleRateMultiplier();
+     void updateSystemAVTiming(double contentRefreshRate, double audioSampleRate);
+     float findDefaultAspectRatio(const retro_system_av_info &system_av_info);
+@@ -186,6 +189,12 @@
+     std::unique_ptr<FPSSync> fpsSync;
+     std::unique_ptr<Input> input;
+     std::unique_ptr<Rumble> rumble;
++
++    // Some cores (Hatari, FreeIntv...) deliver the sound one frame at a time. The frames are gathered
++    // here and written together. Last fields of the class, so the layout of the others never moves.
++    static constexpr size_t PENDING_AUDIO_FRAMES = 512;
++    std::array<int16_t, PENDING_AUDIO_FRAMES * 2> pendingAudio {};
++    size_t pendingAudioFrames = 0;
+ };
+ 
+ } //namespace libretrodroid

@@ -54,3 +54,34 @@ massa no log do AVD. O silêncio em si não foi medido. Não verifiquei se outro
   log por amostra. Patch em `libs/libretrodroid-patches/`, AAR novo comparado, e som medido na gravação do emulador.
 - **T3:** jogar alguns títulos com o TOS 1.02. Com o EmuTOS, o Kick Off 2 mostrou "Low memory allocated ERROR"; não sei se é do EmuTOS, da
   memória configurada ou do disco.
+
+## Análise da correção (2026-12-29, antes de editar)
+
+**Símbolos abertos**
+
+- `GameLoader.kt` (`load`) — chama `BiosManager.getMissingBiosFiles`; lista não vazia vira `GameLoaderError.MissingBiosFiles`.
+- `GameViewModelRetroGameView.kt` — nesse erro, mostra a mensagem de carregamento da BIOS, chama `BiosDownloader.downloadMissing` uma vez e
+  tenta de novo. Se o download falha, mostra `game_loader_error_missing_bios`. Celular e TV usam este mesmo caminho.
+- `BiosDownloader.downloadSingle` — busca `<depósito>/tos.img` na raiz e confere o MD5 de `SUPPORTED_BIOS`; MD5 errado apaga e dá erro.
+- `BiosManager.isBiosFileAvailable` — `tos.img` com outro MD5 é apagado e baixado de novo. Vale para quem pôs um TOS próprio na pasta; é a
+  regra de todas as BIOS do aplicativo.
+- `libretrodroid.cpp::step` — roda `retro_run` até `frames * frameSpeed` vezes. É o fim de cada chamada que encerra um lote de amostras.
+- `audio.cpp::Audio::write` — grava na fila sem conferir se ela existe. Se a saída de som não abre, `fifoBuffer` é nulo e a chamada derruba o
+  jogo. Os núcleos de amostra única nunca passavam por aqui; com a T2 passam, então a proteção entra junto.
+
+**Medições**
+
+- `curl .../bios/resolve/main/tos.img`: 196.608 bytes, MD5 e CRC32 iguais aos da Evidência; cabeçalho `602e 0102`, data 22/04/1987.
+- `llvm-objdump --disassemble-symbols=retro_set_audio_sample_batch` no Hatari empacotado (x86_64): só `retq`. O núcleo ignora a entrega em
+  lote; a de amostra única é a única saída de som dele.
+- **Outros núcleos com a mesma entrega**, pelo desensamblado dos 52 `.so` x86_64 (quem lê o ponteiro guardado e chama por ele): FreeIntv
+  (Intellivision), atari800, Caprice32 (Amstrad CPC), SameDuck (Mega Duck) e Uzem (Uzebox). Ter a chamada não prova que ela é usada: falta
+  medir o som de cada um, antes e depois. FreeChaF e Vircon32 guardam o ponteiro e não o leem. Citra não exporta o símbolo e não foi visto.
+- Catálogo de Atari ST, `catalog_manifest.txt`: 734 linhas — 279 `.ipf`, 224 `.stx`, 231 `.st`.
+
+**Tasks**
+
+- T1: `GameSystem.kt` (`ATARI_ST`) e `BiosManager.SUPPORTED_BIOS`. Prova: teste de unidade e AVD sem a BIOS.
+- T2: `libretrodroid.cpp/.h` (juntar e descarregar no fim de cada `retro_run`, na ordem certa se o núcleo misturar as duas entregas) e
+  `Audio::write`. Prova: teste nativo contra o `.so` do AAR, com o anterior como controle, e gravação do emulador.
+- T3: títulos `.st`, `.stx` e `.ipf` com o TOS 1.02.
