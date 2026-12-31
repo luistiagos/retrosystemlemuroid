@@ -7,15 +7,17 @@ import com.swordfish.lemuroid.lib.library.GameSystem
 import com.swordfish.lemuroid.lib.library.SystemID
 import com.swordfish.lemuroid.lib.library.db.entity.DataFile
 import com.swordfish.lemuroid.lib.library.db.entity.Game
+import com.swordfish.lemuroid.lib.storage.RomFiles
+import com.swordfish.lemuroid.lib.storage.floppy.IpfToStxConverter
 import timber.log.Timber
 import java.io.File
+import java.io.IOException
 import java.io.RandomAccessFile
 import java.util.zip.ZipException
 import java.util.zip.ZipFile
 import java.util.zip.ZipInputStream
 
 object GameCacheUtils {
-
     /**
      * Extensions that indicate a disc image entry inside a zip archive.
      * Presence of any of these in the zip's central directory means the zip
@@ -202,6 +204,7 @@ object GameCacheUtils {
         }
         return null
     }
+
     /**
      * Finds the first non-directory entry inside [zipFile] whose extension is
      * declared in the system's [GameSystem.supportedExtensions]. Returns the
@@ -302,6 +305,40 @@ object GameCacheUtils {
             cacheFile.length() == originalFile.length() &&
                 cacheFile.lastModified() >= originalFile.lastModified()
         return if (isUpToDate) cacheFile else originalFile.copyTo(cacheFile, overwrite = true)
+    }
+
+    /**
+     * The packaged Atari ST core (Hatari) does not read IPF floppies and says nothing about it: the
+     * player ends up on an empty ST desktop. Replaces each one in [romFiles] with an STX copy, which
+     * the core reads: docs/bugs, 2026-12-29-atari-st-ipf-nao-abre-nucleo-sem-suporte.
+     */
+    fun replaceUnsupportedFloppies(
+        context: Context,
+        game: Game,
+        romFiles: RomFiles,
+    ): RomFiles {
+        if (game.systemId != SystemID.ATARI_ST.dbname || romFiles !is RomFiles.Standard) return romFiles
+        return RomFiles.Standard(
+            romFiles.files.map { file ->
+                if (file.extension.equals("ipf", ignoreCase = true)) getStxCopy(context, game, file) else file
+            },
+        )
+    }
+
+    private fun getStxCopy(
+        context: Context,
+        game: Game,
+        ipfFile: File,
+    ): File {
+        val stxFile = getCacheFileForGame(LOCAL_ROMS_CACHE_SUBFOLDER, context, game, "${ipfFile.name}.stx")
+        if (stxFile.length() > 0L && stxFile.lastModified() >= ipfFile.lastModified()) return stxFile
+
+        // Written aside and then renamed, so that an interrupted conversion is never taken for a whole one.
+        val partialFile = File(stxFile.path + ".part")
+        partialFile.writeBytes(IpfToStxConverter.convert(ipfFile.readBytes()))
+        stxFile.delete()
+        if (!partialFile.renameTo(stxFile)) throw IOException("Cannot write ${stxFile.name}")
+        return stxFile
     }
 
     fun getDataFileForGame(

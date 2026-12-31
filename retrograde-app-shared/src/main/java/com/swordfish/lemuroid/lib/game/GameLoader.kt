@@ -38,6 +38,8 @@ import com.swordfish.lemuroid.lib.saves.SavesManager
 import com.swordfish.lemuroid.lib.saves.StatesManager
 import com.swordfish.lemuroid.lib.storage.DirectoriesManager
 import com.swordfish.lemuroid.lib.storage.RomFiles
+import com.swordfish.lemuroid.lib.storage.floppy.InvalidIpfException
+import com.swordfish.lemuroid.lib.storage.local.GameCacheUtils
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
@@ -124,7 +126,8 @@ class GameLoader(
                             async {
                                 val useVFS = systemCoreConfig.supportsLibretroVFS && directLoad
                                 val dataFiles = retrogradeDatabase.dataFileDao().selectDataFilesForGame(game.id)
-                                lemuroidLibrary.getGameFiles(game, dataFiles, useVFS)
+                                val romFiles = lemuroidLibrary.getGameFiles(game, dataFiles, useVFS)
+                                GameCacheUtils.replaceUnsupportedFloppies(appContext, game, romFiles)
                             }
                         val deferredSaveRAM =
                             async {
@@ -190,6 +193,10 @@ class GameLoader(
                 throw e
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
+            } catch (e: InvalidIpfException) {
+                // The file is what is wrong: the generic message blames the core and suggests a factory reset.
+                Timber.e(e, "Error while preparing game")
+                throw GameLoaderException(GameLoaderError.LoadGame)
             } catch (e: Exception) {
                 Timber.e(e, "Error while preparing game")
                 throw GameLoaderException(GameLoaderError.Generic)
