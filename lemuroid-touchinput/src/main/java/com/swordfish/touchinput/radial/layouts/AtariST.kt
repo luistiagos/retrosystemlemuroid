@@ -21,13 +21,16 @@ import kotlinx.collections.immutable.persistentMapOf
 /**
  * Atari ST controller layout (Hatari core).
  *
- * Hatari maps RetroPad → Atari ST joystick (from retro_input_descriptor):
- *   D-pad                   → Joystick directions
- *   RetroPad B (BUTTON_B)   → Fire / OK
- *   RetroPad A (BUTTON_A)   → Fire 2 / Right Shift
- *   RetroPad L (L1)         → Virtual keyboard toggle
- *   RetroPad START          → Return
- *   RetroPad SELECT         → Option / Pause
+ * What each button does in the core, with the options set for ATARI_ST in GameSystem.kt:
+ *   D-pad                   → Joystick directions (in mouse mode, moves the mouse)
+ *   RetroPad B (BUTTON_B)   → Fire (in mouse mode, left click)
+ *   RetroPad A (BUTTON_A)   → Turbo fire (in mouse mode, right click)
+ *   RetroPad START          → Fire, so that Start begins the game
+ *   RetroPad L (L1)         → Switches between joystick and mouse (sent by the select button)
+ *   RetroPad X (BUTTON_X)   → Virtual keyboard (sent by the keyboard button)
+ *
+ * SELECT and L3 do nothing: they are the first button of the menu shortcuts and also reach the core.
+ * With the virtual keyboard open, the D-pad picks the key and B presses it.
  */
 @Composable
 fun PadKitScope.AtariSTLeft(
@@ -39,8 +42,8 @@ fun PadKitScope.AtariSTLeft(
         modifier = modifier,
         primaryDial = { LemuroidControlCross(id = Id.DiscreteDirection(ComposeTouchLayouts.MOTION_SOURCE_DPAD)) },
         secondaryDials = {
-            SecondaryButtonSelect(position = 1)
-            SecondaryButtonKeyboard(settings)
+            SecondaryButtonSelect(position = 1, keyCode = KeyEvent.KEYCODE_BUTTON_L1)
+            SecondaryButtonKeyboard(settings, keyCode = KeyEvent.KEYCODE_BUTTON_X)
         },
     )
 }

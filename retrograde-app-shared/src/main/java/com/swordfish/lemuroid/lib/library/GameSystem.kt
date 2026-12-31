@@ -3566,6 +3566,32 @@ data class GameSystem(
                             defaultSettings =
                                 listOf(
                                     CoreVariable("hatari_fastfdc", "false"),
+                                    // By default the D-pad moves the ST mouse. L1 switches to the mouse, for the games
+                                    // that need it (Lemmings).
+                                    CoreVariable("hatari_start_in_mouse_mode", "false"),
+                                    CoreVariable("hatari_mapper_l", "TOGGLE_JOYMOUSE"),
+                                    // Default: the core's own settings panel, which aborts the process on
+                                    // Android 7.1 (FORTIFY: vsprintf). Fire is what starts the games.
+                                    CoreVariable("hatari_mapper_start", "JOYSTICK_FIRE"),
+                                    // The keyboard button of the touch pad sends X.
+                                    CoreVariable("hatari_mapper_x", "TOGGLE_VKBD"),
+                                    // Never leave an input on "---" (the default of L3 and of both sticks): on ARM
+                                    // the core then sends 0xFF to the ST, which reads it as joystick data. The
+                                    // D-pad of a gamepad also arrives as the left stick, so the character would
+                                    // jump and shoot by itself.
+                                    CoreVariable("hatari_mapper_lu", "JOYSTICK_UP"),
+                                    CoreVariable("hatari_mapper_ld", "JOYSTICK_DOWN"),
+                                    CoreVariable("hatari_mapper_ll", "JOYSTICK_LEFT"),
+                                    CoreVariable("hatari_mapper_lr", "JOYSTICK_RIGHT"),
+                                    CoreVariable("hatari_mapper_ru", "JOYSTICK_UP"),
+                                    CoreVariable("hatari_mapper_rd", "JOYSTICK_DOWN"),
+                                    CoreVariable("hatari_mapper_rl", "JOYSTICK_LEFT"),
+                                    CoreVariable("hatari_mapper_rr", "JOYSTICK_RIGHT"),
+                                    // The core also gets the first button of the menu shortcut (L3 + R3 or
+                                    // Select + Start), so both have a key that does nothing alone: with the
+                                    // keyboard or the mouse on them, the D-pad is dead after the menu.
+                                    CoreVariable("hatari_mapper_l3", "RETROK_LCTRL"),
+                                    CoreVariable("hatari_mapper_select", "RETROK_LCTRL"),
                                 ),
                             statesSupported = true,
                             skipDuplicateFrames = false,

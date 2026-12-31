@@ -14,10 +14,13 @@ import gg.padkit.layouts.radial.secondarydials.LayoutRadialSecondaryDialsScope
 
 context(PadKitScope, LayoutRadialSecondaryDialsScope)
 @Composable
-fun SecondaryButtonSelect(position: Int = 0) {
+fun SecondaryButtonSelect(
+    position: Int = 0,
+    keyCode: Int = KeyEvent.KEYCODE_BUTTON_SELECT,
+) {
     LemuroidControlButton(
         modifier = Modifier.radialPosition(120f - 30f * position),
-        id = Id.Key(KeyEvent.KEYCODE_BUTTON_SELECT),
+        id = Id.Key(keyCode),
         icon = R.drawable.button_select,
     )
 }
