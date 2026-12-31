@@ -128,9 +128,19 @@ jogo abre sempre. Prova: teste de unidade, comparação ligado/desligado em todo
 - Outros sistemas que a T2 destravou, antes e depois: Atari 800 0 de 16 e 15 de 21; Mega Duck 0 de 16 e 14 de 19; Uzebox 0 de 19 e 2 de 21;
   Amstrad CPC 0 de 10 e 2 de 18. **Intellivision sem prova de som:** o Astrosmash abre e não descarta amostra, mas a tela de título gravada é muda.
 
+## Aparelho físico (2026-12-31)
+
+moto g86 5G, Android 17, arm64, 1.17.55-DEBUG instalado do zero com o mesmo código dos commits acima:
+
+- Primeira abertura, sem `tos.img`: `MissingBiosFiles` às 11:19:43, download em 2 s, `MD5 OK`, e o Kick Off 2 abriu (`evidencias/04`).
+- Rick Dangerous, Buggy Boy e Bubble Bobble também abrem. Os três primeiros a 60 quadros por segundo e com 0 amostra descartada; no
+  Bubble Bobble não medi isso.
+- Som: no `dumpsys media.audio_flinger`, a saída que toca a faixa do jogo registra cerca de -40 dB no Rick Dangerous, a partir do momento em
+  que a imagem aparece, e -37 dB na abertura do Bubble Bobble. O volume do celular foi zerado depois disso.
+
 ## Limites
 
-- Só AVD x86_64 com Android 7.1. **Aparelho físico não testado** e nada foi publicado.
+- Provado em AVD x86_64 (Android 7.1) e em um aparelho arm64 (moto g86). ARM de 32 bits não testado. Nada foi publicado.
 - A carga ficou mais longa: a primeira imagem do Kick Off 2 vai do quadro ~2.880 (48 s) ao ~3.960 (66 s), com a tela branca e sem aviso.
 - Arkanoid para na área de trabalho, porque o disco não inicia sozinho. Xenon 2 não abriu em nenhuma configuração; causa não encontrada.
 - `.ipf`, direcional em modo mouse e Start que fecha o jogo têm registro próprio em `aberto/`.

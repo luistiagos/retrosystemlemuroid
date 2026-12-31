@@ -22,7 +22,9 @@ o mouse do computador. Vale para toque, controle e TV: é o estado inicial do n�
   anda e só um jogador entra (`evidencias/01`).
 - Botões, no mesmo frontend: L3 (o que o botão de teclado envia) não faz nada; X abre o teclado virtual; Start derruba o núcleo
   (`2026-12-29-atari-st-start-fecha-o-jogo`).
-- **Não testado:** o toque no direcional dentro do aplicativo e aparelho físico.
+- Aplicativo no moto g86 5G (Android 17, arm64), 2026-12-31, por toque: na partida, DIREITA segurada por 1,5 s não move o personagem; depois de
+  um Select ele anda (`evidencias/02`).
+- **Não testado:** controle físico.
 
 ## Causa-raiz
 
