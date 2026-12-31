@@ -20,7 +20,8 @@ com o Fire.
   não tem programa; o Pharaoh III tem setor de partida e para mesmo assim. Conferido pela tela final e pelo diretório do disco convertido.
 - Amostra de 15 desses 59, com os dois cliques feitos por roteiro: 15 abriram o jogo (`evidencias/06` do bug de origem, em `docs/bugs/testado/`).
 - No aplicativo (Android 7.1, por toque): 500cc Grand Prix mostra `GP.PRG`, e os dois cliques o iniciam.
-- **Não medido:** quantos dos 455 arquivos `.st` e `.stx` fazem o mesmo. O Arkanoid e o Xenon fazem (bugs irmãos de 2026-12-29).
+- **Não medido:** quantos dos 455 arquivos `.st` e `.stx` fazem o mesmo. O Arkanoid e o Xenon fazem (bugs irmãos de 2026-12-29), e o
+  Bubble Ghost (`.stx`, `GHOST.PRG`) também, visto no aplicativo em 2026-12-31.
 
 ## Causa-raiz
 

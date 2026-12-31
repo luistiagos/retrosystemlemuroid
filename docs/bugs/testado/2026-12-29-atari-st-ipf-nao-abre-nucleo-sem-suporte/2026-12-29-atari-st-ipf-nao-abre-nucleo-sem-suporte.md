@@ -130,6 +130,16 @@ Commit `81ee7bd`:
 - moto g86 (arm64), **sem o aplicativo**, porque estava bloqueado: conversão de 3 discos em 95 a 171 ms cada, resultado idêntico ao do PC
   (SHA-1); o núcleo arm64 do pacote roda Action Service e Silkworm com som.
 
+**E2E no APK final** (emulador Android 7.1 x86_64, APK instalado com o mesmo MD5 do build), pela tela do aplicativo:
+
+- Thunder Burner, nunca baixado ali: busca, download, abertura (cerca de 40 s de tela preta, o carregamento), menu e partida com o
+  direcional movendo o robô (`evidencias/07`).
+- Saiu, apaguei a cópia `.stx` do cache e reabri: a conversão se refez com o mesmo MD5, o save automático voltou, e o jogo seguiu lendo o
+  disco até o menu e a partida.
+- Bubble Ghost, `.stx` de origem: baixa e lê o disco, sem cópia convertida no cache.
+- Action Service abre. Nenhum crash, ANR ou erro de conversão no log.
+- O moto g86 não estava na rede: o aplicativo em ARM continua sem teste.
+
 ## Limites
 
 - **59 dos 213 títulos ainda terminam na área de trabalho até o cliente dar os dois cliques**, e nada na tela explica isso.
