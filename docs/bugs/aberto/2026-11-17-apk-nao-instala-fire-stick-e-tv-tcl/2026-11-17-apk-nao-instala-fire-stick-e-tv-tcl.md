@@ -1,5 +1,5 @@
 ---
-movido_por: gerador - 2026-12-11 - "publicado/1.17.44 contem o movimento para testado/ e os commits que citam a demanda"
+movido_por: triagem - 2026-12-31 - "Bug corrigido que volta: conferir a versao do cliente e reabrir"
 versao_minima: 1.17.44
 ---
 # [BUG] APK (`retro-game-system-armv7.apk`) não instala no Fire TV Stick e na Smart TV TCL Android
@@ -9,6 +9,107 @@ versao_minima: 1.17.44
 **Complexidade:** alta — envolve tamanho/empacotamento dos cores em `:bundled-cores` (`libmamearcade_libretro_android.so` de 168,9 MiB) e ativos em `lemuroid-app/src/main/assets/`, ou investigação de rejeição do `PackageInstaller` em Fire OS / Android TV
 **Branch:** version10
 **Origem:** triagem dos chamados #344 (sessão `159056077574279@lid`) e #397 (sessão `50380083839110@lid`)
+**REABERTO em 2026-12-31:** a mesma mensagem numa Smart TV TCL, com o APK já enxuto (chamado #696; o cliente citou "3,7 GB de espaço", sem dizer se livre ou total)
+
+---
+
+## Reaberto 2026-12-31 — chamado #696 (Smart TV TCL 43)
+
+Problema: #5 (no painel ainda consta como `corrigido` na 1.17.44; reabrir é do operador, na tela).
+
+Sessão `81578743054339@lid`, conta 3767, horários UTC.
+
+- `[255775]` 25/12 00:07: o cliente informa a TV, *"TCL 43"*.
+- `[264824]` 31/12 02:43: foto da TV com *"Retro Game System"*, *"O app não foi instalado."* e o botão *"CONCLUÍDO"*.
+- `[264828]` 02:44: baixou *"pelo Downloader"*, com o código 2835763 (`[264825]`).
+- `[264836]` 02:46: *"3,7 GB de espaço"*.
+- `[264837]` 02:46: o agente passou o caso ao suporte. Nenhum humano respondeu até 31/12 17:35.
+
+**A versão dele contém a correção.** Medido em 2026-12-31: `https://go.aftvnews.com/2835763` aponta para
+`https://versions.digitalstoregames.com/RetroGameSystem/retro-game-system-armv7.apk`, que responde `Content-Length: 103709082` e
+`Last-Modified: Mon, 21 Dec 2026 20:04:27 GMT`. É o APK enxuto (a correção saiu na 1.17.44, em 11/12), e o download foi dez dias
+depois. A validação que faltava ("confirmar instalação via Downloader em TCL Android TV") deu negativa.
+
+**O que muda na análise.** A triagem leu *"3,7 GB de espaço"* como espaço livre e descartou armazenamento. A leitura não se
+sustenta (ver a análise abaixo): o cliente já tinha dito *"Mas ela tem pouco armazenamento"* (`[255779]`, 25/12 00:09), a frase
+não diz se é livre ou total, e a mensagem genérica **é** a de falta de espaço até o Android 12.
+
+### Análise de 2026-12-31 (2ª passada, antes de editar código)
+
+**1. O que a frase "O app não foi instalado." quer dizer** (fonte AOSP `packages/PackageInstaller`, aberta nesta data):
+
+| Android | Falta de espaço aparece como | Onde |
+|---|---|---|
+| 9 a 11 | "O app não foi instalado." (**toda** falha aparece assim) | `InstallInstalling::launchFailure(legacyStatus, msg)` não envia `EXTRA_STATUS`; `InstallFailed` assume `STATUS_FAILURE` |
+| 12 | "O app não foi instalado." | `InstallInstalling::onCreate`: `createSession(params)` lança `IOException` (`PackageHelper.resolveInstallVolume`, "no room on allowed volumes") -> `launchFailure(STATUS_FAILURE, INSTALL_FAILED_INTERNAL_ERROR)` |
+| 14 | "Ocorreu um problema ao analisar o pacote." | `InstallStaging::showError` |
+
+O diálogo "Sem espaço" só sai quando a falta aparece **depois** de a sessão ser criada. A frase não exclui espaço.
+
+**2. Quanto espaço o instalador com tela exige.** O caminho do Downloader (`content://`) guarda mais uma cópia do APK do que o
+`pm install` usado na prova A/B abaixo. Livre antes do download >= **4 x APK + 2 x `lib/` extraído + reserva**: download, cópia de preparo
+(só apagada em `DeleteStagedFileOnResult::onDestroy`, depois do resultado), cópia da sessão, e mais APK + `lib/` que a conferência final
+exige (`PackageManagerServiceUtils::getMinimalPackageInfo`). A reserva é `min(5% da partição, 500 MiB)`
+(`StorageManager::getStorageLowBytes`; 415 MB neste AVD), não 500 MB fixos. Previsão: 1.220 MB para a 1.17.55 e 788 MB sem os 5 núcleos.
+
+**3. Reproduzido com a 1.17.55 publicada**, Android 12 de TV 32-bit (AVD `lemu_api31_32bit`, `/data` de 8,3 GB, Play Protect ativo),
+pela tela do instalador. APK `armv7` com `lib/armeabi-v7a` renomeado para `lib/x86` e reassinado com a mesma chave:
+
+| APK | Livre antes do download | Tela |
+|---|---|---|
+| 1.17.55 (106 MB) | 7,4 GB | App installed. |
+| 1.17.55 (106 MB) | 850 MB | **App not installed. / Done** (`InstallFailed: Installation status code: 1`) |
+| 1.17.55 sem os 5 maiores núcleos (62 MB) | 850 MB | App installed. |
+| 1.17.55 | 1.190 MB | Out of space |
+| 1.17.55 | 1.240 MB | App installed. |
+| APK novo do Gradle (release, 61,1 MB) | 760 MB | Out of space |
+| APK novo do Gradle (release, 61,1 MB) | 810 MB | App installed. |
+
+Com menos espaço sai a frase genérica; perto do limite sai "Out of space". Uma rodada anterior deu 760 MB como suficiente e 1.190 MB
+para a atual: estava contaminada por cópia do teste anterior apagada no meio. As quatro linhas finais conferem as 2 cópias na tela.
+É a mesma tela da foto `[264824]`. O corte de novembro diminuiu o consumo, mas não o bastante.
+
+**4. Casos de campo que o doc não tinha** (`/diag/query`, `Wpp_proccess`):
+- **Espaço confirmado como causa:** `120959315009705@lid`, TV Box, 04/12, APK antigo. `[217346]` *"Avail size :0,97 GB"*; `[217537]`
+  *"O app não foi instalado."*; `[217553]` *"Vou liberar espaço"*; `[217570]` 11:29 *"Consegui instalar na TV Box"*.
+- **Mesmo APK, mesma marca, funcionou:** `109465965727871@lid`, TCL Android, 25/12, código 2835763 (1.17.55, publicada em 21/12).
+  `[256241]`: app aberto, controle movendo a seleção (`[256239]` *"Funcionou bem"*). A TCL não recusa este APK.
+- `226096222060615@lid`, TCL, 30/11: *"Esse não instala"* (APK antigo; sem desfecho na conversa).
+- Telemetria (`errors`): a 1.17.55 `armeabi-v7a` rodou numa KTC 4K SMART TV com Android 14 em 22/12. Nenhuma TCL com 1.17.44 ou mais
+  nova; a tabela só registra erro, então isso não prova que nenhuma instalou.
+
+**5. Hipóteses descartadas nesta passada:**
+- *Assinatura trocada entre versões:* o certificado (`ce3ebf1d972c0958...`, v2 e v3) é o mesmo em 1.17.34, 35, 38, 41, 42, 44, 47, 50, 53, 55,
+  na edição `conta` e no arquivo do ar.
+- *`targetSdk 35`, chave de debug ou Play Protect recusando o APK:* a 1.17.55 instalou com o Play Protect ativo no Android 12 de TV.
+  O Play Protect age mesmo em TV (bloqueou um APK de teste com `targetSdk 30`, com tela própria *"Unsafe app blocked"*).
+- *Verificação de desenvolvedor do Google no Brasil (30/09/2026):* o FAQ oficial
+  (developer.android.com/developer-verification/guides/faq) diz que sideload ainda não é afetado e que a cobrança vale só para celular e tablet.
+- *Símbolos de depuração sobrando nos `.so`:* 0 MiB removíveis nos 52 arquivos.
+
+**6. O que continua sem prova:** que a TV do #696 estava sem espaço. Falta o print de Configurações > Armazenamento (livre **e** total).
+
+**O que fazer:**
+- **T1** `lemuroid-app/build.gradle.kts`: tirar do split `armeabi-v7a` os núcleos acima de 10 MiB (`fbneo` 48,3, `mame2003_plus` 23,3, `puae` 17,7,
+  `ppsspp` 16,8, `flycast` 16,2: 122 dos 181,7 MiB). Baixam no 1º jogo pelo `CoreDownloader`, como o MAME 0.289. O `arm64` não muda.
+  Os 5 existem na tag `1.24.0` com o mesmo blob do disco e respondem 200 com o tamanho exato. Prova: A/B da tabela acima com o APK do Gradle.
+- **T2** `GameLoader::findLibrary` e `CoreDownloader::downloadCore`: a busca lenta varre `filesDir` pelo nome, então depois de subir `CORES_VERSION` ela
+  acharia o núcleo da versão velha para sempre, e a pasta velha ficaria ocupando espaço. Ignorar e apagar versões antigas. Prova: teste de unidade.
+- **T3** `buildSrc`: `ApkFootprintVerifier`, que derruba o build de release se o APK `armeabi-v7a` passar do orçamento de espaço. É a 3ª vez
+  que o tamanho cresce sem ninguém ver (julho, novembro, agora). Prova: o APK 1.17.55 tem de reprovar e o novo passar.
+
+### Implementação e validação (2026-12-31; integrado na `version10` em 2027-01-01, ainda não publicado)
+
+- **T1** feita (`coresSobDemanda32`). `armeabi-v7a`: 103,7 -> 61,1 MB; `lib/` 190,5 -> 62,2 MB. O `arm64-v8a` segue com os 5 núcleos.
+- **T2** feita (`DownloadedCores`). Mais um ponto achado: o `CoreUpdateWork`, 2 min depois de abrir o app, baixaria em lote os núcleos
+  ausentes. Num APK que traz núcleos ele não baixa mais; só o jogo aberto pede o seu.
+- **T3** feita (`ApkFootprintVerifier`, limite 420 MB fora a reserva): reprova a 1.17.55 (795 MB) e aprova o novo (368 MB).
+  O `BundledCoresVerifier` passou a exigir na tag também os núcleos `armeabi-v7a`.
+- **Jogo:** atualização por cima da 1.17.55 e abertura do KOF 97 no Android 12 de TV (bibliotecas x86): baixou o FBNeo e rodou.
+
+**Contrapartida:** no 32 bits, o 1º jogo de arcade, PSP, Dreamcast ou Amiga exige internet, inclusive para quem já jogava offline e atualizar. Aceito pelo dono em 2027-01-01.
+
+**Não validado:** instalação em TV TCL real; download do núcleo em Android 5 a 7 e em ARM; os outros quatro núcleos.
 
 ---
 

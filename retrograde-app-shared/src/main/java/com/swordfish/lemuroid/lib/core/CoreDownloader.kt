@@ -104,6 +104,7 @@ object CoreDownloader {
         }
 
         destFile.setExecutable(true, true)
+        DownloadedCores.deleteOtherVersions(mainCoresDir, CORES_VERSION)
         Timber.i("CoreDownloader: $libFileName ready (${destFile.length()} bytes)")
         return destFile
     }

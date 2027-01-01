@@ -21,8 +21,10 @@ package com.swordfish.lemuroid.lib.game
 
 import android.content.Context
 import com.swordfish.lemuroid.lib.bios.BiosManager
+import com.swordfish.lemuroid.lib.core.CoreDownloader
 import com.swordfish.lemuroid.lib.core.CoreVariable
 import com.swordfish.lemuroid.lib.core.CoreVariablesManager
+import com.swordfish.lemuroid.lib.core.DownloadedCores
 import com.swordfish.lemuroid.lib.library.CoreID
 import com.swordfish.lemuroid.lib.library.GameSystem
 import com.swordfish.lemuroid.lib.library.LemuroidLibrary
@@ -252,7 +254,7 @@ class GameLoader(
         val downloaded =
             File(
                 context.filesDir,
-                "cores/${com.swordfish.lemuroid.lib.core.CoreDownloader.CORES_VERSION}/$libFileName",
+                "cores/${CoreDownloader.CORES_VERSION}/$libFileName",
             )
         if (downloaded.exists() && downloaded.length() > MIN_VALID_CORE_SIZE_BYTES &&
             com.swordfish.lemuroid.lib.util.AbiUtils.isElfCompatible(downloaded, processAbi)
@@ -261,7 +263,9 @@ class GameLoader(
             return downloaded
         }
 
-        // Slow path fallback: walk filesDir for cores in non-standard locations
+        // Slow path fallback: walk filesDir for cores in non-standard locations. A core downloaded for a previous
+        // CORES_VERSION is not one of them: it would hide the update forever.
+        val coresDir = File(context.filesDir, "cores")
         val found =
             sequenceOf(
                 File(context.applicationInfo.nativeLibraryDir),
@@ -270,6 +274,7 @@ class GameLoader(
                 .flatMap { it.walkBottomUp() }
                 .firstOrNull { file ->
                     file.name == libFileName &&
+                        !DownloadedCores.isFromAnotherVersion(file, coresDir, CoreDownloader.CORES_VERSION) &&
                         file.length() > MIN_VALID_CORE_SIZE_BYTES &&
                         com.swordfish.lemuroid.lib.util.AbiUtils.isElfCompatible(file, processAbi)
                 }

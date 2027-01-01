@@ -889,6 +889,27 @@ Detalhes em `docs/bugs/concluido/2026-10-05-padkit-haptics-getsystemservice-andr
 Detalhes em `docs/bugs/no-ar/2026-11-07-3ds-sem-tela-unica-controles-em-coluna-e-imagem-deformada/2026-11-07-3ds-sem-tela-unica-controles-em-coluna-e-imagem-deformada.md`
 (seções "T7: análise de implementação" e "T7: implementação e validação").
 
+### 19. O APK de 32 bits tem orçamento de espaço, e "O app não foi instalado." costuma ser falta dele
+
+**Sintoma:** TV ou TV box de 8 GB mostra "O app não foi instalado." ao abrir o APK baixado. Voltou três vezes
+(2026-07, 2026-11 e 2026-12), sempre depois de o APK crescer com núcleos novos.
+
+**Causa:** a tela do instalador guarda várias cópias. Livre antes do download >= 4 x APK + 2 x `lib/` extraído +
+`min(5% da partição, 500 MiB)`. Até o Android 12, faltar espaço ao criar a sessão mostra a frase genérica, sem
+falar em armazenamento. O `pm install` usa uma cópia a menos: não serve para medir isso.
+
+**Regras:**
+1. O APK `armeabi-v7a` não leva os núcleos de `coresSobDemanda32` ([build.gradle.kts](lemuroid-app/build.gradle.kts), fim
+   do arquivo): `fbneo`, `mame2003_plus`, `puae`, `ppsspp` e `flycast`. O `CoreDownloader` os baixa no primeiro jogo.
+   O `arm64-v8a` leva todos.
+2. A task `verify<Variante>ApkFootprint` ([ApkFootprintVerifier.kt](buildSrc/src/main/kotlin/ApkFootprintVerifier.kt))
+   derruba o `assemble` de release se o APK passar do limite. Se acusar, tire núcleo do APK; não suba o limite.
+3. Num APK que traz núcleos, o `CoreUpdateWork` **não** baixa os ausentes em lote (`DownloadedCores.isShippedWithApk`): ele
+   roda 2 min depois de abrir o app e encheria a TV, gravando direto no arquivo final que o `:game` pode estar abrindo.
+4. Núcleo baixado para outra `CORES_VERSION` não é carregado, e é apagado quando o novo termina de baixar.
+
+Detalhes em `docs/bugs/<estado>/2026-11-17-apk-nao-instala-fire-stick-e-tv-tcl/`.
+
 ---
 
 ## Ambiente de build

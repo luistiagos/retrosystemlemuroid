@@ -38,6 +38,8 @@ object BundledCoresVerifier {
     /** Every real device is arm64 (or armv7); the bundle must be complete there. */
     private const val REFERENCE_ABI = "arm64-v8a"
 
+    private const val TV_ABI = "armeabi-v7a"
+
     private const val BUNDLED_JNI_LIBS = "bundled-cores/src/main/jniLibs"
 
     /** `NAME("coreName", "Display Name", ... "libfoo_libretro_android.so")` in CoreID.kt. */
@@ -125,8 +127,12 @@ object BundledCoresVerifier {
                 problems += "cores tag $coresVersion (CoreDownloader.CORES_VERSION) does not exist in " +
                     "lemuroid-cores. Create and push it, or fetch tags."
             } else {
-                val missing = readCoreEntries(coreIdSource).map { (coreName, file) ->
-                    "lemuroid_core_$coreName/src/main/jniLibs/$REFERENCE_ABI/$file"
+                // The 32-bit APK leaves its largest cores out and downloads them, so the tag must hold
+                // every core this ABI has, not only the arm64 ones.
+                val missing = readCoreEntries(coreIdSource).flatMap { (coreName, file) ->
+                    listOf(REFERENCE_ABI, TV_ABI)
+                        .filter { it == REFERENCE_ABI || File(coresRepo, "$BUNDLED_JNI_LIBS/$it/$file").exists() }
+                        .map { abi -> "lemuroid_core_$coreName/src/main/jniLibs/$abi/$file" }
                 }.filter { path ->
                     runCatching { git(coresRepo, "cat-file", "-e", "$coresVersion:$path") }.isFailure
                 }

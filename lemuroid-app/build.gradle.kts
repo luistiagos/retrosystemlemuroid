@@ -192,7 +192,7 @@ android {
             // INSTALL_FAILED_INSUFFICIENT_STORAGE / OOM em TVs e TV Boxes de 8 GB (Fire Stick,
             // TCL, MXQ PRO). Fica sob demanda via CoreDownloader.
             // 3DS (Citra/Azahar) e arm64-v8a apenas; os stubs de symlink de ~100 B em armeabi-v7a
-            // nao entram no split 32-bit.
+            // nao entram no split 32-bit. Outros cinco nucleos saem do 32-bit em coresSobDemanda32, no fim do arquivo.
             excludes +=
                 setOf(
                     "**/libmamearcade_libretro_android.so",
@@ -721,5 +721,36 @@ androidComponents {
             PadkitGetSystemServiceCompat::class.java,
             com.android.build.api.instrumentation.InstrumentationScope.ALL,
         ) {}
+    }
+}
+
+// Os cinco maiores nucleos somam 122 dos 182 MiB de .so do APK de 32 bits. Com eles, a instalacao pela tela do
+// Android pede cerca de 1,2 GB livres numa TV de 8 GB e falha com "O app nao foi instalado."; sem eles, cerca de 0,8 GB.
+// Ficam sob demanda, baixados pelo CoreDownloader no primeiro jogo. O arm64 continua com todos.
+// Fica no fim do arquivo para nao deslocar as linhas do baseline do ktlint.
+// Ver docs/bugs/<estado>/2026-11-17-apk-nao-instala-fire-stick-e-tv-tcl/.
+val coresSobDemanda32 = listOf("fbneo", "mame2003_plus", "puae", "ppsspp", "flycast")
+
+android {
+    packaging {
+        jniLibs {
+            excludes += coresSobDemanda32.map { "**/armeabi-v7a/lib${it}_libretro_android.so" }
+        }
+    }
+}
+
+androidComponents {
+    onVariants(selector().withBuildType("release")) { variant ->
+        val variantName = variant.name.replaceFirstChar { it.uppercase() }
+        val apkDir = variant.artifacts.get(com.android.build.api.artifact.SingleArtifact.APK)
+        val verifyApkFootprint =
+            tasks.register("verify${variantName}ApkFootprint") {
+                description = "Fails the build if the 32-bit APK needs more storage than an 8 GB TV has to spare."
+                inputs.dir(apkDir)
+                doLast {
+                    com.swordfish.lemuroid.builder.ApkFootprintVerifier.verify(apkDir.get().asFile)
+                }
+            }
+        tasks.matching { it.name == "assemble$variantName" }.configureEach { dependsOn(verifyApkFootprint) }
     }
 }

@@ -99,7 +99,7 @@ class CoreUpdaterImpl(
         context: Context,
         coreID: CoreID,
     ) {
-        findBundledLibrary(context, coreID) ?: downloadCoreFromGithub(context, coreID)
+        if (!isShippedWithApk(context)) downloadCoreFromGithub(context, coreID)
     }
 
     private suspend fun retrieveAssets(
@@ -210,14 +210,11 @@ class CoreUpdaterImpl(
         }
     }
 
-    private suspend fun findBundledLibrary(
-        context: Context,
-        coreID: CoreID,
-    ): File? =
+    private suspend fun isShippedWithApk(context: Context): Boolean =
         withContext(Dispatchers.IO) {
-            File(context.applicationInfo.nativeLibraryDir)
-                .walkBottomUp()
-                .firstOrNull { it.name == coreID.libretroFileName }
+            com.swordfish.lemuroid.lib.core.DownloadedCores.isShippedWithApk(
+                File(context.applicationInfo.nativeLibraryDir),
+            )
         }
 
     private suspend fun deleteOutdatedCores(
