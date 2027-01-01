@@ -109,7 +109,27 @@ para a atual: estava contaminada por cópia do teste anterior apagada no meio. A
 
 **Contrapartida:** no 32 bits, o 1º jogo de arcade, PSP, Dreamcast ou Amiga exige internet, inclusive para quem já jogava offline e atualizar. Aceito pelo dono em 2027-01-01.
 
-**Não validado:** instalação em TV TCL real; download do núcleo em Android 5 a 7 e em ARM; os outros quatro núcleos.
+**Não validado:** instalação em TV TCL real e núcleos ARM (o emulador é x86).
+
+#### Teste dos 5 núcleos sob demanda em emulador (2027-01-01)
+
+APK de release do commit `8868afa`, repacotado com bibliotecas x86/x86_64 e sem os 5 núcleos. ROM copiada por `adb`; núcleo baixado pelo app.
+
+| Núcleo | Android 7.1 TV, atualização (x86) | Android 12 TV, instalação limpa (x86) | Android 5.0.2, 1 GB (x86_64) |
+|---|---|---|---|
+| MAME 2003 Plus | abriu (Yie Ar Kung-Fu) | abriu, na luta | abriu |
+| PUAE | não testado | abriu (Zyconix; Kickstart baixado sozinho) | não testado |
+| PPSSPP | baixou; caiu | baixou; caiu | abriu (Puzzle Bobble Pocket) |
+| Flycast | baixou; abriu 1 de 4 | não testado | não testado |
+| FBNeo | não testado | abriu (KOF 97) | não testado |
+
+- **As quedas não vêm do download.** Controle no 7.1 com os mesmos núcleos embutidos no APK: o PPSSPP cai no mesmo ponto (`0x15ba2f0`, endereço
+  `0x2020`) e o Flycast cai em 2 de 3 (`Verify Failed: bm_GetCode(...)`, `blockmanager.cpp:222`). Os arquivos baixados têm o MD5 dos do repositório.
+  São falhas dos núcleos x86 de 32 bits; não dizem nada sobre os ARM, que usam outro dynarec.
+- **Sem internet** (Android 12, KOF 97): depois das tentativas, a tela diz que o núcleo não foi carregado e pede para conferir a internet. Com a rede de
+  volta, o mesmo jogo baixou o núcleo e abriu.
+- **Achado à parte, não corrigido:** em inglês dos EUA o aviso de download aparece como "……" (`lemuroid-app-ext-free/src/main/res/values-en-rUS/strings.xml`).
+  Em pt-BR o texto é "Baixando núcleo…".
 
 ---
 
