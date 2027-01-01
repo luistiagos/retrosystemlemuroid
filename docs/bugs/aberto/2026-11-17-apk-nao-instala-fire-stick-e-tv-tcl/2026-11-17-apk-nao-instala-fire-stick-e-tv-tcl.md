@@ -109,7 +109,7 @@ para a atual: estava contaminada por cópia do teste anterior apagada no meio. A
 
 **Contrapartida:** no 32 bits, o 1º jogo de arcade, PSP, Dreamcast ou Amiga exige internet, inclusive para quem já jogava offline e atualizar. Aceito pelo dono em 2027-01-01.
 
-**Não validado:** instalação em TV TCL real e núcleos ARM (o emulador é x86).
+**Não validado:** instalação em TV TCL ou Fire TV real e Dreamcast em ARM real (ver o teste com o APK ARM, abaixo).
 
 #### Teste dos 5 núcleos sob demanda em emulador (2027-01-01)
 
@@ -130,6 +130,34 @@ APK de release do commit `8868afa`, repacotado com bibliotecas x86/x86_64 e sem 
   volta, o mesmo jogo baixou o núcleo e abriu.
 - **Achado à parte, não corrigido:** em inglês dos EUA o aviso de download aparece como "……" (`lemuroid-app-ext-free/src/main/res/values-en-rUS/strings.xml`).
   Em pt-BR o texto é "Baixando núcleo…".
+
+#### Teste com o APK ARM de 32 bits, sem alteração (2027-01-01)
+
+Android 11, 2 GB de RAM e 8 GB de armazenamento: AVD `lemu_api30_arm32`, imagem `android-30;google_apis;x86`, que traz tradutor de ARM
+(`ro.product.cpu.abilist=x86,armeabi-v7a,armeabi`, `libndk_translation.so`). APK de release do `8868afa`, instalado como `primaryCpuAbi=armeabi-v7a`.
+
+**Instalação pelo app Arquivos e pela tela do instalador, com 975 MB livres antes do download:**
+
+| APK | Tamanho | Livre exigido pela conta | Resultado |
+|---|---|---|---|
+| 1.17.55 publicado | 103,7 MB | ~1.190 MB | "App not installed.", sem falar em espaço |
+| novo | 61,1 MB | ~763 MB | "App installed."; abriu |
+
+**Jogos, com o núcleo ARM baixado pelo app** (os 5 com o MD5 dos do repositório):
+
+| Núcleo | Resultado |
+|---|---|
+| MAME 2003 Plus | rodou (Yie Ar Kung-Fu) |
+| PPSSPP | rodou e respondeu ao X (Puzzle Bobble Pocket) |
+| FBNeo | rodou (KOF 97); o download tinha sido interrompido aos 22 de 50,6 MB ao desligar o emulador, e terminou na abertura seguinte |
+| PUAE | rodou (Zyconix) |
+| Flycast | baixou e carregou; caiu em 3 de 3 (Chu-Chu Rocket!) |
+
+- **A queda do Flycast não vem do download.** Com a 1.17.55, que traz o mesmo núcleo embutido, caiu no mesmo ponto: `memmove_generic` da libc x86
+  do sistema (`0x5656b`), `SEGV_ACCERR`. Foi 1 queda; nas outras 2 aberturas o núcleo não chegou a carregar no tempo medido, e elas não contam.
+  Hipótese, não provada: o Flycast protege páginas de memória e trata a falha no próprio handler de sinal, o que não funciona quando a escrita parte
+  do código x86 do tradutor. Dreamcast em ARM só se confirma em aparelho real.
+- ROM copiada por `adb` como root precisa de `restorecon`, senão o app acusa arquivo ausente.
 
 ---
 
